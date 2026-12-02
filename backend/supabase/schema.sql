@@ -141,3 +141,11 @@ create policy own_chat on chat_messages for all using (user_id = auth.uid()) wit
 -- 레시피 계열은 읽기 공개, 쓰기는 서버(service role)만
 alter table recipes enable row level security;
 create policy recipes_read on recipes for select using (true);
+
+-- 서버(service_role)가 테이블을 읽고 쓸 수 있게 권한 부여. (공개 anon에는 주지 않는다)
+-- 새 Supabase 프로젝트는 SQL로 만든 테이블에 권한을 자동으로 주지 않을 수 있다.
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
