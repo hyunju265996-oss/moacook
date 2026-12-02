@@ -32,3 +32,29 @@ def test_get_maps_children_and_hides_unlicensed_images():
 
 def test_get_rejects_non_uuid():
     assert mk(lambda req: httpx.Response(500)).get("1; drop table") is None
+
+
+def test_by_ingredients_rpc_payload_and_sanitize():
+    seen = {}
+
+    def h(req):
+        import json
+        seen["path"] = req.url.path; seen["body"] = json.loads(req.content)
+        return httpx.Response(200, json=[{"id": "1", "title": "두부조림", "category": "반찬",
+                                          "matched": 2, "total": 5, "matched_names": ["두부", "달걀"]}])
+
+    out = mk(h).by_ingredients(["두부%", "계란;", " "], ["egg"], 5)
+    assert seen["path"].endswith("/rpc/recipes_by_ingredients")
+    assert seen["body"] == {"items": ["두부", "계란;"], "exclude_allergens": ["egg"], "max_results": 5}
+    assert out[0]["matched"] == 2
+
+
+def test_memory_by_ingredients_rank_and_allergy():
+    from app.models import Recipe, Ingredient
+    I = lambda n: Ingredient(name=n, amount=1, unit="g")
+    a = Recipe(id="a", title="A", source_type="own", ingredients=[I("두부"), I("달걀"), I("파")], allergens=["egg"])
+    b = Recipe(id="b", title="B", source_type="own", ingredients=[I("두부"), I("달걀")])
+    c = Recipe(id="c", title="C", source_type="own", ingredients=[I("두부")])
+    m = store.MemoryStore([a, b, c])
+    assert [d["id"] for d in m.by_ingredients(["두부", "달걀"])] == ["b", "a", "c"]
+    assert [d["id"] for d in m.by_ingredients(["두부", "달걀"], ["egg"])] == ["b", "c"]

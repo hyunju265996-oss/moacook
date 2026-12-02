@@ -20,6 +20,25 @@ class MemoryStore:
         q = q.strip().lower()
         return [r for r in self.data.values() if q in r.title.lower()][:limit]
 
+    def by_ingredients(self, items, exclude_allergens=(), limit=10):
+        items = _clean_items(items)
+        out = []
+        for r in self.data.values():
+            if set(exclude_allergens) & set(r.allergens):
+                continue
+            hit = {it: [i.name for i in r.ingredients if it in i.name] for it in items}
+            matched = [it for it, v in hit.items() if v]
+            if matched:
+                out.append(dict(id=r.id, title=r.title, category=r.category, matched=len(matched),
+                                total=len(r.ingredients),
+                                matched_names=sorted({n for v in hit.values() for n in v})))
+        out.sort(key=lambda d: (-d["matched"], -d["matched"] / max(d["total"], 1), d["title"]))
+        return out[:limit]
+
+
+def _clean_items(items):
+    return [x for x in (re.sub(r"[%_\\*,()]", "", i).strip() for i in items) if x][:10]
+
 
 class SupabaseStore:
     def __init__(self, url, key, client=None):
@@ -41,6 +60,16 @@ class SupabaseStore:
                                      "title": f"ilike.*{q}*", "limit": limit, "order": "title"})
         return [Recipe(id=r["id"], title=r["title"], source_type=r["source_type"],
                        category=r.get("category"), tip=r.get("description")) for r in rows]
+
+    def by_ingredients(self, items, exclude_allergens=(), limit=10):
+        items = _clean_items(items)
+        if not items:
+            return []
+        r = self.c.post(f"{self.base}/rpc/recipes_by_ingredients", headers=self.h,
+                        json={"items": items, "exclude_allergens": list(exclude_allergens), "max_results": limit})
+        if r.status_code >= 400:
+            raise RuntimeError(f"Supabase {r.status_code}: {r.text[:200]}")
+        return r.json()
 
     def get(self, rid):
         if not rid or not _UUID.match(rid):
@@ -84,6 +113,10 @@ def load(items: list[Recipe]):          # 테스트·로컬용: 메모리 저장
 
 def get(rid):
     return _backend.get(rid)
+
+
+def by_ingredients(items, exclude_allergens=(), limit=10):
+    return _backend.by_ingredients(items, exclude_allergens, limit)
 
 
 def search_own(q, limit=10):

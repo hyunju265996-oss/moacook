@@ -12,6 +12,15 @@ async def search(q: str = Query(min_length=1), korean: bool = True, limit: int =
                                user_allergens=set(), limit=limit, is_korean=korean)
 
 
+@router.get("/by-ingredients")
+def by_ingredients(items: str = Query(min_length=1, description="쉼표로 구분: 두부,계란"),
+                   exclude_allergens: str = "", limit: int = Query(10, ge=1, le=50)):
+    """재료가 많이 맞는 순. 알러지 제외는 '추정' 기준이므로 verified 여부는 상세에서 확인한다."""
+    names = [x.strip() for x in items.split(",") if x.strip()]
+    exc = [x.strip() for x in exclude_allergens.split(",") if x.strip()]
+    return {"items": names, "recipes": store.by_ingredients(names, exc, limit)}
+
+
 @router.get("/{rid}")
 def detail(rid: str):
     r = store.get(rid)
