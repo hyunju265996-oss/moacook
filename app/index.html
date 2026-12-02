@@ -116,16 +116,18 @@ body{margin:0;background:#EADBC8;font-family:'Noto Sans KR',system-ui,-apple-sys
 .rules summary{font-weight:700;cursor:pointer;font-size:14px}
 .rules pre{white-space:pre-wrap;word-break:keep-all;font:12px/1.65 Pretendard,sans-serif;color:#3b2a1d;margin:6px 0 2px}
 #p-rules pre{white-space:pre-wrap}
+.ragbar{display:flex;align-items:center;gap:6px;padding:5px 14px;font-size:11.5px;color:#7a4a22;background:#FFF1DE;border-bottom:1px solid #F0DDC2}
+.ragbar .dot{width:7px;height:7px;border-radius:50%;background:#2E9E6B;display:inline-block}
 body,.phone,.phone *,button,input,textarea,select{font-family:'Pretendard','Noto Sans KR',system-ui,sans-serif}</style>
 </head>
 <body>
 <div class="stage">
 <div class="phone">
   <div class="splash" id="splash"><div class="sl">M</div><h1>모아쿡</h1><p>모아서 쿡, 챗봇이 옆에서 알려 줘요</p><div class="sr" id="sr"></div><small>화면을 누르면 시작해요</small></div>
-  <div class="bar"><div class="logo">M</div><b>모아쿡</b><small id="mode"></small><button class="chip" id="vo" hidden style="padding:4px 10px">🔊 음성 안내</button><small id="ctx">챗봇</small></div>
+  <div class="bar"><div class="logo">M</div><b>모아쿡</b><small id="mode"></small><button class="chip" id="vo" hidden style="padding:4px 10px">🔊 음성 안내</button><small id="ctx">챗봇</small></div><div class="ragbar" id="ragbar"></div>
   <div class="chat" id="chat"></div>
   <div class="comp" id="comp"><button class="mic" id="mic" hidden aria-label="말로 입력">🎤</button><input id="inp" placeholder="말하거나 입력하세요" autocomplete="off"><button class="send" id="send">↑</button></div>
-  <div class="tabs"><button class="on" data-t="home"><i>🏠</i>홈</button><button data-t="chat"><i>💬</i>챗봇</button><button data-t="all"><i>📖</i>레시피</button><button data-t="mine"><i>⭐</i>레시피북</button><button data-t="community"><i>👥</i>커뮤니티</button></div>
+  <div class="tabs"><button class="on" data-t="chat"><i>💬</i>챗봇</button><button data-t="home"><i>🏠</i>홈</button><button data-t="all"><i>📖</i>레시피</button><button data-t="mine"><i>⭐</i>레시피북</button><button data-t="community"><i>👥</i>커뮤니티</button></div>
   <div class="sheet" id="sheet"><div id="sheetBody"></div></div>
 </div>
 <div class="side" id="side"><div class="stabs"><button class="on" data-p="ex">대화 예시</button><button data-p="json">A2UI</button><button data-p="cat">카탈로그</button><button data-p="rag">RAG 추적</button><button data-p="vui">VUI</button><button data-p="rules">규칙</button></div>
@@ -651,7 +653,7 @@ CAT.AnswerCard={doc:'RAG 답변 카드: 답변 + 출처 + 주의 + 다음 행동
  if(p.applied&&p.applied.length)k.push(h('div','mine',['✅ 말씀하신 그대로 레시피에 반영했어요',...p.applied.flatMap(a=>[h('br'),a])]));
  if(p.pending)k.push(btnEl({label:p.pending.label,small:1,action:p.pending.action},c));
  const w=h('div','',[...k,...c.kids()]);w.style.cssText='display:flex;flex-direction:column;gap:8px';return w}};
-CAT.FeedbackBar={doc:'👍👎 피드백',props:['value'],render:(p,c)=>{if(p.value)return h('div','fb',[p.value==='up'?'의견 고마워요!':'어떤 점이 아쉬웠나요? 알려 주시면 근거를 보강할게요.']);const a=h('button','',['👍']),b=h('button','',['👎']);a.onclick=()=>c.act({name:'feedback',context:{value:'up'}});b.onclick=()=>c.act({name:'feedback',context:{value:'down'}});return h('div','fb',['도움이 됐나요? ',a,b])}};
+CAT.FeedbackBar={doc:'👍👎 피드백',props:['value'],render:(p,c)=>{if(p.value)return h('div','fb',[p.value==='up'?'의견 고마워요!':'어떤 점이 아쉬웠나요? 알려 주시면 근거를 보강할게요.']);const a=h('button','',['도움 돼요']),b=h('button','',['아쉬워요']);a.onclick=()=>c.act({name:'feedback',context:{value:'up'}});b.onclick=()=>c.act({name:'feedback',context:{value:'down'}});return h('div','fb',['도움이 됐나요? ',a,b])}};
 CAT.CompleteCard={doc:'완성 카드: 사진 올리기 · 공개 설정 · 저장',props:['recipeId','title','children'],render:(p,c)=>{let pub=0;const dz=h('label','drop',[h('span','',['완성 사진을 올려 주세요']),h('small','meta',['탭하면 앨범이 열려요'])]);const f=h('input');f.type='file';f.accept='image/*';f.hidden=true;dz.appendChild(f);
  let cur=null;const rb=h('button','chip',['레시피 대표 사진으로 등록']);rb.hidden=true;rb.onclick=()=>{setPhoto(p.recipeId,cur);rb.textContent='등록했어요 ✓';rb.disabled=true};f.onchange=e=>{const fl=e.target.files[0];if(!fl)return;shrink(fl,d=>{cur=d;const im=h('img');im.src=d;im.alt='완성 사진';dz.replaceChildren(im);rb.hidden=false})};
  const sw=h('button','chip',['꺼짐']);sw.onclick=()=>{pub=!pub;sw.textContent=pub?'켜짐':'꺼짐';sw.classList.toggle('on',pub)};
@@ -1468,10 +1470,31 @@ async function init(){
  refreshView()}
 setTimeout(init,300);
 }
+/* ===== v7: 챗봇이 메인 — 대화형 시작 화면(A2UI) + RAG 상태 바 ===== */
+CAT.FridgeBox={doc:'냉장고 재료 입력 → AI 추천',props:[],render:()=>fridgeBox()};
+CAT.HistoryCard={doc:'AI가 정리한 내 요리 기록',props:[],render:()=>histCard()};
+const ragCount=()=>{const cm=CH.filter(c=>c.cm).length;return {all:CH.length,cm}};
+function ragBar(){const b=$('#ragbar');if(!b)return;const c=ragCount();b.innerHTML='';const d=h('span','dot');b.append(d,'근거 문서 '+c.all+'조각'+(c.cm?' · 커뮤니티 '+c.cm:'')+' · 출처와 함께 답해요')}
+home=function(){chat.innerHTML='';ctx('챗봇');ragBar();
+ const c=ragCount(),now=new Date(),day=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);
+ const okR=R.filter(r=>!recAlg(r).length),pics=okR.filter(photoOf),n=Math.max(1,pics.length),pick=[];for(let i=0;i<Math.min(4,pics.length);i++)pick.push(pics[(day*3+i*5)%n]);
+ const uq=[...new Set(topQ(3).map(x=>x.q))];
+ const ann=annAll().filter(a=>a.date).sort((x,y)=>x.days-y.days)[0];
+ const comps=[{id:'root',component:'Column',children:['b','q','t1','g','fr',...(HIST.length?['hi']:[]),'ann']},
+  {id:'b',component:'Text',variant:'bubble',text:'오늘을 요리하세요! 모아쿡이에요.\n레시피 '+R.length+'개와 조리 가이드 '+c.all+'조각을 문서로 갖고 있어서, 물어보시면 근거를 찾아 출처와 함께 알려 드려요. 문서에 없는 건 "일반 정보 · AI"로 따로 표시해요.'+(ALG.length?'\n알러지('+ALG.join(', ')+')는 기억하고 있어서 걸러 드려요.':'\n알러지가 있으면 말해 주세요. 기억해 두고 걸러 드려요.')},
+  {id:'q',component:'ChipRow',chips:[...uq,'냉장고 재료로 뭐 만들 수 있어?','삶은 달걀 몇 분 삶아?'].slice(0,5).map(x=>({label:x,action:send_(x)}))},
+  {id:'t1',component:'Text',variant:'meta',text:'오늘의 추천 메뉴 · 눌러서 바로 시작'},
+  {id:'g',component:'RecipeGrid',children:pick.map((r,i)=>'c'+i)},
+  ...pick.map((r,i)=>({id:'c'+i,component:'RecipePickCard',recipeId:r.id,title:r.name,meta:r.cat+' · '+r.time+'분',action:{name:'open_recipe',context:{recipeId:r.id}}})),
+  {id:'fr',component:'FridgeBox'},{id:'hi',component:'HistoryCard'},
+  {id:'ann',component:'ChipRow',chips:ann?[{label:ann.n+(ann.days===0?' 오늘':' D-'+ann.days)+' · 어울리는 레시피',action:send_(ann.n+'에 어울리는 레시피 추천해줘')},{label:'다른 기념일 보기',action:send_('기념일별로 추천해줘')}]:[{label:'기념일별로 추천해줘',action:send_('기념일별로 추천해줘')}]}];
+ surf(comps);[80,400,900].forEach(t=>setTimeout(()=>{chat.scrollTop=0},t))};
+setInterval(()=>{try{ragBar()}catch(e){}},2500);
+{const i=$('#inp');if(i)i.placeholder='재료나 만들고 싶은 요리를 말해 보세요'}
 
 buildPanels();home();inspect();
 {
- const sp=$('#splash'),go=()=>{if(!sp.isConnected)return;sp.classList.add('out');setTimeout(()=>sp.remove(),500)};sp.onclick=go;setTimeout(go,2600);tab('home')}
+ const sp=$('#splash'),go=()=>{if(!sp.isConnected)return;sp.classList.add('out');setTimeout(()=>sp.remove(),500)};sp.onclick=go;setTimeout(go,2600);tab('chat')}
 
 (async()=>{try{if(typeof claude==='undefined'||!claude.use)return;
  const g=n=>claude.use(n).catch(()=>null);
