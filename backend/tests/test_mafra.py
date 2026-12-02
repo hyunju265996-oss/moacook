@@ -28,3 +28,14 @@ def test_to_recipe_unverified_allergy():
     r = to_recipe({"RCP_SEQ": "271", "RCP_NM": "닭가슴살 김치국", "RCP_PARTS_DTLS": ING, "RCP_WAY2": "끓이기"})
     assert r.id == "271" and not r.allergens_verified and r.method == "끓이기"
     assert to_recipe({}) is None
+
+
+REAL = "●주재료 : 배추  70g(1/10개 ), 석류즙  10g(2작은술 ), 소금  5g(1/2작은술 )\n●양념 : 무  10g(3cm), 미나리  10g, 쪽파  10g(1개 ), 다진 마늘  5g(1작은술 ), 다진 생강  5g(1작은술 ), 새우젓국  15g(1큰술 )"
+
+
+def test_parse_bullet_group_format_from_real_response():
+    ing = parse_ingredients(REAL)
+    d = {i.name: i for i in ing}
+    assert len(ing) == 9
+    assert d["배추"].amount == 70 and d["배추"].group == "주재료"
+    assert d["다진 마늘"].group == "양념" and d["미나리"].unit == "g"

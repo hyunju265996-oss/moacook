@@ -43,27 +43,36 @@ def _clean_amount_text(t: str) -> str:
 
 
 def parse_ingredients(text: str) -> list[Ingredient]:
-    """'재료 닭가슴살(60g), 애호박(30g)\\n김치(120g) …' → Ingredient 목록.
-    소제목이 이름 앞에 붙은 줄('고명 달걀 50g(1개)')은 이름에 그대로 남긴다(미검증)."""
-    text = re.sub(r"^\s*(재료|주재료)\s*", "", text or "")
-    text = re.sub(r"\([^)]*\)", lambda m: m.group(0).replace(",", "·"), text)   # 괄호 안 쉼표 보호
-    items = [x.strip() for x in re.split(r"[,\n]", text) if x.strip()]
-    out = []
-    for it in items:
-        it = _clean_amount_text(it)
-        # 1) 괄호 앞 양: '닭가슴살(60g)' 또는 '새송이버섯 20g(3개)'
-        m = re.match(rf"^(?P<n>.+?)\s*[\(\s]\s*{NUM}\s*{UNITS}\b", it)
-        if m:
-            nm = re.sub(r"\s+", " ", m.group("n")).strip(" (")
-            out.append(Ingredient(name=nm, amount=round(_num(m.group(2)), 2), unit=m.group(3)))
+    """재료 문장 → Ingredient 목록. 확인된 형식 두 가지:
+    ① '재료 닭가슴살(60g), 애호박(30g)\n김치(120g)'
+    ② '●주재료 : 배추 70g(1/10개), 소금 5g(1/2작은술)\n●양념 : 무 10g(3cm)'  (소제목은 group으로 저장)"""
+    text = re.sub(r"^\s*(재료|주재료)\s*(?=[^:：])", "", text or "")
+    out: list[Ingredient] = []
+    for line in re.split(r"\n", text):
+        line = line.strip()
+        if not line:
             continue
-        # 2) 양을 숫자로 못 뽑은 경우: 약간 등 → 기준표, 없으면 건너뜀(검수 대상)
-        base = VAGUE.sub("", it).strip(" ()")
-        if VAGUE.search(it):
-            key = next((k for k in VAGUE_DEFAULTS if k in base), None)
-            if key:
-                a, u = VAGUE_DEFAULTS[key]
-                out.append(Ingredient(name=base, amount=a, unit=u, estimated=True))
+        group = "재료"
+        hm = re.match(r"^[●•·\-]?\s*([^:：●,()]{1,12}?)\s*[:：]\s*(.*)$", line)
+        if hm:
+            group, line = hm.group(1).strip(), hm.group(2)
+        line = re.sub(r"\([^)]*\)", lambda m: m.group(0).replace(",", "·"), line)
+        for it in (x.strip() for x in line.split(",")):
+            if not it:
+                continue
+            it = _clean_amount_text(it)
+            m = re.match(rf"^(?P<n>.+?)\s*[\(\s]\s*{NUM}\s*{UNITS}\b", it)
+            if m:
+                nm = re.sub(r"\s+", " ", m.group("n")).strip(" (")
+                out.append(Ingredient(name=nm, amount=round(_num(m.group(2)), 2),
+                                      unit=m.group(3), group=group))
+                continue
+            base = VAGUE.sub("", it).strip(" ()")
+            if VAGUE.search(it):
+                key = next((k for k in VAGUE_DEFAULTS if k in base), None)
+                if key:
+                    am, u = VAGUE_DEFAULTS[key]
+                    out.append(Ingredient(name=base, amount=am, unit=u, group=group, estimated=True))
     return out
 
 
