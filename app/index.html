@@ -1796,8 +1796,8 @@ async function srvFind(t){let list=[];const m=t.match(/^(.+?)\s*(있어|남았|�
  const full=await Promise.all(list.slice(0,6).map(srvFull));
  return full.map(srvToR).filter(r=>r.steps.length&&r.ing.length).map(r=>{const o=R.find(y=>y.id===r.id);if(o)return o;R.push(r);try{indexRecipe(r)}catch(e){}return r})}
 {const _h=handle;handle=function(t){t=(t||'').trim();
- if(API.on&&!S.cur&&t.length>=2&&t.length<=40&&!/^(안녕|고마워|감사|시작|다음|이전)/.test(t)&&(/(있어|남았|있는데|있고)\s*[.?!]*$/.test(t)||!(typeof searchRecipes==='function'&&searchRecipes(t).length))){
-  srvFind(t).then(L=>{if(L.length){recipeCards(L.slice(0,4),SRV_APPROX?'"'+SRV_APPROX+'"와 똑같은 레시피는 없어서 비슷한 걸 모아 봤어요.':'서버 DB에서 '+L.length+'개 찾았어요')}else{const q=t.replace(SRV_STOP,'').trim(),ws=[...new Set([q.slice(-3),q.slice(0,2),q.slice(0,3),q.slice(-2)])].filter(w=>w.length>=2),sim=R.filter(r=>ws.some(w=>(r.name+' '+(r.kw||'')).includes(w))).slice(0,4);
+ if(API.on&&!S.cur&&t.length>=2&&t.length<=40&&!/^(안녕|고마워|감사|시작|다음|이전)/.test(t)&&!(typeof QUICK!=='undefined'&&QUICK.includes(t))&&(/(있어|남았|있는데|있고)\s*[.?!]*$/.test(t)||/레시피|만드는\s?법|만들|찾아/.test(t)||!(typeof searchRecipes==='function'&&searchRecipes(t).length))){
+  srvFind(t).then(L=>{if(L.length){const loc=(SRV_APPROX||typeof searchRecipes!=='function')?[]:searchRecipes(t).filter(r=>!L.includes(r));L=L.concat(loc);recipeCards(L.slice(0,4),SRV_APPROX?'"'+SRV_APPROX+'"와 똑같은 레시피는 없어서 비슷한 걸 모아 봤어요.':'서버 DB에서 '+L.length+'개 찾았어요')}else{const q=t.replace(SRV_STOP,'').trim(),ws=[...new Set([q.slice(-3),q.slice(0,2),q.slice(0,3),q.slice(-2)])].filter(w=>w.length>=2),sim=R.filter(r=>ws.some(w=>(r.name+' '+(r.kw||'')).includes(w))).slice(0,4);
    if(sim.length&&/레시피|만들|알려|추천/.test(t))recipeCards(sim,'"'+q+'" 레시피는 아직 DB에 없어요. 이름이 비슷한 레시피를 보여 드려요.');else _h.call(this,t)}}).catch(()=>_h.call(this,t));return}
  return _h.apply(this,arguments)}}
 /* 단계 일러스트: 사진이 없는 단계는 문장 속 동작에 맞는 그림을 보여 준다 (다른 요리 사진을 붙이지 않는다) */
