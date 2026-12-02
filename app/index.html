@@ -1786,14 +1786,18 @@ function srvToR(x){if(x.cover_image)PH['srv_'+x.id]=_https(x.cover_image);return
  ing:(x.ingredients||[]).map(i=>({n:i.name,a:i.amount,u:i.unit,g:i.group})),steps:(x.steps||[]).map(s=>({t:'단계 '+s.no,x:s.body,ty:tyOf(s.body),tip:'',img:_https(s.image_url)})),srv:1,allergens:x.allergens||[]}}
 const _fx=(u)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),2500);return fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t))};
 async function srvFull(x){if(x.steps&&x.steps.length&&x.ingredients&&x.ingredients.length)return x;try{const r=await _fx('/api/recipes/'+encodeURIComponent(x.id));if(r.ok)return await r.json()}catch(e){}return x}
+let SRV_APPROX=false;
 async function srvFind(t){let list=[];const m=t.match(/^(.+?)\s*(있어|남았|있는데|있고)/);
  if(m){const items=m[1].split(/[,\s]+|와|과|랑/).map(s=>s.trim()).filter(s=>s&&!/^(냉장고|재료|집에|지금|오늘)$/.test(s));if(items.length){const r=await _fx('/api/recipes/by-ingredients?items='+encodeURIComponent(items.join(','))+'&limit=6');if(r.ok)list=((await r.json()).recipes||[])}}
  if(!list.length){const q=t.replace(SRV_STOP,'').trim();if(q.length<1)return[];const r=await _fx('/api/recipes/search?q='+encodeURIComponent(q)+'&limit=6');if(r.ok)list=((await r.json()).recipes||[])}
+ SRV_APPROX=false;
+ if(!list.length){const q=t.replace(SRV_STOP,'').trim();const parts=[];if(q.length>=4){const m=Math.ceil(q.length/2);parts.push(q.slice(m),q.slice(0,m))}if(q.length>=3)parts.push(q.slice(-3));
+  for(const w of [...new Set(parts)].filter(x=>x.length>=2)){try{const r=await _fx('/api/recipes/search?q='+encodeURIComponent(w)+'&limit=6');if(r.ok){list=((await r.json()).recipes||[]);if(list.length){SRV_APPROX=q;break}}}catch(e){}}}
  const full=await Promise.all(list.slice(0,6).map(srvFull));
  return full.map(srvToR).filter(r=>r.steps.length&&r.ing.length).map(r=>{const o=R.find(y=>y.id===r.id);if(o)return o;R.push(r);try{indexRecipe(r)}catch(e){}return r})}
 {const _h=handle;handle=function(t){t=(t||'').trim();
  if(API.on&&!S.cur&&t.length>=2&&t.length<=40&&!/^(안녕|고마워|감사|시작|다음|이전)/.test(t)&&(/(있어|남았|있는데|있고)\s*[.?!]*$/.test(t)||!(typeof searchRecipes==='function'&&searchRecipes(t).length))){
-  srvFind(t).then(L=>{if(L.length){recipeCards(L.slice(0,4),'서버 DB에서 '+L.length+'개 찾았어요')}else _h.call(this,t)}).catch(()=>_h.call(this,t));return}
+  srvFind(t).then(L=>{if(L.length){recipeCards(L.slice(0,4),SRV_APPROX?'"'+SRV_APPROX+'"와 똑같은 레시피는 없어서 비슷한 걸 모아 봤어요.':'서버 DB에서 '+L.length+'개 찾았어요')}else _h.call(this,t)}).catch(()=>_h.call(this,t));return}
  return _h.apply(this,arguments)}}
 /* 단계 일러스트: 사진이 없는 단계는 문장 속 동작에 맞는 그림을 보여 준다 (다른 요리 사진을 붙이지 않는다) */
 const _BG='<rect width="400" height="300" fill="#F7E6D3"/>';
