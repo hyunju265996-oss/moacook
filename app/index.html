@@ -92,7 +92,7 @@ body{margin:0;background:#EADBC8;font-family:'Noto Sans KR',system-ui,-apple-sys
 .stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:6px 0}.stat3 div{background:var(--soft);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column}.stat3 b{font-size:17px;color:var(--pri)}
 .aisum{margin:8px 0;display:flex;flex-direction:column;gap:6px}.aisum .gp{display:flex;flex-direction:column;gap:4px}.empty{display:flex;align-items:center;gap:10px}
 .btn:disabled{opacity:.5;cursor:default}
-.bk-cover{display:flex;align-items:center;gap:12px;background:#5B2A4A;color:#FFE9BE;border-radius:18px;padding:14px;border:3px double #D8B26A}.bk-cover .meta{color:#F0D9B8}
+.bk-cover{display:flex;align-items:center;gap:12px;background:#EBCDB1;color:#5E3318;border-radius:18px;padding:14px;border:3px double #C99A76}.bk-cover .meta{color:#7A4A2B}
 .bk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .bk{border:2px solid;border-radius:6px 14px 14px 6px;padding:10px;display:flex;flex-direction:column;gap:6px;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.08);background-image:repeating-linear-gradient(transparent 0 21px,rgba(0,0,0,.05) 21px 22px);font-family:inherit}
 .bk-im{border-radius:8px;overflow:hidden;border:2px solid currentColor;height:110px}.bk-im img,.bk-im svg{width:100%;height:100%;object-fit:cover;display:block}
@@ -107,7 +107,7 @@ body{margin:0;background:#EADBC8;font-family:'Noto Sans KR',system-ui,-apple-sys
 .sheet.fbmode>div{background:#E9DCC8}.fbk{position:relative;width:100%;aspect-ratio:3/4.2;perspective:1800px;touch-action:pan-y}
 .leaf{position:absolute;inset:0;transform-origin:left center;transition:transform .85s cubic-bezier(.45,.05,.25,1),box-shadow .85s;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:4px 14px 14px 4px;box-shadow:0 6px 18px rgba(59,42,32,.25)}
 .leaf.turn{transform:rotateY(-172deg);box-shadow:-10px 0 24px rgba(59,42,32,.0)}.leaf>.bk{height:100%;overflow:auto;border-radius:inherit;box-sizing:border-box}
-.bk.cov{background:#5B2A4A!important;background-image:none!important;color:#FFE9BE!important;border:4px double #D8B26A!important;align-items:center;justify-content:center;text-align:center;gap:10px}.cvt{font-size:24px;font-weight:700}.cvs{font-size:13px;opacity:.85}
+.bk.cov{background:#EBCDB1!important;background-image:none!important;color:#5E3318!important;border:4px double #C99A76!important;align-items:center;justify-content:center;text-align:center;gap:10px}.cvt{font-size:24px;font-weight:700}.cvs{font-size:13px;opacity:.85}
 .fbc{display:flex;align-items:center;justify-content:center;gap:16px}.chip:disabled{opacity:.4;cursor:default}
 @media (prefers-reduced-motion:reduce){.leaf{transition:none}}
 .rc .t{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.rc .t .chip.sm{margin-top:6px}
@@ -128,6 +128,14 @@ body{margin:0;background:#EADBC8;font-family:'Noto Sans KR',system-ui,-apple-sys
 #tbar .mini{width:40px;height:40px;display:block;flex:none}#tbar .mini svg{display:block}
 @keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}#tbar .tm.ring b{animation:wob .5s infinite}
 .prog{display:flex;gap:4px}.prog i{flex:1;height:5px;border-radius:3px;background:#EAD3C0}.prog i.on{background:#D96B3B}.imgtype{position:absolute;left:8px;bottom:8px;background:rgba(73,55,46,.78);color:#fff;font-size:11px;padding:2px 8px;border-radius:999px}
+
+/* 레시피 박스: 제목·내용 글꼴 통일(같은 글꼴, 기울임 없음), 톤온톤 */
+.bk,.bk *{font-family:inherit;font-style:normal;letter-spacing:0}
+.bk{background-image:none}
+.bk-t{font-size:15px;font-weight:700;line-height:1.35}.bk-in,.bk-ing,.bk-m,.bk-memo{font-size:12px;font-weight:400;line-height:1.55}
+.bk-h{font-size:12px;font-weight:700;letter-spacing:0;border-bottom:1px solid currentColor;opacity:.9}
+.bk-memo{transform:none;background:rgba(255,255,255,.6)}
+.bk.big .bk-t{font-size:19px}.bk.big .bk-in,.bk.big .bk-ing,.bk.big .bk-m,.bk.big .bk-memo{font-size:13px;line-height:1.65;text-align:left;font-style:normal}.bk.big .bk-h{font-size:13px}
 body,.phone,.phone *,button,input,textarea,select{font-family:'Pretendard','Noto Sans KR',system-ui,sans-serif}</style>
 </head>
 <body>
@@ -1331,7 +1339,7 @@ homePage=function(){pg.replaceChildren();const now=new Date();
  const sh=t=>h('div','sech',[h('b','sec',[t])]);
  pg.append(hello,ask,sh('오늘의 추천 메뉴'),h('div','hs',recU.map(r=>recipeCard(r,'hc'))),fridgeBox(),histCard(),sh('다가오는 기념일'),h('div','hs',cards),sh('카테고리'),cats,algCard(),rulesLink())};
 /* --- 레시피북 --- */
-const THEMES={vintage:{n:'빈티지',bg:'#F6EBD3',ink:'#5B2A4A',line:'#D8C49B'},berry:{n:'딸기',bg:'#FFF1EE',ink:'#C0303D',line:'#F1B8B8'},mint:{n:'민트',bg:'#EAF5EE',ink:'#1F6B58',line:'#B5D9C5'},kraft:{n:'크라프트',bg:'#E9D9BF',ink:'#5A3A1C',line:'#B89B6E'}};
+const THEMES={vintage:{n:'크림',bg:'#FFF3E4',ink:'#6B3A1E',line:'#E8CDB0'},kraft:{n:'밀크티',bg:'#F4E3D3',ink:'#5E3B28',line:'#DDBFA3'},berry:{n:'토마토',bg:'#FBE3D3',ink:'#9C4318',line:'#F0C2A5'},mint:{n:'세이지',bg:'#EAF0E6',ink:'#4E6B4C',line:'#C5D6C0'}};
 const STK=['heart','star','sparkles','flame','chef-hat','cookie','cake-slice','wheat','cherry','coffee','leaf'];
 function bookEl(p,n,full){const th=THEMES[p.theme]||THEMES.vintage,r=p.rec||R.find(x=>x.id===p.rid),el=h('div','bk');el.style.cssText='background:'+th.bg+';color:'+th.ink+';border-color:'+th.line;
  const im=h('div','bk-im');if(p.photo){const i=h('img');i.src=p.photo;i.alt=(p.title||'')+' 사진';im.appendChild(i)}else if(r)im.innerHTML=dishSVG(r);el.appendChild(im);
