@@ -1781,7 +1781,7 @@ const API={on:false,n:0};
  const b=document.createElement('div');b.id='apibar';b.style.cssText='font-size:11px;padding:3px 12px;background:#E3F1EA;color:#1F6B57;font-weight:700';b.textContent='● 서버 연결됨 · 레시피 DB에서도 찾아요';const rb=document.getElementById('ragbar');if(rb&&rb.parentNode)rb.parentNode.insertBefore(b,rb.nextSibling)}catch(e){}})();
 const SRV_STOP=/추천|레시피|알려줘|보여줘|만드는\s?법|해줘|찾아줘|검색|줘|좀|요$/g;
 const srvCat=c=>/베이|빵|디저트/.test(c||'')?'베이킹':/중/.test(c||'')?'중식':/일/.test(c||'')?'일식':/양/.test(c||'')?'양식':'한식';
-const _https=u=>u?String(u).replace(/^http:\/\//,'https://'):null;
+const _https=u=>u?(API.on?'/api/img?u='+encodeURIComponent(u):String(u).replace(/^http:\/\//,'https://')):null;
 function srvToR(x){if(x.cover_image)PH['srv_'+x.id]=_https(x.cover_image);return{id:'srv_'+x.id,name:x.title,cat:srvCat(x.category),time:x.cook_minutes||30,lv:'서버 DB',serv:x.servings||2,servU:'인분',col:'#C2531B',ico:'plate',kw:[x.title,x.category,x.method].filter(Boolean).join(' '),
  ing:(x.ingredients||[]).map(i=>({n:i.name,a:i.amount,u:i.unit,g:i.group})),steps:(x.steps||[]).map(s=>({t:'단계 '+s.no,x:s.body,ty:tyOf(s.body),tip:'',img:_https(s.image_url)})),srv:1,allergens:x.allergens||[]}}
 const _fx=(u)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),2500);return fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t))};
