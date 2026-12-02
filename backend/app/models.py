@@ -37,8 +37,14 @@ class Recipe(BaseModel):
     cover_image: Optional[str] = None
 
 
+class Turn(BaseModel):
+    role: Literal["user", "bot"]
+    text: str = Field(max_length=400)
+
+
 class ChatRequest(BaseModel):
-    message: str
+    message: str = Field(min_length=1, max_length=300)
+    history: list[Turn] = Field(default_factory=list, max_length=8)
     session_id: Optional[str] = None
     recipe_id: Optional[str] = None
     current_step: Optional[int] = None

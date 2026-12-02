@@ -1,16 +1,20 @@
+import time
 from pathlib import Path
 import httpx
 from fastapi import FastAPI, HTTPException, Response
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from .routers import chat, recipes, cooking, profile
 
-app = FastAPI(title="모아쿡 API (스캐폴드)")
+app = FastAPI(title="모아쿡 API")
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 for r in (chat, recipes, cooking, profile):
     app.include_router(r.router)
 
 
 _IMG_HOSTS = {"www.foodsafetykorea.go.kr", "foodsafetykorea.go.kr"}
 _img_cache: dict[str, tuple[bytes, str]] = {}
+_img_miss: dict[str, float] = {}
 
 
 @app.get("/api/img")
@@ -20,14 +24,23 @@ async def img(u: str):
     pu = urlparse(u)
     if pu.scheme not in ("http", "https") or pu.hostname not in _IMG_HOSTS:
         raise HTTPException(400, "허용되지 않은 주소예요")
+    if u in _img_miss and time.time() - _img_miss[u] < 300:
+        raise HTTPException(404, "사진이 없어요")
     if u not in _img_cache:
-        try:
-            async with httpx.AsyncClient(timeout=8, follow_redirects=True) as c:
-                r = await c.get(u)
-        except httpx.HTTPError:
+        r = None
+        for _ in range(2):                       # 일시 오류는 한 번 더 시도
+            try:
+                async with httpx.AsyncClient(timeout=10, follow_redirects=True) as c:
+                    r = await c.get(u)
+                if r.status_code == 200:
+                    break
+            except httpx.HTTPError:
+                r = None
+        if r is None:
             raise HTTPException(502, "사진을 가져오지 못했어요")
         ct = r.headers.get("content-type", "")
-        if r.status_code != 200 or not ct.startswith("image/"):
+        if r.status_code != 200 or not ct.startswith("image/") or len(r.content) > 3_000_000:
+            _img_miss[u] = time.time()
             raise HTTPException(404, "사진이 없어요")
         if len(_img_cache) > 500:
             _img_cache.clear()
@@ -38,7 +51,8 @@ async def img(u: str):
 
 @app.get("/health")
 def health():
-    return {"ok": True}
+    from .services import llm
+    return {"ok": True, "llm": llm.enabled()}
 
 
 # 앱 화면(app/index.html)을 같은 주소에서 열어 준다 → 화면이 /api/... 로 바로 호출할 수 있다.
