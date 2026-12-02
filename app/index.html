@@ -1731,6 +1731,37 @@ async function srvFind(t){let list=[];const m=t.match(/^(.+?)\s*(있어|남았|�
  if(API.on&&!S.cur&&t.length>=2&&t.length<=40&&!/^(안녕|고마워|감사|시작|다음|이전)/.test(t)&&(/(있어|남았|있는데|있고)\s*[.?!]*$/.test(t)||!(typeof searchRecipes==='function'&&searchRecipes(t).length))){
   srvFind(t).then(L=>{if(L.length){recipeCards(L.slice(0,4),'서버 DB에서 '+L.length+'개 찾았어요')}else _h.call(this,t)}).catch(()=>_h.call(this,t));return}
  return _h.apply(this,arguments)}}
+/* 단계 일러스트: 사진이 없는 단계는 문장 속 동작에 맞는 그림을 보여 준다 (다른 요리 사진을 붙이지 않는다) */
+const _BG='<rect width="400" height="300" fill="#F7E6D3"/>';
+const _STEAM='<path d="M150 90q-10-20 0-34M200 84q-10-24 0-40M250 90q-10-20 0-34" stroke="#C99A76" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>';
+const ART={
+soak:_BG+'<ellipse cx="200" cy="250" rx="130" ry="14" fill="#E9CFB4"/><path d="M90 140h220c0 70-40 110-110 110S90 210 90 140z" fill="#fff" stroke="#C99A76" stroke-width="5"/><path d="M104 160h192c-4 34-34 62-96 62s-92-28-96-62z" fill="#CFE6EC" opacity=".8"/><g stroke="#B9B2A8" stroke-width="7" stroke-linecap="round" fill="none"><path d="M120 150q30 20 60 0t60 0t40 4"/><path d="M130 168q30 20 60 0t60 0t40 2"/></g><g fill="#fff"><circle cx="150" cy="190" r="6"/><circle cx="250" cy="200" r="5"/></g>',
+marinate:_BG+'<rect x="50" y="170" width="300" height="80" rx="14" fill="#D9A86C"/><rect x="50" y="170" width="300" height="12" rx="6" fill="#C7945A"/><g fill="#E58A8A" stroke="#B85C5C" stroke-width="3"><rect x="90" y="186" width="90" height="12" rx="6"/><rect x="100" y="204" width="100" height="12" rx="6"/><rect x="86" y="222" width="86" height="12" rx="6"/></g><rect x="290" y="70" width="44" height="90" rx="10" fill="#3B2A22"/><rect x="302" y="52" width="20" height="22" rx="4" fill="#5A4437"/><rect x="296" y="96" width="32" height="30" rx="4" fill="#E8D6C0"/><path d="M290 150c-20 10-40 4-50 20" stroke="#3B2A22" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="2 12"/>',
+chop:_BG+'<rect x="40" y="180" width="320" height="70" rx="14" fill="#D9A86C"/><g stroke-linecap="round" stroke-width="9"><path d="M70 205h80M75 222h90M70 238h70" stroke="#F08A3C"/><path d="M180 205h70M185 222h80" stroke="#3E9A58"/><path d="M270 205h60M275 222h50" stroke="#C9B26A"/></g><g transform="rotate(-22 250 120)"><rect x="170" y="100" width="130" height="36" rx="4" fill="#E4E7EA" stroke="#9AA3AB" stroke-width="3"/><rect x="296" y="106" width="70" height="24" rx="12" fill="#6B4A2E"/></g>',
+fry:_BG+'<path d="M120 250q20-40 40-10q20-50 40-6q20-40 40 6q20-30 30 10z" fill="#F08A3C" opacity=".85"/><ellipse cx="200" cy="170" rx="120" ry="34" fill="#4A4A4F"/><path d="M80 170c0 40 50 62 120 62s120-22 120-62z" fill="#34343A"/><rect x="316" y="160" width="76" height="16" rx="8" fill="#6B4A2E"/><g stroke-linecap="round" stroke-width="8"><path d="M130 160q30-20 60 0M200 150q30-14 60 4" stroke="#B9B2A8" fill="none"/><path d="M140 176h40M220 172h50" stroke="#F08A3C"/><path d="M180 158h30" stroke="#3E9A58"/></g>'+_STEAM,
+boil:_BG+'<path d="M90 120h220v90c0 30-30 46-110 46S90 240 90 210z" fill="#9AA3AB"/><rect x="76" y="108" width="248" height="18" rx="9" fill="#B6BEC5"/><path d="M60 150h30M310 150h30" stroke="#6F7880" stroke-width="10" stroke-linecap="round"/><g stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"><path d="M120 150q30 16 60 0t60 0t40 6"/><path d="M130 172q30 16 60 0t60 0"/></g><g fill="#fff" stroke="#C7D3DA" stroke-width="2"><circle cx="150" cy="138" r="7"/><circle cx="250" cy="134" r="5"/></g>'+_STEAM,
+mix:_BG+'<ellipse cx="200" cy="252" rx="130" ry="14" fill="#E9CFB4"/><path d="M80 150h240c0 66-44 100-120 100S80 216 80 150z" fill="#fff" stroke="#C99A76" stroke-width="5"/><ellipse cx="200" cy="150" rx="120" ry="22" fill="#F2D9B0" stroke="#C99A76" stroke-width="4"/><path d="M150 150q20-12 40 0t40 0" stroke="#E2BC82" stroke-width="6" fill="none" stroke-linecap="round"/><g transform="rotate(30 260 90)"><rect x="252" y="40" width="14" height="130" rx="7" fill="#C7945A"/><ellipse cx="259" cy="48" rx="20" ry="14" fill="#D9A86C"/></g>',
+bake:_BG+'<rect x="60" y="60" width="280" height="200" rx="22" fill="#9AA3AB"/><rect x="82" y="104" width="236" height="132" rx="12" fill="#2F2F35"/><rect x="92" y="114" width="216" height="112" rx="8" fill="#F0A24A" opacity=".55"/><rect x="132" y="170" width="136" height="36" rx="10" fill="#C98A45"/><path d="M142 170q30-26 56-6t60 6" fill="#E3A860"/><circle cx="110" cy="82" r="8" fill="#E4E7EA"/><circle cx="140" cy="82" r="8" fill="#E4E7EA"/><rect x="190" y="76" width="120" height="12" rx="6" fill="#6F7880"/>',
+chill:_BG+'<rect x="110" y="40" width="180" height="230" rx="18" fill="#DCE8EE" stroke="#9AB6C4" stroke-width="5"/><path d="M110 130h180" stroke="#9AB6C4" stroke-width="5"/><rect x="266" y="70" width="8" height="40" rx="4" fill="#9AB6C4"/><rect x="266" y="160" width="8" height="50" rx="4" fill="#9AB6C4"/><g stroke="#6F9AAF" stroke-width="5" stroke-linecap="round"><path d="M180 190h40M200 170v40M185 175l30 30M215 175l-30 30"/></g>',
+plate:_BG+'<ellipse cx="200" cy="232" rx="150" ry="24" fill="#E9CFB4"/><ellipse cx="200" cy="200" rx="140" ry="40" fill="#fff" stroke="#C99A76" stroke-width="5"/><ellipse cx="200" cy="196" rx="112" ry="28" fill="#F6F1EA"/><path d="M110 186q30-60 90-62t90 62q-40 30-90 30t-90-30z" fill="#B87A52"/><g stroke-linecap="round" stroke-width="7" fill="none"><path d="M130 180q30-30 70-20t60 20" stroke="#D9A86C"/><path d="M180 150q14-10 28 0" stroke="#3E9A58"/></g><circle cx="200" cy="138" r="5" fill="#fff"/><circle cx="212" cy="142" r="4" fill="#fff"/>'
+};
+function artKind(t){t=t||'';
+ if(/불려|불리|담가|담궈|물에 담/.test(t))return'soak';
+ if(/밑간|재워|재우|양념에 재/.test(t))return'marinate';
+ if(/썰|다져|다진|자르|손질|채 |깍둑|저며/.test(t)&&!/볶|끓|굽/.test(t.slice(0,6)))return'chop';
+ if(/오븐|굽|구워|에어프라이/.test(t))return'bake';
+ if(/볶/.test(t))return'fry';
+ if(/끓|삶|데치|졸|우려|찌/.test(t))return'boil';
+ if(/섞|젓|반죽|버무|휘핑|풀어|거품|비벼/.test(t))return'mix';
+ if(/식히|식혀|휴지|냉장|굳혀|차갑/.test(t))return'chill';
+ if(/담|올려|뿌려|곁들|완성|플레이팅/.test(t))return'plate';
+ return null}
+function stepArt(p){const k=artKind(p.body)||({bake:'bake',fry:'fry',boil:'boil',mix:'mix',chop:'chop',chill:'chill'})[p.kind]||'plate';return '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block" role="img" aria-label="단계 일러스트">'+ART[k]+'</svg>'}
+{const _si=CAT.StepImage.render;CAT.StepImage.render=p=>{const key=p.recipeId+((p.stepNo||1)-1);
+ if(S.photos[key])return _si(p);
+ const last=p.total&&p.stepNo===p.total,r=R.find(x=>x.id===p.recipeId)||(S.cur&&S.cur.r.id===p.recipeId?S.cur.r:null);
+ if(last&&r&&photoOf(r))return _si(p);
+ const e=h('div','img wide');e.style.position='relative';e.style.aspectRatio='4/3';e.innerHTML=stepArt(p);e.appendChild(h('span','imgtype',['일러스트']));return e}}
 
 buildPanels();home();inspect();
 {
