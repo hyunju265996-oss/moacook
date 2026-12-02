@@ -149,3 +149,19 @@ grant all on all tables in schema public to service_role;
 grant all on all sequences in schema public to service_role;
 alter default privileges in schema public grant all on tables to service_role;
 alter default privileges in schema public grant all on sequences to service_role;
+
+-- 레시피 계열 테이블: 읽기 공개, 쓰기는 서버(service_role)만. 이미지는 라이선스 확인분만 공개.
+alter table recipe_ingredients enable row level security;
+alter table recipe_steps enable row level security;
+alter table recipe_images enable row level security;
+alter table recipe_sources enable row level security;
+alter table recipe_allergens enable row level security;
+alter table recipe_chunks enable row level security;
+alter table allergens enable row level security;
+create policy read_all on recipe_ingredients for select using (true);
+create policy read_all on recipe_steps for select using (true);
+create policy read_all on recipe_sources for select using (true);
+create policy read_all on recipe_allergens for select using (true);
+create policy read_all on recipe_chunks for select using (true);
+create policy read_all on allergens for select using (true);
+create policy read_licensed on recipe_images for select using (license is not null);
