@@ -3,9 +3,10 @@
 사용: python3 -m scripts.import_mafra ~/all.json [--dry-run] [--limit N]
 - .env의 SUPABASE_URL, SUPABASE_SERVICE_KEY를 읽는다(키는 출력하지 않는다).
 - 같은 레시피를 다시 넣어도 중복되지 않는다(source_type + external_id 기준으로 갱신).
-- 이미지는 라이선스를 확인하지 못했으므로 license=null로 저장한다(앱에서 숨김 대상).
+- 이미지: data.go.kr/data/15060073 '이용허락범위 제한 없음' 확인(2026-12). 출처 표기와 함께 license에 기록한다.
 - 알러지는 재료 이름 키워드로 만든 '추정'이며 verified=false로 저장한다.
 """
+IMG_LICENSE="이용허락범위 제한 없음 (data.go.kr 15060073)"
 import json, os, pathlib, re, sys
 import httpx
 from app.adapters.mafra import to_recipe
@@ -44,10 +45,10 @@ def build_rows(rec):
     ing = [dict(grp=i.group, name=i.name, amount=i.amount, unit=i.unit, sort_order=n)
            for n, i in enumerate(rec.ingredients)]
     st = [dict(step_no=s.no, body=s.body, timer_seconds=s.timer_seconds) for s in rec.steps]
-    img = [dict(step_no=s.no, url=s.image_url, image_type="real_photo", license=None, credit="식품안전나라")
+    img = [dict(step_no=s.no, url=s.image_url, image_type="real_photo", license=IMG_LICENSE, credit="식품의약품안전처 식품안전나라")
            for s in rec.steps if s.image_url]
     if rec.cover_image:
-        img.append(dict(step_no=None, url=rec.cover_image, image_type="real_photo", license=None, credit="식품안전나라"))
+        img.append(dict(step_no=None, url=rec.cover_image, image_type="real_photo", license=IMG_LICENSE, credit="식품의약품안전처 식품안전나라"))
     return ing, st, img
 
 

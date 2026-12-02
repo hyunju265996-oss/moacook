@@ -15,7 +15,7 @@ from ..models import Recipe, Ingredient, Step
 
 name = "mafra"
 BASE = "http://openapi.foodsafetykorea.go.kr/api/{key}/COOKRCP01/json/1/{n}/RCP_NM={q}"
-LICENSE = "식품의약품안전처 공공데이터(이용 조건 확인 필요)"
+LICENSE = "식품의약품안전처 공공데이터 · 이용허락범위 제한 없음 (data.go.kr 15060073)"
 
 UNITS = r"(kg|g|ml|L|l|컵|큰술|작은술|T|t|개|마리|줄기|쪽|장|봉지|모|캔|㎖|㎏|Ts|ts|cm|㎝|알|뿌리|포기|단|송이|조각|토막|꼬집|방울|잔|스푼|스쿱|줌|판|통|봉|팩)"
 NUM = r"(\d+\.\d+|\d+\s*/\s*\d+|\d+)"

@@ -22,11 +22,12 @@ def test_get_maps_children_and_hides_unlicensed_images():
            "recipe_ingredients": [{"name": "쌀", "amount": "100", "unit": "g", "grp": "주재료", "sort_order": 0}],
            "recipe_steps": [{"step_no": 2, "body": "b", "timer_seconds": 60}, {"step_no": 1, "body": "a", "timer_seconds": None}],
            "recipe_images": [{"step_no": 1, "url": "http://i/1", "image_type": "real_photo", "license": None},
-                             {"step_no": 2, "url": "http://i/2", "image_type": "real_photo", "license": "CC"}],
+                             {"step_no": 2, "url": "http://i/2", "image_type": "real_photo", "license": "CC"},
+                             {"step_no": None, "url": "http://i/cover", "image_type": "real_photo", "license": "CC"}],
            "recipe_allergens": [{"verified": False, "allergens": {"code": "egg"}}]}
     r = mk(lambda req: httpx.Response(200, json=[row])).get(row["id"])
     assert [s.no for s in r.steps] == [1, 2] and r.ingredients[0].amount == 100
-    assert r.steps[0].image_url is None and r.steps[1].image_url == "http://i/2"
+    assert r.steps[0].image_url is None and r.steps[1].image_url == "http://i/2" and r.cover_image == "http://i/cover"
     assert r.allergens == ["egg"] and r.allergens_verified is False
 
 

@@ -82,7 +82,9 @@ class SupabaseStore:
 
 
 def _to_recipe(r: dict) -> Recipe:
-    imgs = {i["step_no"]: i for i in r.get("recipe_images", []) if i.get("license")}  # 라이선스 확인분만
+    ok = [i for i in r.get("recipe_images", []) if i.get("license")]  # 이용허락 확인분만
+    imgs = {i["step_no"]: i for i in ok if i.get("step_no") is not None}
+    cover = next((i["url"] for i in ok if i.get("step_no") is None), None)
     steps = []
     for s in sorted(r.get("recipe_steps", []), key=lambda x: x["step_no"]):
         im = imgs.get(s["step_no"])
@@ -93,7 +95,7 @@ def _to_recipe(r: dict) -> Recipe:
     al = r.get("recipe_allergens", [])
     return Recipe(id=r["id"], title=r["title"], source_type=r["source_type"], category=r.get("category"),
                   cook_minutes=r.get("cook_minutes"), servings=r.get("servings"), tip=r.get("description"),
-                  ingredients=ings, steps=steps,
+                  ingredients=ings, steps=steps, cover_image=cover,
                   allergens=sorted({a["allergens"]["code"] for a in al if a.get("allergens")}),
                   allergens_verified=bool(al) and all(a.get("verified") for a in al))
 

@@ -24,3 +24,13 @@ python3 -m uvicorn app.main:app --reload   # .env에 Supabase 키가 있어야 1
 ## 웹에서 열기 (GitHub Pages)
 `docs/index.html`이 웹용 앱이에요. 저장소 → Settings → Pages → Source를 `Deploy from a branch`, Branch를 `main`, 폴더를 `/docs`로 저장하면 `https://<아이디>.github.io/moacook/` 주소로 열려요.
 웹 버전은 앱 안에 넣은 레시피로 동작하고, AI 답변과 서버 DB 검색은 백엔드·AI 키를 연결한 버전에서만 돼요. 제3자 요리 사진은 저작권 때문에 웹 배포본에서 뺐어요(해당 자리는 일러스트·안내로 대체).
+
+
+## 사진 · 이용허락
+- 식품안전나라 레시피 DB(data.go.kr/data/15060073)는 '이용허락범위 제한 없음'으로 확인했습니다. 이미지는 `recipe_images.license`에 기록하고 화면에 출처(식품의약품안전처 식품안전나라)를 표시합니다.
+- 이미 적재한 데이터는 `backend/supabase/image_license.sql`을 Supabase SQL Editor에서 한 번 실행하세요.
+- 사진이 없거나 주소가 열리지 않으면 앱이 귀여운 그릇 일러스트로 대신 보여 줍니다.
+- 웹 버전(`docs/`)은 내장 데이터만 쓰므로 사진 대신 일러스트가 나옵니다. 서버 연결 실행 시 공식 사진이 붙습니다.
+
+## 웹 MVP
+`docs/index.html` — 데스크톱에서는 실제 휴대폰 프레임 안에, 모바일에서는 전체 화면으로 열립니다.
