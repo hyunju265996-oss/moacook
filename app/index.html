@@ -1711,6 +1711,25 @@ S.mood='';
 CAT.CookingProgress={doc:'요리 진행률: 현재 단계 / 전체 단계',props:['stepNo','total'],render:p=>{const w=h('div','prog');w.setAttribute('role','progressbar');w.setAttribute('aria-valuenow',p.stepNo);w.setAttribute('aria-valuemax',p.total);for(let i=1;i<=p.total;i++)w.appendChild(h('i',i<=p.stepNo?'on':''));return w}};
 CAT.PortionSelector={doc:'인분 변경: 현재 인분과 선택지',props:['current','options'],render:(p,c)=>{const w=h('div','chips',[h('span','meta',['인분']),...(p.options||[]).map(n=>{const b=chipB(n+'인분',()=>c.act({name:'send_text',context:{text:n+'인분으로 바꿔줘'}}));if(n===p.current)b.classList.add('on');return b})]);return w}};
 {const _d=CAT.DishImage.render;CAT.DishImage.render=(p,c)=>{const e=_d(p,c);try{const r=R.find(x=>x.id===p.recipeId);if(r&&!photoOf(r)){e.style.position='relative';e.appendChild(h('span','imgtype',['일러스트']))}}catch(_){}return e}}
+/* 백엔드 연결: FastAPI가 이 화면을 직접 열어 줄 때(http://127.0.0.1:8000)만 켜진다. artifact·파일로 열면 자동으로 꺼져 내장 데이터로 동작한다. */
+const API={on:false,n:0};
+(async()=>{try{if(!/^https?:$/.test(location.protocol))return;const r=await fetch('/health',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||j.ok!==true)return;API.on=true;
+ try{const c=await fetch('/api/recipes/search?q='+encodeURIComponent('김치'));const d=await c.json();API.n=(d.recipes||[]).length}catch(e){}
+ const b=document.createElement('div');b.id='apibar';b.style.cssText='font-size:11px;padding:3px 12px;background:#E3F1EA;color:#1F6B57;font-weight:700';b.textContent='● 서버 연결됨 · 레시피 DB에서도 찾아요';const rb=document.getElementById('ragbar');if(rb&&rb.parentNode)rb.parentNode.insertBefore(b,rb.nextSibling)}catch(e){}})();
+const SRV_STOP=/추천|레시피|알려줘|보여줘|만드는\s?법|해줘|찾아줘|검색|줘|좀|요$/g;
+const srvCat=c=>/베이|빵|디저트/.test(c||'')?'베이킹':/중/.test(c||'')?'중식':/일/.test(c||'')?'일식':/양/.test(c||'')?'양식':'한식';
+function srvToR(x){return{id:'srv_'+x.id,name:x.title,cat:srvCat(x.category),time:x.cook_minutes||30,lv:'서버 DB',serv:x.servings||2,servU:'인분',col:'#C2531B',ico:'plate',kw:[x.title,x.category,x.method].filter(Boolean).join(' '),
+ ing:(x.ingredients||[]).map(i=>({n:i.name,a:i.amount,u:i.unit,g:i.group})),steps:(x.steps||[]).map(s=>({t:'단계 '+s.no,x:s.body,ty:tyOf(s.body),tip:''})),srv:1,allergens:x.allergens||[]}}
+async function srvFull(x){if(x.steps&&x.steps.length&&x.ingredients&&x.ingredients.length)return x;try{const r=await fetch('/api/recipes/'+encodeURIComponent(x.id));if(r.ok)return await r.json()}catch(e){}return x}
+async function srvFind(t){let list=[];const m=t.match(/^(.+?)\s*(있어|남았|있는데|있고)/);
+ if(m){const items=m[1].split(/[,\s]+|와|과|랑/).map(s=>s.trim()).filter(s=>s&&!/^(냉장고|재료|집에|지금|오늘)$/.test(s));if(items.length){const r=await fetch('/api/recipes/by-ingredients?items='+encodeURIComponent(items.join(','))+'&limit=6');if(r.ok)list=((await r.json()).recipes||[])}}
+ if(!list.length){const q=t.replace(SRV_STOP,'').trim();if(q.length<1)return[];const r=await fetch('/api/recipes/search?q='+encodeURIComponent(q)+'&limit=6');if(r.ok)list=((await r.json()).recipes||[])}
+ const full=await Promise.all(list.slice(0,6).map(srvFull));
+ return full.map(srvToR).filter(r=>r.steps.length&&r.ing.length).map(r=>{const o=R.find(y=>y.id===r.id);if(o)return o;R.push(r);try{indexRecipe(r)}catch(e){}return r})}
+{const _h=handle;handle=function(t){t=(t||'').trim();
+ if(API.on&&!S.cur&&t.length>=2&&t.length<=40&&!/^(안녕|고마워|감사|시작|다음|이전)/.test(t)&&(/(있어|남았|있는데|있고)\s*[.?!]*$/.test(t)||!(typeof searchRecipes==='function'&&searchRecipes(t).length))){
+  srvFind(t).then(L=>{if(L.length){recipeCards(L.slice(0,4),'서버 DB에서 '+L.length+'개 찾았어요')}else _h.call(this,t)}).catch(()=>_h.call(this,t));return}
+ return _h.apply(this,arguments)}}
 
 buildPanels();home();inspect();
 {
