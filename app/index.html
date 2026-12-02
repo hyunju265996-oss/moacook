@@ -1521,6 +1521,23 @@ function showScaled(before,pf){const q=S.cur;if(!q)return;const f=Math.round(q.f
  setTimeout(()=>{surf([{id:'root',component:'ScaleCard',title:'단계별 계량 · '+servTxt(),sub:'각 단계에서 처음 쓰는 재료의 바뀐 양이에요.',rows:q.steps.map((s,i)=>({no:i+1,t:s.t,items:ms[i].map(r=>r.n+' '+(r.a?amtOf(r):r.u))})),note:'굽는 온도와 시간은 양에 따라 달라질 수 있어요. 오븐 단계에서는 색을 보며 조절해 주세요.'}]);
   if(S.guiding)setTimeout(()=>{try{stepCard()}catch(e){}},300)},650)}
 function rescale(f){const q=S.cur,before=servTxt(),pf=q.factor;applyActions([{t:'scale',factor:f}]);showScaled(before,pf)}
+/* ===== 요리 중 질문 뒤 단계 카드 이어서 보기 ===== */
+(function(){
+const NAV=/^(다음|넘어가|next|이전|뒤로|계속하기|이어서|시작|멈춰|그만|조용히|스톱|다시 읽어|다시 말해|한 번 더|다시 들려|완성|사진으로|바뀐 재료|재료 보기)/;
+S.busy=0;S._sc=0;S._rs=0;
+const _ask=askAI;askAI=async function(t){S.busy++;try{return await _ask(t)}finally{S.busy--}};
+const _sc=stepCard;stepCard=function(){S._sc=Date.now();return _sc.apply(this,arguments)};
+const _ag=agent;agent=function(name,c,sid){if(name==='stay_here'){me('괜찮아요');return setTimeout(()=>say('알겠어요. 필요할 때 "이어서"라고 말하거나 아래 버튼을 눌러 주세요.'),200)}return _ag.apply(this,arguments)};
+const _h=handle;
+handle=function(t){const x=String(t).trim(),q=S.cur,g=S.guiding&&q&&S.tab==='chat'&&!NAV.test(x)&&q.steps&&q.steps[S.step];
+ const t0=Date.now(),tok=++S._rs;const r=_h(t);
+ if(g){let n=0;const wait=()=>{n++;if(tok!==S._rs)return;if(S.busy&&n<60)return setTimeout(wait,400);
+   setTimeout(()=>{if(tok!==S._rs||!S.guiding||S._sc>t0||S.tab!=='chat')return;
+    surf([{id:'root',component:'Column',children:['t','c']},{id:'t',component:'Text',variant:'bubble',text:'레시피 단계 카드 이어서 다시 보여드릴까요? (지금 '+(S.step+1)+'/'+q.steps.length+'단계)'},
+     {id:'c',component:'ChipRow',chips:[{label:'네, '+(S.step+1)+'단계 카드 보기',action:send_('이어서')},{label:'괜찮아요',action:{name:'stay_here'}}]}])},900)};
+  setTimeout(wait,500)}
+ return r};
+})();
 
 buildPanels();home();inspect();
 {
