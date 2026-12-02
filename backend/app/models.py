@@ -9,6 +9,7 @@ class Ingredient(BaseModel):
     amount: float = Field(gt=0)          # 규칙 5-7: 숫자 필수
     unit: str
     group: str = "재료"
+    estimated: bool = False             # '약간' 등을 기준표 숫자로 바꾼 경우 true
 
 
 class Step(BaseModel):
@@ -30,6 +31,10 @@ class Recipe(BaseModel):
     allergens: list[str] = []           # 코드 (egg, milk …)
     allergens_verified: bool = False
     license: Optional[str] = None
+    category: Optional[str] = None      # 요리종류(국&찌개 등)
+    method: Optional[str] = None        # 조리방법(끓이기 등)
+    tip: Optional[str] = None
+    cover_image: Optional[str] = None
 
 
 class ChatRequest(BaseModel):
