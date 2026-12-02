@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>모아쿡 — 챗봇 가이드 쿠킹 (클릭 가능한 프로토타입)</title>
+<title>모아쿡 — 챗봇 가이드 쿠킹 (클릭 가능한 프로토타입)</title><link rel="artifact-thumbnail" href="thumb.png">
 <style>
 :root{--ink:#3B2A20;--sub:#6B5A4E;--cream:#FFF8F0;--sand:#F3E6D6;--line:#E6D5C3;--pri:#C2531B;--soft:#FBE3D3;--mint:#2F7D6D;--err:#B3261E;--errsoft:#FBE4E2}
 *{box-sizing:border-box}
@@ -127,7 +127,7 @@ body,.phone,.phone *,button,input,textarea,select{font-family:'Pretendard','Noto
   <div class="bar"><div class="logo">M</div><b>모아쿡</b><small id="mode"></small><button class="chip" id="vo" hidden style="padding:4px 10px">🔊 음성 안내</button><small id="ctx">챗봇</small></div><div class="ragbar" id="ragbar"></div>
   <div class="chat" id="chat"></div>
   <div class="comp" id="comp"><button class="mic" id="mic" hidden aria-label="말로 입력">🎤</button><input id="inp" placeholder="말하거나 입력하세요" autocomplete="off"><button class="send" id="send">↑</button></div>
-  <div class="tabs"><button class="on" data-t="chat"><i>💬</i>챗봇</button><button data-t="home"><i>🏠</i>홈</button><button data-t="all"><i>📖</i>레시피</button><button data-t="mine"><i>⭐</i>레시피북</button><button data-t="community"><i>👥</i>커뮤니티</button></div>
+  <div class="tabs"><button class="on" data-t="chat"><i>💬</i>챗봇</button><button data-t="home"><i>🏠</i>모아보기</button><button data-t="all"><i>📖</i>레시피</button><button data-t="mine"><i>⭐</i>레시피북</button><button data-t="community"><i>👥</i>커뮤니티</button></div>
   <div class="sheet" id="sheet"><div id="sheetBody"></div></div>
 </div>
 <div class="side" id="side"><div class="stabs"><button class="on" data-p="ex">대화 예시</button><button data-p="json">A2UI</button><button data-p="cat">카탈로그</button><button data-p="rag">RAG 추적</button><button data-p="vui">VUI</button><button data-p="rules">규칙</button></div>
@@ -1085,7 +1085,7 @@ function decorateMine(){const b=h('button','btn',['＋ 새 레시피 등록 (사
  if(CUSTOM.length){els.push(h('b','sec',['내가 등록한 레시피 '+CUSTOM.length+'개']));els.push(h('div','grid',CUSTOM.map(r=>{const e=h('div','rc',[h('div','img'),h('div','t',[h('b','',[r.name]),h('span','meta',[r.cat+' · '+r.time+'분'])])]);e.firstChild.innerHTML=dishSVG(r);e.onclick=()=>openFrom(r.id);return e})))}
  pg.prepend(...els)}
 const tab0=tab;
-tab=function(t){if(t==='home'){S.tab='home';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='home'));chat.style.display='none';pg.style.display='flex';$('#comp').style.display='none';ctx('홈');homePage();return}
+tab=function(t){if(t==='home'){S.tab='home';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='home'));chat.style.display='none';pg.style.display='flex';$('#comp').style.display='none';ctx('모아보기');homePage();return}
  tab0(t);if(t==='mine')decorateMine()};
 
 function safeRec(){const L=R.filter(r=>!recAlg(r).length),pick=[...L.filter(photoOf),...L.filter(r=>!photoOf(r))].slice(0,4);recipeCards(pick,ALG.length?'알러지('+ALG.join(', ')+')가 들어가지 않은 레시피예요.':'기록된 알러지가 없어서 전체에서 골랐어요.')}
@@ -1246,7 +1246,7 @@ function avEl(){const d=h('div','av mav');d.innerHTML=MASCOT(30);return d}
 {const sp=$('#splash');if(sp){sp.innerHTML='<div class="mw">'+MASCOT(150,'bob')+'</div><h1>모아쿡</h1><div class="cook">쿠킹중<span class="d d1">~</span><span class="d d2">~</span><span class="d d3">~</span></div><div class="pbar"><i></i></div><div class="tl">모아서 쿡, 챗봇과 함께 나만의 레시피를 만들어요</div>'}}
 {const lg=document.querySelector('.logo');if(lg){lg.innerHTML=MASCOT(28);lg.style.background='var(--soft)'}}
 /* --- 하단바: Lucide 아이콘 --- */
-{const M={home:['house','홈'],chat:['message-circle','챗봇'],all:['book-open','레시피'],mine:['book-heart','레시피북'],community:['users','커뮤니티']};
+{const M={home:['house','모아보기'],chat:['message-circle','챗봇'],all:['book-open','레시피'],mine:['book-heart','레시피북'],community:['users','커뮤니티']};
  document.querySelectorAll('.tabs button').forEach(b=>{const m=M[b.dataset.t];if(!m)return;b.innerHTML='';const i=h('i');i.innerHTML=ico(m[0],22);b.append(i,m[1]);b.setAttribute('aria-label',m[1])})}
 /* --- 기록: 본 레시피·만든 레시피·질문 --- */
 let HIST=LS('moacook.hist',[]),QL=LS('moacook.q',[]),FR=LS('moacook.fridge',[]),BOOK=LS('moacook.book',[]);
@@ -1403,7 +1403,7 @@ function push(name,v){clearTimeout(T[name]);T[name]=setTimeout(()=>{if(name==='p
 const kv=()=>db.collection('data/users/'+uid+'/kv');
 async function pushPriv(name,v){try{
  if(name==='up'){const o=JSON.parse(v||'{}'),col=db.collection('data/users/'+uid+'/photos');
-  for(const k of Object.keys(o))if(lastUP[k]!==o[k]){if(o[k].length>230000){warn('사진 용량이 커서 계정에는 저장하지 못했어요.');continue}await col.doc(k).set({d:o[k]});lastUP[k]=o[k]}
+  for(const k of Object.keys(o))if(lastUP[k]!==o[k]){const f=await fit(o[k]);if(!f){warn('사진을 줄여도 용량이 커서 계정에는 저장하지 못했어요.');continue}await col.doc(k).set({d:f});lastUP[k]=o[k]}
   for(const k of Object.keys(lastUP))if(!(k in o)){await col.doc(k).delete();delete lastUP[k]}return}
  const parts=[];for(let i=0;i<v.length;i+=CHUNK)parts.push(v.slice(i,i+CHUNK));
  const old=await kv().doc(name).get(),on=old.exists?(old.data().n||0):0;
@@ -1412,15 +1412,17 @@ async function pushPriv(name,v){try{
  for(let i=parts.length;i<on;i++)await kv().doc(name+'_'+i).delete()
 }catch(e){errT(e)}}
 const own=p=>p.uid===uid;
+async function fit(u,max=230000){if(!u||u.length<=max)return u;
+ return new Promise(res=>{const im=new Image();im.onload=()=>{let w=Math.min(520,Math.max(im.width,im.height)),q=.7,out=u;for(let i=0;i<6&&out.length>max;i++){const k=Math.min(1,w/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);w*=.8;q=Math.max(.45,q-.07)}res(out.length<=max?out:null)};im.onerror=()=>res(null);im.src=u})}
+const pcol=()=>db.collection('posts/'+uid+'/items'),ccol=()=>db.collection('comments/'+uid+'/items');
 async function pushPosts(){try{
- const col=db.collection('posts'),mine=POSTS.filter(p=>p.mine||own(p));
- for(const p of mine){const id=p.uid?p.id:uid+'_'+(p.at||Date.now());const d={...p};delete d.mine;delete d.by;d.uid=uid;d.id=id;if(JSON.stringify(d).length>240000)d.photo=null;
-  const s=JSON.stringify(d);if(lastPosts[id]===s)continue;await col.doc(id).set(d);lastPosts[id]=s;p.id=id;p.uid=uid}
- for(const id of Object.keys(lastPosts))if(id.startsWith(uid+'_')&&!mine.some(p=>p.id===id)){await col.doc(id).delete();delete lastPosts[id]}
+ const mine=POSTS.filter(p=>p.mine||own(p));
+ for(const p of mine){const id=p.uid?p.id:'p'+(p.at||Date.now());const d={...p};delete d.mine;delete d.by;d.uid=uid;d.id=id;if(d.photo)d.photo=await fit(d.photo);
+  const s=JSON.stringify(d);if(lastPosts[id]===s)continue;await pcol().doc(id).set(d);lastPosts[id]=s;p.id=id;p.uid=uid}
+ for(const id of Object.keys(lastPosts))if(lastPosts[id]&&JSON.parse(lastPosts[id]).uid===uid&&!mine.some(p=>p.id===id)){await pcol().doc(id).delete();delete lastPosts[id]}
 }catch(e){errT(e)}}
 async function pushCom(){try{
- const col=db.collection('comments');
- for(const pid of Object.keys(COM))for(const c of COM[pid])if(!c.uid){const id=uid+'_'+c.at;await col.doc(id).set({pid,uid,text:c.text,at:c.at});c.uid=uid;c.id=id}
+ for(const pid of Object.keys(COM))for(const c of COM[pid])if(!c.uid){const id='c'+c.at;await ccol().doc(id).set({pid,uid,text:c.text,at:c.at});c.uid=uid;c.id=id}
 }catch(e){errT(e)}}
 const lsSet=(k,v)=>{try{_si.call(localStorage,'moacook.'+k,JSON.stringify(v))}catch(e){}};
 function apply(name,val){try{
@@ -1440,13 +1442,18 @@ function reindexShared(){
   if(p.memo&&p.memo.length>8)add('커뮤니티 후기 · '+nm,nm+' 후기: '+p.memo+(p.changes&&p.changes.length?' 바꾼 점: '+p.changes.join(', '):''))})}
 async function names(ids){try{const u=await claude.use('user');const ps=await u.profiles([...new Set(ids)]);ids.forEach(i=>{DBS.names[i]=(ps[i]&&ps[i].name)||DBS.names[i]||''})}catch(e){}}
 const nm=i=>i===uid?'나':(DBS.names[i]||'다른 사용자');
-let snapT=null;
-function onPosts(snap){const L=[];snap.docs.forEach(d=>{const x=d.data();if(x&&x.uid)L.push({...x,id:d.id,mine:x.uid===uid});lastPosts[d.id]=JSON.stringify((({mine,by,...r})=>r)({...x,id:d.id}))});
- L.sort((a,b)=>(b.at||0)-(a.at||0));
- names(L.map(p=>p.uid)).then(()=>{L.forEach(p=>{p.by=nm(p.uid)});POSTS=L;lsSet('posts',L);reindexShared();if(S.tab==='community')refreshView()});
- POSTS=L.map(p=>({...p,by:nm(p.uid)}));reindexShared()}
-function onCom(snap){const o={};snap.docs.map(d=>({...d.data(),id:d.id})).filter(c=>c.pid).sort((a,b)=>(a.at||0)-(b.at||0)).forEach(c=>{(o[c.pid]=o[c.pid]||[]).push({by:nm(c.uid),text:c.text,at:c.at,uid:c.uid,id:c.id})});
- Object.keys(COM).forEach(k=>delete COM[k]);Object.assign(COM,o);lsSet('cmt',o);if(S.tab==='community')refreshView()}
+const PM={},CM={};
+function rebuild(){
+ const L=[];Object.keys(PM).forEach(u=>Object.values(PM[u]).forEach(x=>L.push({...x,mine:x.uid===uid})));L.sort((a,b)=>(b.at||0)-(a.at||0));
+ L.forEach(p=>{lastPosts[p.id]=lastPosts[p.id]||JSON.stringify((({mine,by,...r})=>r)(p))});
+ names(L.map(p=>p.uid)).then(()=>{POSTS=L.map(p=>({...p,by:nm(p.uid)}));lsSet('posts',POSTS);reindexShared();if(S.tab==='community')refreshView()});
+ POSTS=L.map(p=>({...p,by:nm(p.uid)}));reindexShared();
+ const o={};Object.keys(CM).forEach(u=>Object.values(CM[u]).forEach(c=>{if(c.pid)(o[c.pid]=o[c.pid]||[]).push({by:nm(c.uid),text:c.text,at:c.at,uid:c.uid,id:c.id})}));
+ Object.keys(o).forEach(k=>o[k].sort((a,b)=>(a.at||0)-(b.at||0)));Object.keys(COM).forEach(k=>delete COM[k]);Object.assign(COM,o);lsSet('cmt',o)}
+const subd=new Set();
+function follow(u){if(subd.has(u)||subd.size>=30)return;subd.add(u);
+ db.collection('posts/'+u+'/items').onSnapshot(sn=>{PM[u]={};sn.docs.forEach(d=>{const x=d.data();if(x)PM[u][d.id]={...x,id:d.id,uid:u}});rebuild()},e=>errT(e));
+ db.collection('comments/'+u+'/items').onSnapshot(sn=>{CM[u]={};sn.docs.forEach(d=>{const x=d.data();if(x)CM[u][d.id]={...x,id:d.id,uid:u}});rebuild()},e=>errT(e))}
 async function hydrate(){
  const ks=await kv().get(),m={};ks.docs.forEach(d=>{m[d.id]=d.data()});
  const ph=await db.collection('data/users/'+uid+'/photos').get();
@@ -1465,7 +1472,7 @@ async function init(){
  DBS.on=true;DBS.uid=uid;DBS.state='on';ready=true;
  /* 예전에 이 기기에만 있던 내 글·댓글을 올림 */
  try{await pushPosts();await pushCom()}catch(e){}
- db.collection('posts').onSnapshot(onPosts,e=>errT(e));db.collection('comments').onSnapshot(onCom,e=>errT(e));
+ try{await db.doc('members/'+uid).set({t:Date.now()})}catch(e){errT(e)}follow(uid);db.collection('members').onSnapshot(sn=>sn.docs.forEach(d=>follow(d.id)),e=>errT(e));
  try{names([uid])}catch(e){}
  refreshView()}
 setTimeout(init,300);
@@ -1476,19 +1483,25 @@ CAT.HistoryCard={doc:'AI가 정리한 내 요리 기록',props:[],render:()=>his
 const ragCount=()=>{const cm=CH.filter(c=>c.cm).length;return {all:CH.length,cm}};
 function ragBar(){const b=$('#ragbar');if(!b)return;const c=ragCount();b.innerHTML='';const d=h('span','dot');b.append(d,'근거 문서 '+c.all+'조각'+(c.cm?' · 커뮤니티 '+c.cm:'')+' · 출처와 함께 답해요')}
 home=function(){chat.innerHTML='';ctx('챗봇');ragBar();
- const c=ragCount(),now=new Date(),day=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);
- const okR=R.filter(r=>!recAlg(r).length),pics=okR.filter(photoOf),n=Math.max(1,pics.length),pick=[];for(let i=0;i<Math.min(4,pics.length);i++)pick.push(pics[(day*3+i*5)%n]);
- const uq=[...new Set(topQ(3).map(x=>x.q))];
- const ann=annAll().filter(a=>a.date).sort((x,y)=>x.days-y.days)[0];
- const comps=[{id:'root',component:'Column',children:['b','q','t1','g','fr',...(HIST.length?['hi']:[]),'ann']},
-  {id:'b',component:'Text',variant:'bubble',text:'오늘을 요리하세요! 모아쿡이에요.\n레시피 '+R.length+'개와 조리 가이드 '+c.all+'조각을 문서로 갖고 있어서, 물어보시면 근거를 찾아 출처와 함께 알려 드려요. 문서에 없는 건 "일반 정보 · AI"로 따로 표시해요.'+(ALG.length?'\n알러지('+ALG.join(', ')+')는 기억하고 있어서 걸러 드려요.':'\n알러지가 있으면 말해 주세요. 기억해 두고 걸러 드려요.')},
-  {id:'q',component:'ChipRow',chips:[...uq,'냉장고 재료로 뭐 만들 수 있어?','삶은 달걀 몇 분 삶아?'].slice(0,5).map(x=>({label:x,action:send_(x)}))},
-  {id:'t1',component:'Text',variant:'meta',text:'오늘의 추천 메뉴 · 눌러서 바로 시작'},
-  {id:'g',component:'RecipeGrid',children:pick.map((r,i)=>'c'+i)},
-  ...pick.map((r,i)=>({id:'c'+i,component:'RecipePickCard',recipeId:r.id,title:r.name,meta:r.cat+' · '+r.time+'분',action:{name:'open_recipe',context:{recipeId:r.id}}})),
-  {id:'fr',component:'FridgeBox'},{id:'hi',component:'HistoryCard'},
-  {id:'ann',component:'ChipRow',chips:ann?[{label:ann.n+(ann.days===0?' 오늘':' D-'+ann.days)+' · 어울리는 레시피',action:send_(ann.n+'에 어울리는 레시피 추천해줘')},{label:'다른 기념일 보기',action:send_('기념일별로 추천해줘')}]:[{label:'기념일별로 추천해줘',action:send_('기념일별로 추천해줘')}]}];
- surf(comps);[80,400,900].forEach(t=>setTimeout(()=>{chat.scrollTop=0},t))};
+ surf([{id:'root',component:'Column',children:['b','q']},
+  {id:'b',component:'Text',variant:'bubble',text:'오늘을 요리하세요! 모아쿡이에요.'},
+  {id:'q',component:'ChipRow',chips:QUICK.map(x=>({label:x,action:send_(x)}))}]);
+ [80,400,900].forEach(t=>setTimeout(()=>{chat.scrollTop=0},t))};
+const QUICK=['냉장고 재료로 추천해줘','최근에 만든 레시피','나만의 레시피','오늘의 레시피 추천'];
+const _handle=handle;
+handle=function(t){const x=String(t).trim();
+ if(x===QUICK[0]){S.cur=null;return surf([{id:'root',component:'Column',children:['b','f']},{id:'b',component:'Text',variant:'bubble',text:'냉장고에 있는 재료를 넣어 주세요. 쉼표로 여러 개를 한 번에 넣을 수 있고, 말로 해도 돼요. 만들 수 있는 레시피와 부족한 재료 구매 링크까지 알려 드려요.'},{id:'f',component:'FridgeBox'}])}
+ if(x===QUICK[1]){const seen=[];HIST.slice().reverse().forEach(e=>{const r=R.find(y=>y.id===e.id);if(r&&!seen.includes(r))seen.push(r)});
+  if(!seen.length)return sayChips('아직 만들거나 본 레시피가 없어요. 오늘의 레시피부터 골라 볼까요?',[QUICK[3],QUICK[0]]);
+  recipeCards(seen.slice(0,4),'최근에 본·만든 레시피예요. 하나 골라 다시 시작해요.');return surf([{id:'root',component:'Column',children:['h']},{id:'h',component:'HistoryCard'}])}
+ if(x===QUICK[2]){const mine=R.filter(r=>String(r.id).startsWith('u'));
+  if(!mine.length)return sayChips('아직 나만의 레시피가 없어요. 직접 등록하거나, 챗봇에게 새 레시피를 물어보고 "내 레시피에 담기"를 눌러도 돼요.',['레시피북 열기','새 레시피 등록']);
+  recipeCards(mine.slice(0,6),'내가 등록한 레시피 '+mine.length+'개예요.');return sayChips('레시피북에서 책처럼 넘겨 볼 수도 있어요.',['레시피북 열기','새 레시피 등록'])}
+ if(x==='레시피북 열기'){return tab('mine')}
+ if(x==='새 레시피 등록'){return openAdd()}
+ if(x===QUICK[3]){const now=new Date(),day=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5),okR=R.filter(r=>!recAlg(r).length),pics=okR.filter(photoOf),n=Math.max(1,pics.length),pick=[];for(let i=0;i<Math.min(4,pics.length);i++)pick.push(pics[(day*3+i*5)%n]);
+  recipeCards(pick,'오늘의 추천 메뉴예요.'+(ALG.length?' 알러지('+ALG.join(', ')+') 재료는 뺐어요.':''));return sayChips('재료나 상황을 말하면 더 맞춰 드려요.',['혼밥으로 추천해줘','도시락으로 추천해줘','기념일별로 추천해줘'])}
+ return _handle(t)};
 setInterval(()=>{try{ragBar()}catch(e){}},2500);
 {const i=$('#inp');if(i)i.placeholder='재료나 만들고 싶은 요리를 말해 보세요'}
 
