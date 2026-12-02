@@ -59,3 +59,13 @@ def test_memory_by_ingredients_rank_and_allergy():
     m = store.MemoryStore([a, b, c])
     assert [d["id"] for d in m.by_ingredients(["두부", "달걀"])] == ["b", "a", "c"]
     assert [d["id"] for d in m.by_ingredients(["두부", "달걀"], ["egg"])] == ["b", "c"]
+
+
+def test_cover_falls_back_to_last_step_image():
+    row = {"id": "a" * 8 + "-" + "b" * 4 + "-" + "c" * 4 + "-" + "d" * 4 + "-" + "e" * 12, "title": "t", "source_type": "mafra", "category": "밥",
+           "recipe_ingredients": [], "recipe_allergens": [],
+           "recipe_steps": [{"step_no": 1, "body": "a"}, {"step_no": 2, "body": "b"}],
+           "recipe_images": [{"step_no": 1, "url": "http://i/1", "image_type": "real_photo", "license": "x"},
+                             {"step_no": 2, "url": "http://i/2", "image_type": "real_photo", "license": "x"}]}
+    r = mk(lambda req: httpx.Response(200, json=[row])).get(row["id"])
+    assert r.cover_image == "http://i/2"

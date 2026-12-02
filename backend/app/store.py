@@ -93,6 +93,9 @@ def _to_recipe(r: dict) -> Recipe:
     ings = [Ingredient(name=i["name"], amount=float(i["amount"]), unit=i["unit"], group=i.get("grp") or "재료")
             for i in sorted(r.get("recipe_ingredients", []), key=lambda x: x.get("sort_order", 0))]
     al = r.get("recipe_allergens", [])
+    if not cover:  # 대표 사진이 없으면 마지막(완성) 단계 사진 → 첫 단계 사진 순으로 대신 쓴다
+        withimg = [s for s in steps if s.image_url]
+        cover = (withimg[-1].image_url if withimg else None)
     return Recipe(id=r["id"], title=r["title"], source_type=r["source_type"], category=r.get("category"),
                   cook_minutes=r.get("cook_minutes"), servings=r.get("servings"), tip=r.get("description"),
                   ingredients=ings, steps=steps, cover_image=cover,
