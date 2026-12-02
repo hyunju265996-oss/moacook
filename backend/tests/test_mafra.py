@@ -39,3 +39,10 @@ def test_parse_bullet_group_format_from_real_response():
     assert len(ing) == 9
     assert d["배추"].amount == 70 and d["배추"].group == "주재료"
     assert d["다진 마늘"].group == "양념" and d["미나리"].unit == "g"
+
+
+def test_real_data_edge_forms():
+    ing = {i.name: i for i in parse_ingredients("호박잎(5장), 닭고기(가슴살, 120g), 대추(3알)\n버터15g, 우유(370㎖), 식초 약간")}
+    assert ing["호박잎"].unit == "장" and ing["대추"].unit == "알"
+    assert ing["닭고기(가슴살)"].amount == 120 and ing["버터"].amount == 15
+    assert ing["우유"].unit == "㎖" and ing["식초"].estimated

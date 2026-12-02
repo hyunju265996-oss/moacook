@@ -17,13 +17,15 @@ name = "mafra"
 BASE = "http://openapi.foodsafetykorea.go.kr/api/{key}/COOKRCP01/json/1/{n}/RCP_NM={q}"
 LICENSE = "식품의약품안전처 공공데이터(이용 조건 확인 필요)"
 
-UNITS = r"(kg|g|ml|L|l|컵|큰술|작은술|T|t|개|마리|줄기|쪽|장|봉지|모|캔|cm|㎝)"
+UNITS = r"(kg|g|ml|L|l|컵|큰술|작은술|T|t|개|마리|줄기|쪽|장|봉지|모|캔|㎖|㎏|Ts|ts|cm|㎝|알|뿌리|포기|단|송이|조각|토막|꼬집|방울|잔|스푼|스쿱|줌|판|통|봉|팩)"
 NUM = r"(\d+\.\d+|\d+\s*/\s*\d+|\d+)"
 VULGAR = {"½": 0.5, "⅓": 1 / 3, "⅔": 2 / 3, "¼": 0.25, "¾": 0.75, "⅛": 0.125}
 # '약간' 같은 표현을 규칙 5-7에 맞춰 숫자로 바꾸는 기준표 (estimated=True로 표시)
 VAGUE_DEFAULTS = {"소금": (0.5, "작은술"), "후추": (0.3, "작은술"), "설탕": (1, "작은술"),
                   "식용유": (1, "큰술"), "참기름": (1, "작은술"), "깨": (1, "작은술"),
-                  "물": (50, "ml"), "간장": (1, "작은술")}
+                  "물": (50, "ml"), "간장": (1, "작은술"), "식초": (1, "작은술"),
+                  "청주": (1, "큰술"), "맛술": (1, "큰술"), "고춧가루": (1, "작은술"), "다진마늘": (0.5, "작은술"),
+                  "버터": (5, "g"), "올리브유": (1, "큰술"), "들기름": (1, "작은술"), "마요네즈": (1, "큰술")}
 VAGUE = re.compile(r"약간|조금|적당량|적당히|소량|취향")
 
 
@@ -42,34 +44,52 @@ def _clean_amount_text(t: str) -> str:
     return t
 
 
+def _protect(line: str) -> str:
+    return re.sub(r"\([^)]*\)", lambda m: m.group(0).replace(",", "·"), line)
+
+
 def parse_ingredients(text: str) -> list[Ingredient]:
     """재료 문장 → Ingredient 목록. 확인된 형식 두 가지:
     ① '재료 닭가슴살(60g), 애호박(30g)\n김치(120g)'
     ② '●주재료 : 배추 70g(1/10개), 소금 5g(1/2작은술)\n●양념 : 무 10g(3cm)'  (소제목은 group으로 저장)"""
     text = re.sub(r"^\s*(재료|주재료)\s*(?=[^:：])", "", text or "")
     out: list[Ingredient] = []
-    for line in re.split(r"\n", text):
+    group0 = "재료"
+    for li, line in enumerate(re.split(r"\n", text)):
         line = line.strip()
         if not line:
             continue
-        group = "재료"
+        group = group0
         hm = re.match(r"^[●•·\-]?\s*([^:：●,()]{1,12}?)\s*[:：]\s*(.*)$", line)
         if hm:
             group, line = hm.group(1).strip(), hm.group(2)
-        line = re.sub(r"\([^)]*\)", lambda m: m.group(0).replace(",", "·"), line)
+            group0 = group
+        elif not re.search(r"\d", line) and not VAGUE.search(line) and "," not in line:
+            if line.startswith(("●", "•")) or li > 0:      # 소제목만 있는 줄
+                group0 = line.lstrip("●• ").strip()
+            continue                                         # 첫 줄 제목은 무시
+        elif line.startswith(("●", "•")):
+            m2 = re.match(r"^[●•]\s*(\S+)\s+(.*)$", line)
+            if m2 and not re.search(r"\d", m2.group(1)):
+                group0 = group = m2.group(1)
+                line = m2.group(2)
+        line = _protect(line)
         for it in (x.strip() for x in line.split(",")):
             if not it:
                 continue
             it = _clean_amount_text(it)
-            m = re.match(rf"^(?P<n>.+?)\s*[\(\s]\s*{NUM}\s*{UNITS}\b", it)
+            m = re.match(rf"^(?P<n>[^\d]+?)\s*[\(\s·]?\s*{NUM}\s*{UNITS}(?![가-힣A-Za-z])", it)
+            if not m:
+                m = re.match(rf"^(?P<n>.+?)\s*[\(\s·]\s*{NUM}\s*{UNITS}(?![가-힣A-Za-z])", it)
             if m:
-                nm = re.sub(r"\s+", " ", m.group("n")).strip(" (")
+                nm = re.sub(r"\s+", " ", m.group("n")).strip(" (·")
+                nm = re.sub(r"\(([^)·]*)·?$", r"(\1)", nm)      # '닭고기(가슴살' → '닭고기(가슴살)'
                 out.append(Ingredient(name=nm, amount=round(_num(m.group(2)), 2),
                                       unit=m.group(3), group=group))
                 continue
             base = VAGUE.sub("", it).strip(" ()")
             if VAGUE.search(it):
-                key = next((k for k in VAGUE_DEFAULTS if k in base), None)
+                key = next((k for k in VAGUE_DEFAULTS if k in base.replace(" ", "")), None)
                 if key:
                     am, u = VAGUE_DEFAULTS[key]
                     out.append(Ingredient(name=base, amount=am, unit=u, group=group, estimated=True))
