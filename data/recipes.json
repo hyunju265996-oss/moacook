@@ -1,0 +1,3226 @@
+[
+ {
+  "id": "hwi",
+  "title": "클래식 휘낭시에",
+  "category": "베이킹",
+  "time_min": 35,
+  "difficulty": "쉬움",
+  "servings": 6,
+  "serving_unit": "개",
+  "keywords": [
+   "휘낭시에",
+   "피낭시에",
+   "구움과자",
+   "디저트",
+   "간식",
+   "버터",
+   "아몬드"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_001",
+    "group": "반죽",
+    "amount": 100,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_002",
+    "group": "반죽",
+    "amount": 45,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_003",
+    "group": "반죽",
+    "amount": 45,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "반죽",
+    "amount": 90,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_005",
+    "group": "반죽",
+    "amount": 100,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_006",
+    "group": "반죽",
+    "amount": 15,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_007",
+    "group": "반죽",
+    "amount": 0,
+    "unit": "약간"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "재료 계량",
+    "text": "모든 재료를 저울로 계량하고 오븐을 180℃로 예열해 두세요.",
+    "type": "chop",
+    "tip": "흰자는 실온에 두면 잘 섞여요."
+   },
+   {
+    "order": 2,
+    "title": "버터 태우기",
+    "text": "냄비에 버터를 넣고 중약불에서 갈색이 될 때까지 4~5분 가열한 뒤 체에 거릅니다.",
+    "type": "heat",
+    "tip": "타지 않게 계속 저어 주세요. 고소한 향이 나면 불을 끄세요."
+   },
+   {
+    "order": 3,
+    "title": "흰자·가루 섞기",
+    "text": "볼에 흰자, 설탕, 꿀을 가볍게 섞고 박력분과 아몬드가루를 체 쳐서 덩어리 없이 섞습니다.",
+    "type": "mix",
+    "tip": "거품이 일지 않게 살살 섞어요."
+   },
+   {
+    "order": 4,
+    "title": "버터 넣고 휴지",
+    "text": "식힌 버터(50℃ 이하)를 3번에 나눠 넣어 섞고 냉장고에서 1시간 휴지합니다.",
+    "type": "chill",
+    "tip": "하룻밤 두면 더 촉촉해요."
+   },
+   {
+    "order": 5,
+    "title": "굽기",
+    "text": "틀에 80%만 채워 180℃ 오븐에서 12~14분 굽습니다.",
+    "type": "bake",
+    "tip": "가장자리가 갈색이 되면 꺼내세요."
+   },
+   {
+    "order": 6,
+    "title": "식히기",
+    "text": "틀에서 빼 식힘망에서 식히면 완성입니다.",
+    "type": "plate",
+    "tip": "다음 날 먹으면 더 맛있어요."
+   }
+  ]
+ },
+ {
+  "id": "mad",
+  "title": "마들렌",
+  "category": "베이킹",
+  "time_min": 40,
+  "difficulty": "쉬움",
+  "servings": 8,
+  "serving_unit": "개",
+  "keywords": [
+   "마들렌",
+   "구움과자",
+   "레몬",
+   "디저트",
+   "간식"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_008",
+    "group": "반죽",
+    "amount": 2,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "반죽",
+    "amount": 60,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_002",
+    "group": "반죽",
+    "amount": 90,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_009",
+    "group": "반죽",
+    "amount": 3,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_001",
+    "group": "반죽",
+    "amount": 80,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_010",
+    "group": "반죽",
+    "amount": 20,
+    "unit": "ml"
+   },
+   {
+    "ingredient_id": "ing_011",
+    "group": "반죽",
+    "amount": 0,
+    "unit": "적당량"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "버터 녹이기",
+    "text": "버터를 중탕이나 전자레인지로 녹여 살짝 식혀 둡니다.",
+    "type": "heat",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "반죽 섞기",
+    "text": "달걀과 설탕을 섞고 가루류를 체 쳐 넣은 뒤 우유와 녹인 버터, 레몬 제스트를 넣어 섞습니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "휴지",
+    "text": "반죽을 냉장고에서 최소 30분 휴지합니다.",
+    "type": "chill",
+    "tip": "휴지해야 가운데가 볼록하게 올라와요."
+   },
+   {
+    "order": 4,
+    "title": "굽기",
+    "text": "틀에 70~80% 채워 190℃에서 5분, 170℃로 낮춰 6~7분 굽습니다.",
+    "type": "bake",
+    "tip": ""
+   },
+   {
+    "order": 5,
+    "title": "식히기",
+    "text": "틀에서 빼 식힘망에서 식힙니다.",
+    "type": "plate",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "cok",
+  "title": "초코칩 쿠키",
+  "category": "베이킹",
+  "time_min": 30,
+  "difficulty": "쉬움",
+  "servings": 10,
+  "serving_unit": "개",
+  "keywords": [
+   "쿠키",
+   "초콜릿",
+   "초코칩",
+   "디저트",
+   "간식"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_001",
+    "group": "반죽",
+    "amount": 100,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "반죽",
+    "amount": 60,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_012",
+    "group": "반죽",
+    "amount": 60,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_008",
+    "group": "반죽",
+    "amount": 1,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_002",
+    "group": "반죽",
+    "amount": 200,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_013",
+    "group": "반죽",
+    "amount": 2,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_014",
+    "group": "반죽",
+    "amount": 100,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "버터 풀기",
+    "text": "실온 버터를 부드럽게 풀고 설탕, 황설탕을 넣어 섞습니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "달걀·가루 넣기",
+    "text": "달걀을 넣어 섞고 박력분과 베이킹소다를 체 쳐서 넣은 뒤 가볍게 섞습니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "초코칩 넣기",
+    "text": "초코칩을 넣고 한 덩어리로 뭉친 뒤 30g씩 동그랗게 빚습니다.",
+    "type": "knead",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "굽기",
+    "text": "간격을 두고 팬닝해 175℃에서 12~14분 굽습니다.",
+    "type": "bake",
+    "tip": "가장자리가 갈색이면 꺼내세요. 식으면서 굳어요."
+   }
+  ]
+ },
+ {
+  "id": "ban",
+  "title": "바나나 머핀",
+  "category": "베이킹",
+  "time_min": 45,
+  "difficulty": "쉬움",
+  "servings": 6,
+  "serving_unit": "개",
+  "keywords": [
+   "머핀",
+   "바나나",
+   "간식",
+   "아침",
+   "디저트"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_015",
+    "group": "반죽",
+    "amount": 2,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_008",
+    "group": "반죽",
+    "amount": 1,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "반죽",
+    "amount": 50,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_016",
+    "group": "반죽",
+    "amount": 50,
+    "unit": "ml"
+   },
+   {
+    "ingredient_id": "ing_002",
+    "group": "반죽",
+    "amount": 150,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_009",
+    "group": "반죽",
+    "amount": 5,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_010",
+    "group": "반죽",
+    "amount": 50,
+    "unit": "ml"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "바나나 으깨기",
+    "text": "바나나를 포크로 으깹니다.",
+    "type": "chop",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "습식 재료 섞기",
+    "text": "달걀, 설탕, 식용유, 우유를 넣고 섞습니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "가루 넣기",
+    "text": "박력분과 베이킹파우더를 체 쳐서 넣고 가루가 보이지 않을 때까지만 섞습니다.",
+    "type": "mix",
+    "tip": "너무 오래 섞으면 질겨져요."
+   },
+   {
+    "order": 4,
+    "title": "굽기",
+    "text": "머핀 틀에 80% 채워 180℃에서 20~25분 굽습니다.",
+    "type": "bake",
+    "tip": "꼬치로 찔러 묻어나지 않으면 완성이에요."
+   }
+  ]
+ },
+ {
+  "id": "scn",
+  "title": "플레인 스콘",
+  "category": "베이킹",
+  "time_min": 40,
+  "difficulty": "보통",
+  "servings": 6,
+  "serving_unit": "개",
+  "keywords": [
+   "스콘",
+   "빵",
+   "브런치",
+   "아침",
+   "간식"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_002",
+    "group": "반죽",
+    "amount": 250,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_009",
+    "group": "반죽",
+    "amount": 8,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "반죽",
+    "amount": 30,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_017",
+    "group": "반죽",
+    "amount": 70,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_010",
+    "group": "반죽",
+    "amount": 80,
+    "unit": "ml"
+   },
+   {
+    "ingredient_id": "ing_007",
+    "group": "반죽",
+    "amount": 1,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "버터 섞기",
+    "text": "가루류에 차가운 버터를 넣고 손으로 비벼 소보로 상태로 만듭니다.",
+    "type": "knead",
+    "tip": "버터가 녹지 않게 빠르게 하세요."
+   },
+   {
+    "order": 2,
+    "title": "우유 넣기",
+    "text": "우유를 넣고 한 덩어리로 뭉치되 치대지 않습니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "성형",
+    "text": "2cm 두께로 밀어 6등분합니다.",
+    "type": "chop",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "굽기",
+    "text": "200℃에서 15~18분 굽습니다.",
+    "type": "bake",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "kbb",
+  "title": "김치볶음밥",
+  "category": "한식",
+  "time_min": 15,
+  "difficulty": "쉬움",
+  "servings": 2,
+  "serving_unit": "인분",
+  "keywords": [
+   "김치볶음밥",
+   "밥",
+   "볶음",
+   "매운",
+   "간단",
+   "한끼",
+   "점심"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_018",
+    "group": "재료",
+    "amount": 400,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_019",
+    "group": "재료",
+    "amount": 150,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_020",
+    "group": "재료",
+    "amount": 1,
+    "unit": "대"
+   },
+   {
+    "ingredient_id": "ing_016",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_021",
+    "group": "재료",
+    "amount": 1,
+    "unit": "작은술"
+   },
+   {
+    "ingredient_id": "ing_008",
+    "group": "재료",
+    "amount": 2,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_022",
+    "group": "재료",
+    "amount": 1,
+    "unit": "작은술"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "재료 썰기",
+    "text": "김치와 대파를 잘게 썹니다.",
+    "type": "chop",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "파기름 내기",
+    "text": "팬에 식용유와 대파를 넣고 중불에서 1분 볶습니다.",
+    "type": "fry",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "김치 볶기",
+    "text": "김치와 고춧가루를 넣고 3분 볶습니다.",
+    "type": "fry",
+    "tip": "김치가 투명해질 때까지 볶으면 감칠맛이 올라와요."
+   },
+   {
+    "order": 4,
+    "title": "밥 볶기",
+    "text": "밥을 넣고 3분 더 볶은 뒤 참기름을 둘러 마무리합니다.",
+    "type": "fry",
+    "tip": ""
+   },
+   {
+    "order": 5,
+    "title": "달걀 올리기",
+    "text": "달걀 프라이를 올려 완성합니다.",
+    "type": "plate",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "dnj",
+  "title": "된장찌개",
+  "category": "한식",
+  "time_min": 25,
+  "difficulty": "쉬움",
+  "servings": 2,
+  "serving_unit": "인분",
+  "keywords": [
+   "된장찌개",
+   "국",
+   "찌개",
+   "국물",
+   "한식",
+   "두부"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_023",
+    "group": "재료",
+    "amount": 400,
+    "unit": "ml"
+   },
+   {
+    "ingredient_id": "ing_024",
+    "group": "재료",
+    "amount": 2,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_025",
+    "group": "재료",
+    "amount": 0.5,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_026",
+    "group": "재료",
+    "amount": 0.5,
+    "unit": "모"
+   },
+   {
+    "ingredient_id": "ing_027",
+    "group": "재료",
+    "amount": 0.5,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_020",
+    "group": "재료",
+    "amount": 0.5,
+    "unit": "대"
+   },
+   {
+    "ingredient_id": "ing_028",
+    "group": "재료",
+    "amount": 1,
+    "unit": "작은술"
+   },
+   {
+    "ingredient_id": "ing_021",
+    "group": "재료",
+    "amount": 0.5,
+    "unit": "작은술"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "재료 썰기",
+    "text": "애호박, 양파, 두부를 한입 크기로, 대파는 송송 썹니다.",
+    "type": "chop",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "육수에 된장 풀기",
+    "text": "냄비에 물을 붓고 된장을 체에 풀어 끓입니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "채소 넣기",
+    "text": "끓으면 양파, 애호박을 넣고 5분 끓입니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "두부·마무리",
+    "text": "두부, 마늘, 고춧가루를 넣고 3분 더 끓인 뒤 대파를 넣습니다.",
+    "type": "boil",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "gyr",
+  "title": "계란말이",
+  "category": "한식",
+  "time_min": 15,
+  "difficulty": "보통",
+  "servings": 2,
+  "serving_unit": "인분",
+  "keywords": [
+   "계란말이",
+   "달걀",
+   "반찬",
+   "도시락",
+   "간단"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_008",
+    "group": "재료",
+    "amount": 4,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_029",
+    "group": "재료",
+    "amount": 20,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_020",
+    "group": "재료",
+    "amount": 20,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_007",
+    "group": "재료",
+    "amount": 0.3,
+    "unit": "작은술"
+   },
+   {
+    "ingredient_id": "ing_010",
+    "group": "재료",
+    "amount": 2,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_016",
+    "group": "재료",
+    "amount": 0,
+    "unit": "약간"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "달걀물 만들기",
+    "text": "달걀을 풀고 소금, 우유, 다진 당근과 대파를 섞습니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "첫 층 굽기",
+    "text": "약불로 달군 팬에 기름을 바르고 달걀물 1/3을 부어 반쯤 익으면 말아 줍니다.",
+    "type": "fry",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "층 쌓기",
+    "text": "남은 달걀물을 2번에 나눠 부으며 계속 말아 줍니다.",
+    "type": "fry",
+    "tip": "불이 세면 겉만 타요. 약불을 유지하세요."
+   },
+   {
+    "order": 4,
+    "title": "식히고 썰기",
+    "text": "1~2분 식힌 뒤 먹기 좋게 썹니다.",
+    "type": "plate",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "jyk",
+  "title": "제육볶음",
+  "category": "한식",
+  "time_min": 25,
+  "difficulty": "쉬움",
+  "servings": 2,
+  "serving_unit": "인분",
+  "keywords": [
+   "제육볶음",
+   "돼지고기",
+   "매운",
+   "볶음",
+   "반찬",
+   "밥도둑"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_030",
+    "group": "재료",
+    "amount": 300,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_027",
+    "group": "재료",
+    "amount": 0.5,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_020",
+    "group": "재료",
+    "amount": 1,
+    "unit": "대"
+   },
+   {
+    "ingredient_id": "ing_031",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_021",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_032",
+    "group": "재료",
+    "amount": 1.5,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_028",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_022",
+    "group": "재료",
+    "amount": 1,
+    "unit": "작은술"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "양념 재우기",
+    "text": "고기에 고추장, 고춧가루, 간장, 설탕, 마늘을 버무려 15분 재웁니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "채소 썰기",
+    "text": "양파는 채 썰고 대파는 어슷 썹니다.",
+    "type": "chop",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "볶기",
+    "text": "달군 팬에 고기를 넣고 센 불에서 5분 볶습니다.",
+    "type": "fry",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "채소 넣기",
+    "text": "양파와 대파를 넣고 2~3분 더 볶은 뒤 참기름을 두릅니다.",
+    "type": "fry",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "bgg",
+  "title": "소불고기",
+  "category": "한식",
+  "time_min": 30,
+  "difficulty": "쉬움",
+  "servings": 2,
+  "serving_unit": "인분",
+  "keywords": [
+   "불고기",
+   "소고기",
+   "한식",
+   "달콤",
+   "반찬",
+   "손님상"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_033",
+    "group": "재료",
+    "amount": 300,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_027",
+    "group": "재료",
+    "amount": 0.5,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_020",
+    "group": "재료",
+    "amount": 1,
+    "unit": "대"
+   },
+   {
+    "ingredient_id": "ing_032",
+    "group": "재료",
+    "amount": 3,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_023",
+    "group": "재료",
+    "amount": 3,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_028",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_022",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "양념 만들기",
+    "text": "간장, 설탕, 물, 마늘, 참기름을 섞어 양념장을 만듭니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "재우기",
+    "text": "고기에 양념을 버무려 20분 이상 재웁니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "채소 준비",
+    "text": "양파는 채, 대파는 어슷 썹니다.",
+    "type": "chop",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "볶기",
+    "text": "달군 팬에 고기와 채소를 넣고 중불에서 6~7분 볶습니다.",
+    "type": "fry",
+    "tip": "국물이 자작해지면 완성이에요."
+   }
+  ]
+ },
+ {
+  "id": "myg",
+  "title": "소고기 미역국",
+  "category": "한식",
+  "time_min": 30,
+  "difficulty": "쉬움",
+  "servings": 2,
+  "serving_unit": "인분",
+  "keywords": [
+   "미역국",
+   "국",
+   "생일",
+   "소고기",
+   "국물",
+   "한식"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_034",
+    "group": "재료",
+    "amount": 10,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_035",
+    "group": "재료",
+    "amount": 80,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_022",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_036",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_028",
+    "group": "재료",
+    "amount": 1,
+    "unit": "작은술"
+   },
+   {
+    "ingredient_id": "ing_023",
+    "group": "재료",
+    "amount": 800,
+    "unit": "ml"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "미역 불리기",
+    "text": "미역을 찬물에 20분 불린 뒤 헹궈 먹기 좋게 자릅니다.",
+    "type": "chop",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "고기·미역 볶기",
+    "text": "냄비에 참기름, 소고기, 미역을 넣고 3~4분 볶습니다.",
+    "type": "fry",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "끓이기",
+    "text": "물을 붓고 끓어오르면 중불에서 15분 끓입니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "간 맞추기",
+    "text": "국간장과 마늘로 간을 맞추고 5분 더 끓입니다.",
+    "type": "boil",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "ttb",
+  "title": "떡볶이",
+  "category": "한식",
+  "time_min": 20,
+  "difficulty": "쉬움",
+  "servings": 2,
+  "serving_unit": "인분",
+  "keywords": [
+   "떡볶이",
+   "분식",
+   "매운",
+   "간식",
+   "간단",
+   "어묵"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_037",
+    "group": "재료",
+    "amount": 300,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_038",
+    "group": "재료",
+    "amount": 2,
+    "unit": "장"
+   },
+   {
+    "ingredient_id": "ing_023",
+    "group": "재료",
+    "amount": 300,
+    "unit": "ml"
+   },
+   {
+    "ingredient_id": "ing_031",
+    "group": "재료",
+    "amount": 2,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_021",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_032",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_020",
+    "group": "재료",
+    "amount": 0.5,
+    "unit": "대"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "재료 준비",
+    "text": "떡은 물에 담가 두고 어묵과 대파를 썹니다.",
+    "type": "chop",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "양념 국물 끓이기",
+    "text": "냄비에 물, 고추장, 고춧가루, 설탕, 간장을 넣고 끓입니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "떡 넣기",
+    "text": "끓으면 떡과 어묵을 넣고 중불에서 8~10분 끓입니다.",
+    "type": "boil",
+    "tip": "국물이 졸아들며 걸쭉해질 때까지요."
+   },
+   {
+    "order": 4,
+    "title": "마무리",
+    "text": "대파를 넣고 1분 더 끓입니다.",
+    "type": "plate",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "gjj",
+  "title": "감자조림",
+  "category": "한식",
+  "time_min": 25,
+  "difficulty": "쉬움",
+  "servings": 2,
+  "serving_unit": "인분",
+  "keywords": [
+   "감자조림",
+   "반찬",
+   "밑반찬",
+   "도시락",
+   "달콤"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_039",
+    "group": "재료",
+    "amount": 3,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_032",
+    "group": "재료",
+    "amount": 3,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_040",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_023",
+    "group": "재료",
+    "amount": 150,
+    "unit": "ml"
+   },
+   {
+    "ingredient_id": "ing_022",
+    "group": "재료",
+    "amount": 1,
+    "unit": "작은술"
+   },
+   {
+    "ingredient_id": "ing_041",
+    "group": "재료",
+    "amount": 0,
+    "unit": "약간"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "감자 썰기",
+    "text": "감자를 한입 크기로 썰어 물에 담가 전분을 뺍니다.",
+    "type": "chop",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "조림장 끓이기",
+    "text": "냄비에 물, 간장, 설탕을 넣고 끓입니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "졸이기",
+    "text": "감자를 넣고 중불에서 12~15분, 국물이 자작해질 때까지 졸입니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "마무리",
+    "text": "올리고당과 참기름, 통깨를 넣어 마무리합니다.",
+    "type": "plate",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "mpd",
+  "title": "마파두부",
+  "category": "중식",
+  "time_min": 25,
+  "difficulty": "보통",
+  "servings": 2,
+  "serving_unit": "인분",
+  "keywords": [
+   "마파두부",
+   "중식",
+   "두부",
+   "매운",
+   "밥반찬"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_026",
+    "group": "재료",
+    "amount": 1,
+    "unit": "모"
+   },
+   {
+    "ingredient_id": "ing_042",
+    "group": "재료",
+    "amount": 100,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_043",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_032",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_028",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_020",
+    "group": "재료",
+    "amount": 1,
+    "unit": "대"
+   },
+   {
+    "ingredient_id": "ing_023",
+    "group": "재료",
+    "amount": 150,
+    "unit": "ml"
+   },
+   {
+    "ingredient_id": "ing_044",
+    "group": "재료",
+    "amount": 2,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_022",
+    "group": "재료",
+    "amount": 1,
+    "unit": "작은술"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "두부 데치기",
+    "text": "두부를 깍둑썰기해 끓는 소금물에 1분 데칩니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "향 내기",
+    "text": "기름 두른 팬에 대파, 마늘, 두반장을 볶아 향을 냅니다.",
+    "type": "fry",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "고기 볶기",
+    "text": "다진 고기를 넣고 3분 볶다가 간장과 물을 넣고 끓입니다.",
+    "type": "fry",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "두부·걸쭉하게",
+    "text": "두부를 넣고 3분 끓인 뒤 전분물을 나눠 넣어 걸쭉하게 하고 참기름을 두릅니다.",
+    "type": "boil",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "tdb",
+  "title": "토마토 달걀볶음",
+  "category": "중식",
+  "time_min": 15,
+  "difficulty": "쉬움",
+  "servings": 2,
+  "serving_unit": "인분",
+  "keywords": [
+   "토마토",
+   "달걀",
+   "볶음",
+   "중식",
+   "간단",
+   "반찬"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_045",
+    "group": "재료",
+    "amount": 2,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_008",
+    "group": "재료",
+    "amount": 4,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "재료",
+    "amount": 1,
+    "unit": "작은술"
+   },
+   {
+    "ingredient_id": "ing_007",
+    "group": "재료",
+    "amount": 0.3,
+    "unit": "작은술"
+   },
+   {
+    "ingredient_id": "ing_020",
+    "group": "재료",
+    "amount": 0.5,
+    "unit": "대"
+   },
+   {
+    "ingredient_id": "ing_016",
+    "group": "재료",
+    "amount": 2,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_046",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "준비",
+    "text": "토마토는 한입 크기로 썰고 달걀은 소금을 넣어 풉니다.",
+    "type": "chop",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "스크램블",
+    "text": "기름 두른 팬에 달걀을 반숙으로 볶아 덜어 둡니다.",
+    "type": "fry",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "토마토 볶기",
+    "text": "대파를 볶다가 토마토, 설탕, 케첩을 넣고 3분 볶아 즙을 냅니다.",
+    "type": "fry",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "합치기",
+    "text": "달걀을 다시 넣고 1분 섞어 마무리합니다.",
+    "type": "plate",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "jjm",
+  "title": "짜장면",
+  "category": "중식",
+  "time_min": 30,
+  "difficulty": "보통",
+  "servings": 2,
+  "serving_unit": "인분",
+  "keywords": [
+   "짜장면",
+   "중식",
+   "면",
+   "춘장",
+   "점심"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_047",
+    "group": "재료",
+    "amount": 2,
+    "unit": "인분"
+   },
+   {
+    "ingredient_id": "ing_048",
+    "group": "재료",
+    "amount": 3,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_049",
+    "group": "재료",
+    "amount": 150,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_027",
+    "group": "재료",
+    "amount": 1,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_050",
+    "group": "재료",
+    "amount": 100,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_016",
+    "group": "재료",
+    "amount": 3,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_044",
+    "group": "재료",
+    "amount": 3,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_023",
+    "group": "재료",
+    "amount": 200,
+    "unit": "ml"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "춘장 볶기",
+    "text": "식용유에 춘장을 약불에서 2~3분 볶아 덜어 둡니다.",
+    "type": "fry",
+    "tip": "춘장을 볶아야 쓴맛이 줄어요."
+   },
+   {
+    "order": 2,
+    "title": "고기·채소 볶기",
+    "text": "고기와 깍둑 썬 양파, 양배추를 볶습니다.",
+    "type": "fry",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "소스 만들기",
+    "text": "춘장, 설탕, 물을 넣고 끓인 뒤 전분물로 농도를 맞춥니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "면 삶아 올리기",
+    "text": "면을 삶아 그릇에 담고 소스를 올립니다.",
+    "type": "plate",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "oyk",
+  "title": "오야코동",
+  "category": "일식",
+  "time_min": 20,
+  "difficulty": "쉬움",
+  "servings": 2,
+  "serving_unit": "인분",
+  "keywords": [
+   "오야코동",
+   "일식",
+   "덮밥",
+   "닭고기",
+   "달걀"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_051",
+    "group": "재료",
+    "amount": 200,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_027",
+    "group": "재료",
+    "amount": 0.5,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_008",
+    "group": "재료",
+    "amount": 3,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_018",
+    "group": "재료",
+    "amount": 2,
+    "unit": "공기"
+   },
+   {
+    "ingredient_id": "ing_032",
+    "group": "재료",
+    "amount": 2,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_052",
+    "group": "재료",
+    "amount": 2,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_023",
+    "group": "재료",
+    "amount": 150,
+    "unit": "ml"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "재료 준비",
+    "text": "닭다리살은 한입 크기로, 양파는 얇게 썹니다.",
+    "type": "chop",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "국물 끓이기",
+    "text": "팬에 물, 간장, 맛술, 설탕을 끓이고 닭고기와 양파를 5분 익힙니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "달걀 넣기",
+    "text": "푼 달걀의 2/3를 둘러 넣고 뚜껑을 덮어 1분, 나머지를 넣고 불을 끕니다.",
+    "type": "boil",
+    "tip": "반숙일 때 불을 끄세요."
+   },
+   {
+    "order": 4,
+    "title": "밥에 올리기",
+    "text": "밥 위에 올려 완성합니다.",
+    "type": "plate",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "mso",
+  "title": "미소시루",
+  "category": "일식",
+  "time_min": 15,
+  "difficulty": "쉬움",
+  "servings": 2,
+  "serving_unit": "인분",
+  "keywords": [
+   "미소시루",
+   "일식",
+   "된장국",
+   "국",
+   "두부"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_023",
+    "group": "재료",
+    "amount": 400,
+    "unit": "ml"
+   },
+   {
+    "ingredient_id": "ing_053",
+    "group": "재료",
+    "amount": 1,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_024",
+    "group": "재료",
+    "amount": 2,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_026",
+    "group": "재료",
+    "amount": 0.5,
+    "unit": "모"
+   },
+   {
+    "ingredient_id": "ing_054",
+    "group": "재료",
+    "amount": 0,
+    "unit": "약간"
+   },
+   {
+    "ingredient_id": "ing_020",
+    "group": "재료",
+    "amount": 0.5,
+    "unit": "대"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "육수 내기",
+    "text": "물에 육수팩을 넣고 끓으면 5분 우립니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "재료 넣기",
+    "text": "두부와 미역을 넣고 2분 끓입니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "된장 풀기",
+    "text": "불을 끄고 된장을 체에 풀어 줍니다.",
+    "type": "mix",
+    "tip": "된장을 오래 끓이면 향이 날아가요."
+   },
+   {
+    "order": 4,
+    "title": "대파 올리기",
+    "text": "대파를 올려 완성합니다.",
+    "type": "plate",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "crr",
+  "title": "카레라이스",
+  "category": "일식",
+  "time_min": 35,
+  "difficulty": "쉬움",
+  "servings": 3,
+  "serving_unit": "인분",
+  "keywords": [
+   "카레",
+   "카레라이스",
+   "일식",
+   "한끼",
+   "감자",
+   "당근"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_055",
+    "group": "재료",
+    "amount": 100,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_039",
+    "group": "재료",
+    "amount": 2,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_029",
+    "group": "재료",
+    "amount": 1,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_027",
+    "group": "재료",
+    "amount": 1,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_056",
+    "group": "재료",
+    "amount": 200,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_023",
+    "group": "재료",
+    "amount": 600,
+    "unit": "ml"
+   },
+   {
+    "ingredient_id": "ing_016",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_018",
+    "group": "재료",
+    "amount": 3,
+    "unit": "공기"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "재료 썰기",
+    "text": "감자, 당근, 양파, 닭고기를 한입 크기로 썹니다.",
+    "type": "chop",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "볶기",
+    "text": "냄비에 기름을 두르고 양파, 고기, 당근, 감자를 5분 볶습니다.",
+    "type": "fry",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "끓이기",
+    "text": "물을 붓고 끓으면 거품을 걷어 낸 뒤 15분 끓입니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "카레 풀기",
+    "text": "불을 끄고 카레를 넣어 녹인 뒤 약불에서 5분 끓입니다.",
+    "type": "boil",
+    "tip": "밥 위에 올려 드세요."
+   }
+  ]
+ },
+ {
+  "id": "cbn",
+  "title": "까르보나라",
+  "category": "양식",
+  "time_min": 25,
+  "difficulty": "보통",
+  "servings": 2,
+  "serving_unit": "인분",
+  "keywords": [
+   "까르보나라",
+   "파스타",
+   "크림",
+   "양식",
+   "면",
+   "베이컨"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_057",
+    "group": "재료",
+    "amount": 200,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_058",
+    "group": "재료",
+    "amount": 80,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_059",
+    "group": "재료",
+    "amount": 3,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_008",
+    "group": "재료",
+    "amount": 1,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_060",
+    "group": "재료",
+    "amount": 40,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_061",
+    "group": "재료",
+    "amount": 2,
+    "unit": "쪽"
+   },
+   {
+    "ingredient_id": "ing_062",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_063",
+    "group": "재료",
+    "amount": 0,
+    "unit": "약간"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "면 삶기",
+    "text": "소금 넣은 물에 스파게티를 포장 시간보다 1분 짧게 삶고 면수를 1컵 남깁니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "베이컨 볶기",
+    "text": "팬에 오일, 마늘, 베이컨을 노릇하게 볶습니다.",
+    "type": "fry",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "소스 만들기",
+    "text": "볼에 노른자, 달걀, 치즈, 후추를 섞습니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "합치기",
+    "text": "불을 끄고 면과 소스를 섞으며 면수로 농도를 맞춥니다.",
+    "type": "mix",
+    "tip": "불이 세면 달걀이 익어 스크램블이 돼요."
+   }
+  ]
+ },
+ {
+  "id": "tmt",
+  "title": "토마토 파스타",
+  "category": "양식",
+  "time_min": 25,
+  "difficulty": "쉬움",
+  "servings": 2,
+  "serving_unit": "인분",
+  "keywords": [
+   "토마토파스타",
+   "파스타",
+   "양식",
+   "면",
+   "간단"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_057",
+    "group": "재료",
+    "amount": 200,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_064",
+    "group": "재료",
+    "amount": 300,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_027",
+    "group": "재료",
+    "amount": 0.5,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_061",
+    "group": "재료",
+    "amount": 3,
+    "unit": "쪽"
+   },
+   {
+    "ingredient_id": "ing_062",
+    "group": "재료",
+    "amount": 2,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_007",
+    "group": "재료",
+    "amount": 0,
+    "unit": "약간"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "재료",
+    "amount": 0,
+    "unit": "한 꼬집"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "면 삶기",
+    "text": "소금물에 스파게티를 포장 시간보다 1분 짧게 삶습니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "향 내기",
+    "text": "오일에 마늘과 양파를 볶습니다.",
+    "type": "fry",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "소스 끓이기",
+    "text": "토마토소스와 설탕 한 꼬집을 넣고 5분 끓입니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "버무리기",
+    "text": "면과 면수를 넣고 1분 볶아 완성합니다.",
+    "type": "mix",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "mac",
+  "title": "프렌치 마카롱",
+  "category": "베이킹",
+  "time_min": 90,
+  "difficulty": "어려움",
+  "servings": 10,
+  "serving_unit": "개",
+  "keywords": [
+   "마카롱",
+   "머랭",
+   "아몬드",
+   "디저트",
+   "선물",
+   "간식",
+   "프렌치"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_003",
+    "group": "반죽",
+    "amount": 80,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_065",
+    "group": "반죽",
+    "amount": 80,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_005",
+    "group": "반죽",
+    "amount": 70,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "반죽",
+    "amount": 50,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_066",
+    "group": "필링",
+    "amount": 120,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "가루 체 치기",
+    "text": "아몬드가루와 슈가파우더를 함께 두 번 체 칩니다.",
+    "type": "chop",
+    "tip": "굵은 알갱이는 빼 두세요. 표면이 매끈해져요."
+   },
+   {
+    "order": 2,
+    "title": "머랭 만들기",
+    "text": "흰자를 휘핑하다 설탕을 3번에 나눠 넣어 단단한 뿔이 서는 머랭을 만듭니다.",
+    "type": "mix",
+    "tip": "볼에 물기와 기름기가 없어야 해요."
+   },
+   {
+    "order": 3,
+    "title": "마카로나주",
+    "text": "체 친 가루를 넣고 주걱으로 반죽을 눌러 펴며 섞어 리본처럼 흘러내릴 때까지 섞습니다.",
+    "type": "mix",
+    "tip": "너무 섞으면 퍼지고 덜 섞으면 뿔이 남아요. 중간중간 상태를 확인하세요."
+   },
+   {
+    "order": 4,
+    "title": "팬닝·건조",
+    "text": "짤주머니로 지름 3cm로 짜고 팬을 쳐서 공기를 뺀 뒤 30~40분 말립니다.",
+    "type": "chill",
+    "tip": "표면을 만져 묻어나지 않으면 준비 끝이에요."
+   },
+   {
+    "order": 5,
+    "title": "굽기",
+    "text": "150℃로 예열한 오븐에서 15~18분 굽습니다.",
+    "type": "bake",
+    "tip": "오븐마다 달라서 첫 판은 상태를 보며 조절하세요."
+   },
+   {
+    "order": 6,
+    "title": "필링 샌드",
+    "text": "완전히 식힌 껍질을 떼어 버터크림을 짜 넣고 샌드합니다.",
+    "type": "plate",
+    "tip": "냉장 하루 숙성하면 더 촉촉해요."
+   }
+  ]
+ },
+ {
+  "id": "gjz",
+  "title": "계란찜",
+  "category": "한식",
+  "time_min": 15,
+  "difficulty": "쉬움",
+  "servings": 2,
+  "serving_unit": "인분",
+  "keywords": [
+   "계란찜",
+   "달걀",
+   "반찬",
+   "간단",
+   "뚝배기",
+   "부드러운"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_008",
+    "group": "재료",
+    "amount": 4,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_023",
+    "group": "재료",
+    "amount": 200,
+    "unit": "ml"
+   },
+   {
+    "ingredient_id": "ing_067",
+    "group": "재료",
+    "amount": 0.5,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_020",
+    "group": "재료",
+    "amount": 0.5,
+    "unit": "대"
+   },
+   {
+    "ingredient_id": "ing_022",
+    "group": "재료",
+    "amount": 0,
+    "unit": "약간"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "달걀물 만들기",
+    "text": "달걀을 푼 뒤 물과 새우젓을 넣어 섞습니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "체에 거르기",
+    "text": "달걀물을 체에 한 번 걸러 뚝배기에 붓습니다.",
+    "type": "mix",
+    "tip": "거르면 표면이 매끈해요."
+   },
+   {
+    "order": 3,
+    "title": "끓이기",
+    "text": "중불에서 저으며 가장자리가 익으면 약불로 줄이고 뚜껑을 덮어 6~8분 익힙니다.",
+    "type": "boil",
+    "tip": "센 불은 아래만 타고 위는 안 익어요."
+   },
+   {
+    "order": 4,
+    "title": "마무리",
+    "text": "대파와 참기름을 올려 완성합니다.",
+    "type": "plate",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "kjj",
+  "title": "김치찌개",
+  "category": "한식",
+  "time_min": 30,
+  "difficulty": "쉬움",
+  "servings": 2,
+  "serving_unit": "인분",
+  "keywords": [
+   "김치찌개",
+   "찌개",
+   "국물",
+   "한식",
+   "신김치",
+   "돼지고기",
+   "매운"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_068",
+    "group": "재료",
+    "amount": 200,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_049",
+    "group": "재료",
+    "amount": 150,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_023",
+    "group": "재료",
+    "amount": 500,
+    "unit": "ml"
+   },
+   {
+    "ingredient_id": "ing_021",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_028",
+    "group": "재료",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_026",
+    "group": "재료",
+    "amount": 0.5,
+    "unit": "모"
+   },
+   {
+    "ingredient_id": "ing_020",
+    "group": "재료",
+    "amount": 0.5,
+    "unit": "대"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "재료 썰기",
+    "text": "김치와 고기를 먹기 좋게 썰고 두부와 대파도 준비합니다.",
+    "type": "chop",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "볶기",
+    "text": "냄비에 고기와 김치를 넣고 중불에서 5분 볶습니다.",
+    "type": "fry",
+    "tip": "김치를 먼저 볶으면 신맛이 순해져요."
+   },
+   {
+    "order": 3,
+    "title": "끓이기",
+    "text": "물과 고춧가루, 마늘을 넣고 끓으면 중불에서 15분 끓입니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "마무리",
+    "text": "두부와 대파를 넣고 5분 더 끓입니다.",
+    "type": "boil",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "ftr",
+  "title": "무화과 타르트",
+  "category": "베이킹",
+  "time_min": 90,
+  "difficulty": "보통",
+  "servings": 6,
+  "serving_unit": "조각",
+  "keywords": [
+   "무화과",
+   "타르트",
+   "타르트",
+   "디저트",
+   "기념일",
+   "생일",
+   "파티",
+   "선물",
+   "크림치즈",
+   "가을"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_002",
+    "group": "쉘",
+    "amount": 150,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_001",
+    "group": "쉘",
+    "amount": 75,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_069",
+    "group": "쉘",
+    "amount": 50,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_059",
+    "group": "쉘",
+    "amount": 1,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_003",
+    "group": "쉘",
+    "amount": 20,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_070",
+    "group": "크림",
+    "amount": 150,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_071",
+    "group": "크림",
+    "amount": 150,
+    "unit": "ml"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "크림",
+    "amount": 30,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_072",
+    "group": "크림",
+    "amount": 0,
+    "unit": "약간"
+   },
+   {
+    "ingredient_id": "ing_073",
+    "group": "토핑",
+    "amount": 4,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_074",
+    "group": "토핑",
+    "amount": 0,
+    "unit": "약간"
+   },
+   {
+    "ingredient_id": "ing_006",
+    "group": "토핑",
+    "amount": 1,
+    "unit": "큰술"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "쉘 반죽",
+    "text": "차가운 버터에 가루류를 넣고 손끝으로 부슬부슬하게 비빈 뒤 노른자를 넣어 한 덩어리로 뭉칩니다.",
+    "type": "mix",
+    "tip": "너무 치대면 질겨져요. 뭉쳐질 만큼만 섞으세요."
+   },
+   {
+    "order": 2,
+    "title": "휴지",
+    "text": "랩에 싸서 냉장고에서 1시간 휴지합니다.",
+    "type": "chill",
+    "tip": "휴지해야 구울 때 쪼그라들지 않아요."
+   },
+   {
+    "order": 3,
+    "title": "쉘 굽기",
+    "text": "반죽을 밀어 타르트틀에 깔고 포크로 구멍을 낸 뒤 170℃에서 20~25분 노릇하게 굽고 완전히 식힙니다.",
+    "type": "bake",
+    "tip": "바닥이 부풀면 누름돌을 올려요."
+   },
+   {
+    "order": 4,
+    "title": "크림 만들기",
+    "text": "크림치즈를 부드럽게 풀고 설탕, 바닐라, 생크림을 넣어 단단한 크림이 될 때까지 휘핑합니다.",
+    "type": "mix",
+    "tip": "너무 오래 휘핑하면 분리돼요."
+   },
+   {
+    "order": 5,
+    "title": "올리기",
+    "text": "식은 쉘에 크림을 짜 올리고 무화과를 8등분해 얹은 뒤 타임과 꿀로 마무리합니다.",
+    "type": "plate",
+    "tip": "먹기 1시간 전에 올리면 촉촉해요."
+   }
+  ]
+ },
+ {
+  "id": "brw",
+  "title": "진한 브라우니",
+  "category": "베이킹",
+  "time_min": 40,
+  "difficulty": "쉬움",
+  "servings": 9,
+  "serving_unit": "조각",
+  "keywords": [
+   "브라우니",
+   "초콜릿",
+   "발렌타인",
+   "화이트데이",
+   "선물",
+   "디저트",
+   "간식",
+   "호두"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_075",
+    "group": "반죽",
+    "amount": 150,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_001",
+    "group": "반죽",
+    "amount": 100,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "반죽",
+    "amount": 100,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_008",
+    "group": "반죽",
+    "amount": 2,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_002",
+    "group": "반죽",
+    "amount": 60,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_076",
+    "group": "반죽",
+    "amount": 15,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_077",
+    "group": "토핑",
+    "amount": 50,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "초콜릿 녹이기",
+    "text": "초콜릿과 버터를 중탕으로 녹여 매끈하게 섞고 살짝 식힙니다.",
+    "type": "heat",
+    "tip": "물이 초콜릿에 튀지 않게 주의하세요."
+   },
+   {
+    "order": 2,
+    "title": "달걀·설탕 섞기",
+    "text": "달걀과 설탕을 거품이 일지 않게 가볍게 섞은 뒤 녹인 초콜릿을 넣습니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "가루 넣기",
+    "text": "박력분과 코코아파우더를 체 쳐서 넣고 가루가 안 보일 때까지만 섞습니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "굽기",
+    "text": "틀에 붓고 호두를 올려 170℃에서 20~25분 굽습니다.",
+    "type": "bake",
+    "tip": "이쑤시개에 촉촉한 반죽이 살짝 묻어나면 꺼내세요."
+   },
+   {
+    "order": 5,
+    "title": "식히기",
+    "text": "완전히 식힌 뒤 냉장고에서 1시간 두었다가 자르면 단면이 깔끔해요.",
+    "type": "chill",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "stc",
+  "title": "딸기 생크림 케이크",
+  "category": "베이킹",
+  "time_min": 90,
+  "difficulty": "어려움",
+  "servings": 6,
+  "serving_unit": "인분",
+  "keywords": [
+   "케이크",
+   "딸기",
+   "생크림",
+   "생일",
+   "크리스마스",
+   "기념일",
+   "파티",
+   "시트",
+   "제누아즈"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_008",
+    "group": "시트",
+    "amount": 4,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "시트",
+    "amount": 100,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_002",
+    "group": "시트",
+    "amount": 100,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_010",
+    "group": "시트",
+    "amount": 30,
+    "unit": "ml"
+   },
+   {
+    "ingredient_id": "ing_016",
+    "group": "시트",
+    "amount": 30,
+    "unit": "ml"
+   },
+   {
+    "ingredient_id": "ing_071",
+    "group": "크림",
+    "amount": 400,
+    "unit": "ml"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "크림",
+    "amount": 40,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_078",
+    "group": "토핑",
+    "amount": 300,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "시트 반죽",
+    "text": "달걀과 설탕을 중탕하며 휘핑해 리본 모양이 남을 때까지 올리고 박력분을 체 쳐서 가볍게 섞습니다.",
+    "type": "mix",
+    "tip": "거품이 꺼지지 않게 주걱을 세워 섞어요."
+   },
+   {
+    "order": 2,
+    "title": "우유·기름 섞기",
+    "text": "따뜻한 우유와 식용유에 반죽 한 주걱을 먼저 섞어 본 반죽에 넣습니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "굽기",
+    "text": "원형틀에 부어 170℃에서 30~35분 굽고 뒤집어 완전히 식힙니다.",
+    "type": "bake",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "생크림 휘핑",
+    "text": "차가운 생크림에 설탕을 넣고 단단한 뿔이 설 때까지 휘핑합니다.",
+    "type": "mix",
+    "tip": "볼 아래에 얼음물을 받치면 안정적이에요."
+   },
+   {
+    "order": 5,
+    "title": "조립",
+    "text": "시트를 3장으로 갈라 크림과 딸기를 사이에 넣고 겉면에 크림을 바른 뒤 딸기로 장식합니다.",
+    "type": "plate",
+    "tip": "조립 후 1시간 냉장하면 모양이 잡혀요."
+   }
+  ]
+ },
+ {
+  "id": "gbc",
+  "title": "진저브레드 쿠키",
+  "category": "베이킹",
+  "time_min": 50,
+  "difficulty": "쉬움",
+  "servings": 12,
+  "serving_unit": "개",
+  "keywords": [
+   "쿠키",
+   "진저브레드",
+   "크리스마스",
+   "연말",
+   "선물",
+   "생강",
+   "시나몬",
+   "간식"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_002",
+    "group": "반죽",
+    "amount": 250,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_001",
+    "group": "반죽",
+    "amount": 100,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_012",
+    "group": "반죽",
+    "amount": 80,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_006",
+    "group": "반죽",
+    "amount": 40,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_008",
+    "group": "반죽",
+    "amount": 1,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_079",
+    "group": "반죽",
+    "amount": 2,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_080",
+    "group": "반죽",
+    "amount": 3,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_013",
+    "group": "반죽",
+    "amount": 2,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "버터·설탕 섞기",
+    "text": "부드러운 버터에 황설탕과 꿀을 넣고 섞은 뒤 달걀을 넣습니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "가루 넣기",
+    "text": "가루류를 모두 체 쳐서 넣고 한 덩어리가 되도록 섞습니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "휴지",
+    "text": "랩에 싸서 냉장고에서 30분 휴지합니다.",
+    "type": "chill",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "성형",
+    "text": "5mm 두께로 밀어 쿠키틀로 찍습니다.",
+    "type": "knead",
+    "tip": ""
+   },
+   {
+    "order": 5,
+    "title": "굽기",
+    "text": "170℃에서 10~12분 굽고 식힘망에서 식힙니다.",
+    "type": "bake",
+    "tip": "가장자리가 갈색이 되면 꺼내세요."
+   }
+  ]
+ },
+ {
+  "id": "jpc",
+  "title": "잡채",
+  "category": "한식",
+  "time_min": 40,
+  "difficulty": "보통",
+  "servings": 4,
+  "serving_unit": "인분",
+  "keywords": [
+   "잡채",
+   "당면",
+   "명절",
+   "설날",
+   "추석",
+   "생일",
+   "잔치",
+   "손님상",
+   "반찬",
+   "소고기"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_081",
+    "group": "재료",
+    "amount": 200,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_035",
+    "group": "재료",
+    "amount": 100,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_082",
+    "group": "재료",
+    "amount": 100,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_029",
+    "group": "재료",
+    "amount": 0.5,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_027",
+    "group": "재료",
+    "amount": 1,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_083",
+    "group": "재료",
+    "amount": 3,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_032",
+    "group": "양념",
+    "amount": 4,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "양념",
+    "amount": 2,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_022",
+    "group": "양념",
+    "amount": 2,
+    "unit": "큰술"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "재료 손질",
+    "text": "채소와 소고기를 가늘게 채 썰고 시금치는 데쳐 물기를 짭니다.",
+    "type": "chop",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "당면 삶기",
+    "text": "당면을 미지근한 물에 30분 불린 뒤 끓는 물에 6~7분 삶아 건집니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "볶기",
+    "text": "채소를 하나씩 소금으로 간해 따로 볶고 소고기도 간장에 볶아 둡니다.",
+    "type": "fry",
+    "tip": "채소를 따로 볶아야 색이 살아요."
+   },
+   {
+    "order": 4,
+    "title": "버무리기",
+    "text": "당면에 간장, 설탕, 참기름을 넣어 볶은 뒤 재료를 모두 넣고 버무립니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 5,
+    "title": "담기",
+    "text": "통깨를 뿌려 접시에 담습니다.",
+    "type": "plate",
+    "tip": "식어도 맛있어서 손님상에 좋아요."
+   }
+  ]
+ },
+ {
+  "id": "gbj",
+  "title": "소갈비찜",
+  "category": "한식",
+  "time_min": 100,
+  "difficulty": "보통",
+  "servings": 4,
+  "serving_unit": "인분",
+  "keywords": [
+   "갈비찜",
+   "소갈비",
+   "명절",
+   "설날",
+   "추석",
+   "어버이날",
+   "생일",
+   "손님상",
+   "잔치"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_084",
+    "group": "고기",
+    "amount": 1000,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_085",
+    "group": "채소",
+    "amount": 300,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_029",
+    "group": "채소",
+    "amount": 1,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_027",
+    "group": "채소",
+    "amount": 1,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_086",
+    "group": "채소",
+    "amount": 6,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_032",
+    "group": "양념",
+    "amount": 8,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "양념",
+    "amount": 3,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_087",
+    "group": "양념",
+    "amount": 0.5,
+    "unit": "개"
+   },
+   {
+    "ingredient_id": "ing_088",
+    "group": "양념",
+    "amount": 2,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_020",
+    "group": "양념",
+    "amount": 1,
+    "unit": "대"
+   },
+   {
+    "ingredient_id": "ing_022",
+    "group": "양념",
+    "amount": 2,
+    "unit": "큰술"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "핏물 빼기",
+    "text": "갈비를 찬물에 1시간 담가 핏물을 빼고 끓는 물에 5분 데쳐 헹굽니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "양념 만들기",
+    "text": "간장, 설탕, 간 배, 마늘, 참기름을 섞어 양념장을 만듭니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "끓이기",
+    "text": "갈비와 양념장, 물 500ml를 넣고 센 불에서 끓어오르면 중약불로 낮춰 40분 끓입니다.",
+    "type": "boil",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "채소 넣기",
+    "text": "무, 당근, 양파, 대추를 넣고 30분 더 졸입니다.",
+    "type": "boil",
+    "tip": "채소가 크면 모서리를 둥글게 다듬어요."
+   },
+   {
+    "order": 5,
+    "title": "마무리",
+    "text": "국물이 자작해지면 대파를 넣고 한 번 더 끓여 담습니다.",
+    "type": "plate",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "ptj",
+  "title": "팥죽(새알심)",
+  "category": "한식",
+  "time_min": 70,
+  "difficulty": "보통",
+  "servings": 3,
+  "serving_unit": "인분",
+  "keywords": [
+   "팥죽",
+   "동지",
+   "겨울",
+   "새알심",
+   "팥",
+   "죽",
+   "전통",
+   "따뜻한"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_089",
+    "group": "죽",
+    "amount": 200,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_023",
+    "group": "죽",
+    "amount": 1500,
+    "unit": "ml"
+   },
+   {
+    "ingredient_id": "ing_007",
+    "group": "죽",
+    "amount": 0,
+    "unit": "약간"
+   },
+   {
+    "ingredient_id": "ing_004",
+    "group": "죽",
+    "amount": 0,
+    "unit": "취향껏"
+   },
+   {
+    "ingredient_id": "ing_090",
+    "group": "새알심",
+    "amount": 100,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_091",
+    "group": "새알심",
+    "amount": 80,
+    "unit": "ml"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "팥 삶기",
+    "text": "팥을 씻어 물을 붓고 끓어오르면 첫 물은 버리고 새 물을 부어 50분 삶습니다.",
+    "type": "boil",
+    "tip": "첫 물은 쓴맛이 나서 버려요."
+   },
+   {
+    "order": 2,
+    "title": "갈기",
+    "text": "삶은 팥을 체에 내려 껍질을 거릅니다.",
+    "type": "mix",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "새알심 빚기",
+    "text": "찹쌀가루에 따뜻한 물을 넣어 반죽하고 동그랗게 빚습니다.",
+    "type": "knead",
+    "tip": ""
+   },
+   {
+    "order": 4,
+    "title": "끓이기",
+    "text": "팥물을 끓이다 새알심을 넣고 떠오르면 3분 더 끓입니다.",
+    "type": "boil",
+    "tip": "눌어붙지 않게 저어 주세요."
+   },
+   {
+    "order": 5,
+    "title": "간하기",
+    "text": "소금과 설탕으로 간해 뜨겁게 냅니다.",
+    "type": "plate",
+    "tip": ""
+   }
+  ]
+ },
+ {
+  "id": "stk",
+  "title": "팬 스테이크",
+  "category": "양식",
+  "time_min": 25,
+  "difficulty": "보통",
+  "servings": 2,
+  "serving_unit": "인분",
+  "keywords": [
+   "스테이크",
+   "소고기",
+   "등심",
+   "기념일",
+   "저녁",
+   "데이트",
+   "크리스마스",
+   "발렌타인",
+   "양식"
+  ],
+  "source": "official",
+  "is_sample": true,
+  "photo_url": null,
+  "ingredients": [
+   {
+    "ingredient_id": "ing_092",
+    "group": "고기",
+    "amount": 300,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_007",
+    "group": "고기",
+    "amount": 0,
+    "unit": "약간"
+   },
+   {
+    "ingredient_id": "ing_063",
+    "group": "고기",
+    "amount": 0,
+    "unit": "약간"
+   },
+   {
+    "ingredient_id": "ing_001",
+    "group": "굽기",
+    "amount": 20,
+    "unit": "g"
+   },
+   {
+    "ingredient_id": "ing_093",
+    "group": "굽기",
+    "amount": 1,
+    "unit": "큰술"
+   },
+   {
+    "ingredient_id": "ing_061",
+    "group": "굽기",
+    "amount": 3,
+    "unit": "쪽"
+   },
+   {
+    "ingredient_id": "ing_074",
+    "group": "굽기",
+    "amount": 0,
+    "unit": "약간"
+   },
+   {
+    "ingredient_id": "ing_094",
+    "group": "곁들임",
+    "amount": 100,
+    "unit": "g"
+   }
+  ],
+  "steps": [
+   {
+    "order": 1,
+    "title": "고기 준비",
+    "text": "고기를 30분 전에 냉장고에서 꺼내 키친타월로 물기를 닦고 소금, 후추로 간합니다.",
+    "type": "chop",
+    "tip": ""
+   },
+   {
+    "order": 2,
+    "title": "팬 달구기",
+    "text": "팬을 연기가 날 정도로 달구고 올리브유를 둘러 고기를 올립니다.",
+    "type": "heat",
+    "tip": ""
+   },
+   {
+    "order": 3,
+    "title": "굽기",
+    "text": "한 면을 2분 30초씩 굽고 버터, 마늘, 타임을 넣어 육즙을 끼얹습니다.",
+    "type": "fry",
+    "tip": "굽는 동안 자주 뒤집지 마세요."
+   },
+   {
+    "order": 4,
+    "title": "레스팅",
+    "text": "꺼내서 5분간 두어 육즙을 안정시킵니다.",
+    "type": "plate",
+    "tip": ""
+   },
+   {
+    "order": 5,
+    "title": "곁들임",
+    "text": "같은 팬에 아스파라거스를 1~2분 볶아 함께 담습니다.",
+    "type": "fry",
+    "tip": ""
+   }
+  ]
+ }
+]

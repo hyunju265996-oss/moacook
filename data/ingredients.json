@@ -1,0 +1,640 @@
+[
+ {
+  "id": "ing_001",
+  "name": "무염버터",
+  "aliases": [
+   "버터"
+  ],
+  "allergens": [
+   "우유"
+  ]
+ },
+ {
+  "id": "ing_002",
+  "name": "박력분",
+  "aliases": [
+   "박력 밀가루",
+   "박력밀가루"
+  ],
+  "allergens": [
+   "밀"
+  ]
+ },
+ {
+  "id": "ing_003",
+  "name": "아몬드가루",
+  "aliases": [],
+  "allergens": [
+   "견과류"
+  ]
+ },
+ {
+  "id": "ing_004",
+  "name": "설탕",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_005",
+  "name": "달걀 흰자",
+  "aliases": [
+   "계란 흰자",
+   "흰자"
+  ],
+  "allergens": [
+   "달걀"
+  ]
+ },
+ {
+  "id": "ing_006",
+  "name": "꿀",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_007",
+  "name": "소금",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_008",
+  "name": "달걀",
+  "aliases": [
+   "계란"
+  ],
+  "allergens": [
+   "달걀"
+  ]
+ },
+ {
+  "id": "ing_009",
+  "name": "베이킹파우더",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_010",
+  "name": "우유",
+  "aliases": [],
+  "allergens": [
+   "우유"
+  ]
+ },
+ {
+  "id": "ing_011",
+  "name": "레몬 제스트",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_012",
+  "name": "황설탕",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_013",
+  "name": "베이킹소다",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_014",
+  "name": "초코칩",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_015",
+  "name": "잘 익은 바나나",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_016",
+  "name": "식용유",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_017",
+  "name": "차가운 버터",
+  "aliases": [],
+  "allergens": [
+   "우유"
+  ]
+ },
+ {
+  "id": "ing_018",
+  "name": "밥",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_019",
+  "name": "김치",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_020",
+  "name": "대파",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_021",
+  "name": "고춧가루",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_022",
+  "name": "참기름",
+  "aliases": [],
+  "allergens": [
+   "참깨"
+  ]
+ },
+ {
+  "id": "ing_023",
+  "name": "물",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_024",
+  "name": "된장",
+  "aliases": [],
+  "allergens": [
+   "대두"
+  ]
+ },
+ {
+  "id": "ing_025",
+  "name": "애호박",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_026",
+  "name": "두부",
+  "aliases": [],
+  "allergens": [
+   "대두"
+  ]
+ },
+ {
+  "id": "ing_027",
+  "name": "양파",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_028",
+  "name": "다진마늘",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_029",
+  "name": "당근",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_030",
+  "name": "돼지고기 앞다리",
+  "aliases": [],
+  "allergens": [
+   "돼지고기"
+  ]
+ },
+ {
+  "id": "ing_031",
+  "name": "고추장",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_032",
+  "name": "간장",
+  "aliases": [],
+  "allergens": [
+   "대두"
+  ]
+ },
+ {
+  "id": "ing_033",
+  "name": "소고기 불고기용",
+  "aliases": [],
+  "allergens": [
+   "소고기"
+  ]
+ },
+ {
+  "id": "ing_034",
+  "name": "마른미역",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_035",
+  "name": "소고기",
+  "aliases": [],
+  "allergens": [
+   "소고기"
+  ]
+ },
+ {
+  "id": "ing_036",
+  "name": "국간장",
+  "aliases": [],
+  "allergens": [
+   "대두"
+  ]
+ },
+ {
+  "id": "ing_037",
+  "name": "떡볶이떡",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_038",
+  "name": "어묵",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_039",
+  "name": "감자",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_040",
+  "name": "올리고당",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_041",
+  "name": "통깨",
+  "aliases": [],
+  "allergens": [
+   "참깨"
+  ]
+ },
+ {
+  "id": "ing_042",
+  "name": "다진 돼지고기",
+  "aliases": [],
+  "allergens": [
+   "돼지고기"
+  ]
+ },
+ {
+  "id": "ing_043",
+  "name": "두반장",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_044",
+  "name": "전분물",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_045",
+  "name": "토마토",
+  "aliases": [],
+  "allergens": [
+   "토마토"
+  ]
+ },
+ {
+  "id": "ing_046",
+  "name": "케첩",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_047",
+  "name": "면",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_048",
+  "name": "춘장",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_049",
+  "name": "돼지고기",
+  "aliases": [],
+  "allergens": [
+   "돼지고기"
+  ]
+ },
+ {
+  "id": "ing_050",
+  "name": "양배추",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_051",
+  "name": "닭다리살",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_052",
+  "name": "맛술",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_053",
+  "name": "다시마 멸치 육수팩",
+  "aliases": [],
+  "allergens": [
+   "생선"
+  ]
+ },
+ {
+  "id": "ing_054",
+  "name": "건미역",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_055",
+  "name": "고형 카레",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_056",
+  "name": "닭고기",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_057",
+  "name": "스파게티",
+  "aliases": [],
+  "allergens": [
+   "밀"
+  ]
+ },
+ {
+  "id": "ing_058",
+  "name": "베이컨",
+  "aliases": [],
+  "allergens": [
+   "돼지고기"
+  ]
+ },
+ {
+  "id": "ing_059",
+  "name": "달걀노른자",
+  "aliases": [],
+  "allergens": [
+   "달걀"
+  ]
+ },
+ {
+  "id": "ing_060",
+  "name": "파마산 치즈",
+  "aliases": [],
+  "allergens": [
+   "우유"
+  ]
+ },
+ {
+  "id": "ing_061",
+  "name": "마늘",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_062",
+  "name": "올리브오일",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_063",
+  "name": "후추",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_064",
+  "name": "토마토소스",
+  "aliases": [],
+  "allergens": [
+   "토마토"
+  ]
+ },
+ {
+  "id": "ing_065",
+  "name": "슈가파우더",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_066",
+  "name": "버터크림",
+  "aliases": [],
+  "allergens": [
+   "우유"
+  ]
+ },
+ {
+  "id": "ing_067",
+  "name": "새우젓",
+  "aliases": [],
+  "allergens": [
+   "새우"
+  ]
+ },
+ {
+  "id": "ing_068",
+  "name": "신김치",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_069",
+  "name": "슈거파우더",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_070",
+  "name": "크림치즈",
+  "aliases": [],
+  "allergens": [
+   "우유"
+  ]
+ },
+ {
+  "id": "ing_071",
+  "name": "생크림",
+  "aliases": [],
+  "allergens": [
+   "우유"
+  ]
+ },
+ {
+  "id": "ing_072",
+  "name": "바닐라 익스트랙",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_073",
+  "name": "무화과",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_074",
+  "name": "타임",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_075",
+  "name": "다크초콜릿",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_076",
+  "name": "코코아파우더",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_077",
+  "name": "호두",
+  "aliases": [],
+  "allergens": [
+   "견과류"
+  ]
+ },
+ {
+  "id": "ing_078",
+  "name": "딸기",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_079",
+  "name": "시나몬가루",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_080",
+  "name": "생강가루",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_081",
+  "name": "당면",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_082",
+  "name": "시금치",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_083",
+  "name": "표고버섯",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_084",
+  "name": "소갈비",
+  "aliases": [],
+  "allergens": [
+   "소고기"
+  ]
+ },
+ {
+  "id": "ing_085",
+  "name": "무",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_086",
+  "name": "대추",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_087",
+  "name": "배",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_088",
+  "name": "다진 마늘",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_089",
+  "name": "붉은팥",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_090",
+  "name": "찹쌀가루",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_091",
+  "name": "따뜻한 물",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_092",
+  "name": "소고기 등심",
+  "aliases": [],
+  "allergens": [
+   "소고기"
+  ]
+ },
+ {
+  "id": "ing_093",
+  "name": "올리브유",
+  "aliases": [],
+  "allergens": []
+ },
+ {
+  "id": "ing_094",
+  "name": "아스파라거스",
+  "aliases": [],
+  "allergens": []
+ }
+]
