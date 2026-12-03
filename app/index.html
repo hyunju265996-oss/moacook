@@ -2323,27 +2323,15 @@ SUBS.push(
   if(srvLoaded||!API.on)return;srvLoaded=true;
   try{
    const groups=await Promise.allSettled(['찌개','볶음','구이','국','케이크','파스타'].map(async name=>{
-    const response=await fetch('/api/recipes/search?q='+encodeURIComponent(name)+'&limit=6');
+    const response=await fetch('/api/recipes/search?q='+encodeURIComponent(name)+'&limit=6&include_details=true');
     return response.ok?(await response.json()).recipes||[]:[];
    }));
    const unique=new Map();
    for(const group of groups)if(group.status==='fulfilled')for(const row of group.value)unique.set(row.id,row);
    let n=0;
-   const rows=[...unique.values()].filter(row=>!R.some(r=>r.id==='srv_'+row.id));
-   for(let i=0;i<rows.length;i+=6){
-    const batch=await Promise.all(rows.slice(i,i+6).map(async row=>{
-     if(row.steps?.length)return row;
-     try{
-      const detail=await fetch('/api/recipes/'+encodeURIComponent(row.id));
-      if(detail.ok)return await detail.json();
-     }catch(e){}
-     return null;
-    }));
-    for(const row of batch){
-     if(!row?.steps?.length||R.some(r=>r.id==='srv_'+row.id))continue;
-     const recipe=srvToR(row);
-     R.push(recipe);n++;
-    }
+   for(const row of unique.values()){
+    if(!row.steps?.length||R.some(r=>r.id==='srv_'+row.id))continue;
+    R.push(srvToR(row));n++;
    }
    if(n&&window.BKMODE==='all'&&S.tab==='mine'){
     const query=pg.querySelector('input.fld')?.value;

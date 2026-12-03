@@ -1,4 +1,7 @@
+import asyncio
+
 from fastapi import APIRouter, HTTPException, Query
+from starlette.concurrency import run_in_threadpool
 from ..services.recipes import hybrid_search
 from ..adapters import mafra, spoonacular
 from .. import store
@@ -7,9 +10,18 @@ router = APIRouter(prefix="/api/recipes", tags=["recipes"])
 
 
 @router.get("/search")
-async def search(q: str = Query(min_length=1), korean: bool = True, limit: int = 10):
-    return await hybrid_search(q, store.search_own, mafra.search, spoonacular.search,
-                               user_allergens=set(), limit=limit, is_korean=korean)
+async def search(q: str = Query(min_length=1), korean: bool = True, limit: int = 10,
+                 include_details: bool = False):
+    result = await hybrid_search(q, store.search_own, mafra.search, spoonacular.search,
+                                 user_allergens=set(), limit=limit, is_korean=korean)
+    if include_details:
+        recipes = result["recipes"][:20]
+        summaries = [r.id for r in recipes if not r.steps]
+        full = await asyncio.gather(*(run_in_threadpool(store.get, rid) for rid in summaries),
+                                    return_exceptions=True)
+        details = {r.id: r for r in full if r and not isinstance(r, BaseException)}
+        result["recipes"] = [details.get(r.id, r) for r in recipes]
+    return result
 
 
 @router.get("/by-ingredients")
