@@ -196,3 +196,18 @@ def test_food_safety_health_checks_configuration_and_connectivity(monkeypatch):
     response = c.get("/health/food-safety")
     assert response.json() == {"configured": True, "ok": True, "status": "connected"}
     assert "test-secret" not in response.text
+
+
+def test_menu_phrasings_return_same_recipe_choices(monkeypatch):
+    store.load([Recipe(id=rid, title=title, source_type="mafra", steps=[Step(no=1, body="끓인다")])
+                for rid, title in [("tuna", "참치김치찌개"), ("basic", "김치찌개"), ("pork", "돼지고기김치찌개")]])
+
+    async def unexpected_selection(*args, **kwargs):
+        raise AssertionError("The user should choose from the matching recipes")
+
+    _llm(monkeypatch, "")
+    monkeypatch.setattr(llm, "complete", unexpected_selection)
+    for message in ["김치찌개 만드는 법 알려줘", "김치찌개 레시피"]:
+        data = c.post("/api/chat", json={"message": message}).json()
+        assert data["recipe_ids"] == ["basic", "tuna", "pork"]
+        assert [r["id"] for r in data["recipes"]] == data["recipe_ids"]

@@ -19,6 +19,7 @@ _QUERY_END = re.compile(
     r"어떻게\s*만들어(?:요)?|어떤\s*요리(?:야|예요)|뭐야|뭐예요|"
     r"필요한\s*재료|재료(?:는|가\s*뭐야)?|조리\s*시간(?:은)?|몇\s*분\s*(?:이야|걸려(?:요)?)?|얼마나\s*걸려(?:요)?)$"
 )
+_MENU_BROWSE = re.compile(r"레시피|만드는\s*(?:법|방법)|어떻게\s*만들어|만들고\s*싶|만들래|추천")
 _MENU_FOLLOWUP = re.compile(r"재료|몇\s*분|시간|얼마나|만드는\s*법|어떻게|간단|맵|대신|자세")
 _DB_FAILURE = re.compile(r"(?:DB|데이터\s*베이스|데이터베이스|검색\s*결과)[^.?!\n]*(?:없|못)", re.I)
 
@@ -212,12 +213,26 @@ async def chat(body: ChatRequest, request: Request):
     if (not query or re.match(r"^(그거|그 메뉴|그 요리)", query)) and _MENU_FOLLOWUP.search(body.message):
         query = next((_menu_query(turn.text) for turn in reversed(body.history)
                       if turn.role == "user" and _menu_query(turn.text)), "")
+    menu = "".join(query.split())
+    browsing = bool(menu and _MENU_BROWSE.search(body.message)
+                    and not (body.recipe or recipe or situations(body.message) or _ING.match(body.message)))
     candidates = [recipe] if recipe else []
     if not (recipe or body.recipe):
         candidates = await run_in_threadpool(retrieve, query, body.message)
-        if not candidates and 2 <= len(query) <= 40 and not situations(body.message) and not _ING.match(body.message):
+        if (not candidates or (browsing and len(candidates) < 5)) and 2 <= len(query) <= 40 and not situations(body.message) and not _ING.match(body.message):
             try:
-                candidates = await mafra.search(query, 4)
+                external = await mafra.search(query, 5)
+                if browsing:
+                    choices = {"".join(r.title.split()): r for r in candidates}
+                    for r in external:
+                        title = "".join(r.title.split())
+                        if menu in title:
+                            choices.setdefault(title, r)
+                    candidates = sorted(choices.values(), key=lambda r: (
+                        "".join(r.title.split()) != menu, len(r.title), r.title
+                    ))[:5]
+                else:
+                    candidates = external
             except Exception:
                 log.warning("Food Safety Korea recipe lookup failed")
     ctx = build_context(recipe, body.current_step, chunks=[])
@@ -233,7 +248,11 @@ async def chat(body: ChatRequest, request: Request):
         return {**data, "context": ctx, "actions": actions or [], "surfaces": [],
                 "recipes": [r for r in candidates if r.id in ids]}
 
-    if not (llm.enabled() and limits.llm_budget()):
+    if browsing and len(candidates) > 1:
+        return respond({"answer": "만들고 싶은 레시피를 골라 주세요. 고르면 재료와 만드는 순서를 안내할게요.",
+                        "recipe_ids": [r.id for r in candidates], "tier": "doc", "ai": False})
+
+    if (browsing and candidates) or not (llm.enabled() and limits.llm_budget()):
         base = _rule_answer(body.message, candidates) if candidates or not body.recipe else {
             "answer": "", "recipe_ids": [], "tier": "none", "ai": False}
         return respond(base)
