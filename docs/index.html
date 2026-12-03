@@ -314,6 +314,11 @@ textarea.fld,textarea.cm-in{min-height:84px;height:auto;resize:vertical;box-sizi
 .btns{flex-wrap:wrap}.btns .btn,.btns .chip{min-width:0}
 .fbc .meta{min-width:56px;text-align:center}
 input[type=range]{accent-color:#B9784C}
+/* 채팅 ↔ 입력창 사이 빈 띠 제거(타이머 줄은 타이머가 있을 때만) */
+#tbar:not(:has(*)){display:none}
+#tbar{background:rgba(255,248,239,.55)!important;border-top:1px solid rgba(255,255,255,.7)!important;backdrop-filter:blur(18px)}
+.chat{scrollbar-width:thin;scrollbar-color:rgba(185,120,76,.35) transparent;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 10px),transparent 100%)}
+.chat::-webkit-scrollbar{width:6px}.chat::-webkit-scrollbar-thumb{background:rgba(185,120,76,.35);border-radius:6px}.chat::-webkit-scrollbar-track{background:transparent}
 body,.phone,.phone *,button,input,textarea,select{font-family:'Pretendard','Noto Sans KR',system-ui,sans-serif}</style>
 </head>
 <body>
@@ -2210,6 +2215,16 @@ function flipBook(){if(!BOOK.length){toast('먼저 레시피북에 페이지를 
  const sb=h('button','chip');sb.append(ico2('share-2',14),' 공유');sb.onclick=shareBook;const cx=h('button','chip',['닫기']);cx.onclick=()=>{sh.classList.remove('show','fbmode')};
  $('#sheetBody').replaceChildren(bk,h('div','fbc',[prev,info,next]),h('div','btns',[ed,sb,cx]));upd()}
 {const _bp=bookPage;bookPage=function(){const r=_bp.apply(this,arguments);const m=document.querySelector('.bk-cover .meta');if(m&&!BOOK.length)m.textContent='레시피를 직접 적어 나만의 페이지를 꾸며 보세요';return r}}
+/* 6) 대체 재료표 보강 — AI가 안 될 때도 "근거 없음" 대신 바로 쓸 수 있는 후보를 보여 준다 */
+SUBS.push(
+ {f:/물엿/,o:[{rx:/올리고당|시럽/,to:'올리고당',ratio:1,lv:'가능',eff:'단맛과 윤기가 비슷해요'},{rx:/꿀/,to:'꿀',ratio:.8,lv:'가능',eff:'향이 생기고 더 달아요',warn:'볶을 때는 불을 약하게 하세요.'},{rx:/설탕/,to:'설탕',ratio:.7,lv:'조건부',eff:'윤기가 덜해요',warn:'물 1작은술을 함께 넣으면 덜 뻑뻑해요.'},{rx:/매실/,to:'매실청',ratio:1,lv:'가능',eff:'새콤한 향이 더해져요'}]},
+ {f:/당근/,o:[{rx:/파프리카/,to:'파프리카',ratio:1,lv:'가능',eff:'색은 살고 단맛이 더해져요'},{rx:/애호박|호박/,to:'애호박',ratio:1,lv:'가능',eff:'부드럽고 빨리 익어요'},{rx:/무/,to:'무',ratio:1,lv:'가능',eff:'시원한 맛이 나요'},{rx:/생략|빼/,to:'생략',ratio:0,lv:'가능',eff:'색이 덜 화사해요'}]},
+ {f:/양파/,o:[{rx:/대파|파/,to:'대파(흰 부분)',ratio:1,lv:'가능',eff:'단맛은 줄고 향이 진해요'},{rx:/쪽파/,to:'쪽파',ratio:1,lv:'가능',eff:'향긋하고 가벼워요'},{rx:/부추/,to:'부추',ratio:.7,lv:'조건부',eff:'향이 강해요',warn:'마지막에 넣으세요.'}]},
+ {f:/^(대파|쪽파|파)$/,o:[{rx:/양파/,to:'양파',ratio:1,lv:'가능',eff:'단맛이 더해져요'},{rx:/부추/,to:'부추',ratio:1,lv:'가능',eff:'향이 비슷해요'}]},
+ {f:/감자/,o:[{rx:/고구마/,to:'고구마',ratio:1,lv:'가능',eff:'더 달고 물러져요'},{rx:/단호박/,to:'단호박',ratio:1,lv:'조건부',eff:'달고 부드러워요',warn:'빨리 익으니 늦게 넣으세요.'}]},
+ {f:/마늘/,o:[{rx:/가루/,to:'마늘가루',ratio:.25,lv:'조건부',eff:'향은 비슷하지만 풍미가 덜해요'},{rx:/생강/,to:'생강',ratio:.3,lv:'조건부',eff:'향이 달라져요'}]},
+ {f:/고춧가루/,o:[{rx:/고추장/,to:'고추장',ratio:1.5,lv:'조건부',eff:'더 걸쭉하고 달아져요',warn:'소금·설탕을 조금 줄이세요.'},{rx:/청양|풋고추/,to:'청양고추',ratio:1,lv:'조건부',eff:'더 칼칼해요'}]}
+);
 
 buildPanels();home();inspect();
 {

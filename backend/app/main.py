@@ -55,6 +55,21 @@ def health():
     return {"ok": True, "llm": llm.enabled()}
 
 
+@app.get("/health/llm")
+async def health_llm():
+    """AI 연결 진단: 아주 짧은 질문을 한 번 보내 성공/실패 이유를 알려 준다(키 값은 절대 싣지 않음)."""
+    from .services import llm, limits
+    from . import config
+    if not llm.enabled():
+        return {"ok": False, "why": "LLM_API_KEY 또는 LLM_MODEL 이 비어 있어요", "provider": config.LLM_PROVIDER, "model": config.LLM_MODEL or None}
+    if not limits.allow_key("llm-check", 4):
+        return {"ok": False, "why": "잠시 후 다시 확인해 주세요"}
+    raw = await llm.complete('JSON 객체 하나만 출력해: {"answer":"안녕"}', "인사해줘")
+    d = llm.parse_json(raw)
+    why = "" if d else (llm.last_error["msg"] or ("JSON 파싱 실패: " + (raw or "")[:80]))
+    return {"ok": bool(d), "why": why, "provider": config.LLM_PROVIDER, "model": config.LLM_MODEL, "base": config.LLM_BASE_URL if config.LLM_PROVIDER != "anthropic" else "anthropic"}
+
+
 # 앱 화면(app/index.html)을 같은 주소에서 열어 준다 → 화면이 /api/... 로 바로 호출할 수 있다.
 # 반드시 API 라우트 등록 뒤에 둔다.
 _APP = Path(__file__).resolve().parents[2] / "app"
