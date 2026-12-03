@@ -257,6 +257,63 @@ body{background:radial-gradient(1200px 700px at 12% 8%,#FBE3D3 0,transparent 60%
 .onb .cm-in{text-align:center;font-size:16px;font-weight:600}
 .onb .err{background:none;border:0;color:var(--err);font-size:12px;min-height:16px}
 textarea.fld,textarea.cm-in{min-height:84px;height:auto;resize:vertical;box-sizing:border-box;line-height:1.5}
+/* ===== 디자인 시스템 v2: 따뜻한 프로스티드 글래스 (참고: 매트한 유리 카드 · 청동 버튼) ===== */
+:root{
+ --c-cream:#FFF8EF;--c-sand:#F3E6D6;--c-peach:#E9BFA0;--c-blush:#FBE4E2;--c-apricot:#FBE3D3;
+ --c-ink:#4A2C17;--c-sub:#7B5A45;--c-bronze1:#DDA882;--c-bronze2:#B9784C;--c-err:#B8452F;
+ --ink:var(--c-ink);--sub:var(--c-sub);--pri2:var(--c-bronze2);
+ --gl:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,248,239,.22));--gl2:rgba(255,255,255,.42);--glb:rgba(255,248,239,.7);
+ --gls:0 18px 44px rgba(120,80,50,.16),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25);
+ --glbl:blur(26px) saturate(1.25);--rad:28px;--rad-s:18px}
+body{background:radial-gradient(1100px 700px at 10% 6%,var(--c-apricot) 0,transparent 60%),radial-gradient(900px 700px at 92% 20%,var(--c-blush) 0,transparent 58%),radial-gradient(900px 800px at 50% 105%,var(--c-peach) 0,transparent 55%),linear-gradient(160deg,var(--c-cream),var(--c-sand))!important}
+.phone{background:linear-gradient(170deg,var(--c-cream) 0%,var(--c-apricot) 48%,var(--c-sand) 100%)!important}
+.phone::before{background:radial-gradient(circle,var(--c-peach),transparent 70%)!important;opacity:.8}
+.phone::after{background:radial-gradient(circle,var(--c-blush),transparent 70%)!important;opacity:.9}
+.sbar,.bar,.homebar,.comp,.tabs{background:rgba(255,248,239,.5)!important;border-color:rgba(255,255,255,.6)!important}
+.b,.card,.rc,.src,.ac,.hello,.bk-cover,.stat3 div,.tip,.warn,.mine,.rl,.faq details,.drop,.cmc{background:var(--gl)!important;border:1px solid rgba(255,255,255,.7)!important;border-radius:var(--rad-s)}
+.hello,.card,.bk-cover,.cmc{border-radius:var(--rad)}
+.hello{background:var(--gl)!important}
+.b{border-radius:8px 24px 24px 24px;color:var(--c-ink)}
+.me .b{background:linear-gradient(135deg,var(--c-bronze1),var(--c-bronze2))!important;color:#fff;box-shadow:0 10px 24px rgba(150,90,50,.3),inset 0 1px 0 rgba(255,255,255,.45)}
+.chip{background:rgba(255,255,255,.4)!important;color:var(--c-ink);border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 4px 14px rgba(120,80,50,.1)}
+.chip:hover,.chip.on{background:linear-gradient(135deg,var(--c-bronze1),var(--c-bronze2))!important;color:#fff!important}
+.btn,.send{background:linear-gradient(135deg,var(--c-bronze1),var(--c-bronze2))!important;color:#fff;box-shadow:0 10px 22px rgba(150,90,50,.28),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.o{background:rgba(255,255,255,.45)!important;color:var(--c-ink)!important}
+.badge.m{background:linear-gradient(135deg,var(--c-bronze1),var(--c-bronze2))}
+.tabs .on{color:var(--c-bronze2)}.tabs .on i{background:linear-gradient(135deg,var(--c-bronze1),var(--c-bronze2))}
+.faq-g,.hm-h,.sec,.cm-h b,.onb h2{color:var(--c-ink)}
+.comp input,.fld,.faq-q,.cm-in{background:rgba(255,255,255,.5)!important;color:var(--c-ink)}
+.sheet{background:rgba(74,44,23,.25)!important}
+.sheet>div{background:linear-gradient(160deg,rgba(255,252,246,.86),rgba(251,227,211,.74))!important;border-radius:32px 32px 0 0}
+.onb{background:linear-gradient(165deg,rgba(255,248,239,.8),rgba(251,227,211,.8))}
+.onb .gl{border-radius:32px;background:var(--gl)}
+.bk-cover{background:var(--gl)!important;color:var(--c-ink)}.bk-cover .meta{color:var(--c-sub)}
+/* ===== 레이아웃 깨짐 수정 ===== */
+.sheet>div>*{flex-shrink:0;min-width:0;max-width:100%}
+.sheet>div{overflow-x:hidden;box-sizing:border-box}
+textarea.fld,textarea.cm-in{min-height:84px;height:auto;resize:vertical;box-sizing:border-box;line-height:1.5;display:block;width:100%}
+.fld,.cm-in{box-sizing:border-box;width:100%}
+.cm-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap}
+.cm-h b{white-space:nowrap;flex:none;font-size:20px}
+.cm-h .btn,.cm-h .chip{width:auto!important;flex:none;height:40px;padding:0 18px;white-space:nowrap}
+.pg>*{min-width:0;max-width:100%}
+.cmc,.cm-cmt,.faq details{overflow-wrap:anywhere;word-break:break-word}
+.bk{container-type:inline-size;overflow:hidden;min-width:0}
+.bk-grid .bk{aspect-ratio:3/4;padding:8px;gap:4px}
+.bk-grid .bk-im{height:auto;flex:1 1 0;min-height:0}
+.bk-grid .bk-t{font-size:14px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-grid .bk-in{font-size:11.5px;flex:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bk-grid .bk-memo{display:none}
+.bk-grid .bk-pg{align-self:flex-end;flex:none}
+.stk svg{width:1em;height:1em;display:block}
+.stk{font-size:7cqw}
+.edit-pg{max-width:100%;overflow:hidden;border-radius:18px;flex-shrink:0}
+.edit-pg .bk{overflow:visible;min-height:240px}
+.stkbar .chip.ic-b{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.stkbar input[type=range]{flex:1 1 120px;min-width:0}
+.btns{flex-wrap:wrap}.btns .btn,.btns .chip{min-width:0}
+.fbc .meta{min-width:56px;text-align:center}
+input[type=range]{accent-color:#B9784C}
 body,.phone,.phone *,button,input,textarea,select{font-family:'Pretendard','Noto Sans KR',system-ui,sans-serif}</style>
 </head>
 <body>
@@ -2094,7 +2151,7 @@ function bookEl(p,n,full,edit){const th=THEMES[p.theme]||THEMES.vintage,r=p.rid?
   if(ing.length||(r&&!p.stepT&&!p.ingT)){el.appendChild(h('div','bk-h',['재료']));el.appendChild(h('div','bk-ing',(ing.length?ing:r.ing.map(i=>i.n+' '+(i.a?i.a+i.u:i.u))).map(x=>h('div','',[x]))))}
   if(stp.length||(r&&!p.stepT&&!p.ingT)){el.appendChild(h('div','bk-h',['만드는 법']));el.appendChild(h('div','bk-m',[(stp.length?stp:r.steps.map(s=>s.x)).map((s,i)=>(i+1)+'. '+s.replace(/^\d+[.)]\s*/,'')).join(' ')]))}}
  if(p.memo)el.appendChild(h('div','bk-memo',[p.memo]));
- const L=stkList(p);if(L.length||edit){const st=h('div','bk-stk');L.forEach((s,i)=>{const e=h('span','stk');e.style.left=s.x+'%';e.style.top=s.y+'%';e.style.fontSize=s.s+'px';if(s.t==='e')e.textContent=s.k;else e.innerHTML=ico(s.k,s.s);e.dataset.i=i;if(edit&&edit.sel===i)e.classList.add('sel');st.appendChild(e)});el.appendChild(st)}
+ const L=stkList(p);if(L.length||edit){const st=h('div','bk-stk');L.forEach((s,i)=>{const e=h('span','stk');e.style.left=s.x+'%';e.style.top=s.y+'%';e.style.fontSize=(s.s/3.6)+'cqw';if(s.t==='e')e.textContent=s.k;else e.innerHTML=ico(s.k,s.s);e.dataset.i=i;if(edit&&edit.sel===i)e.classList.add('sel');st.appendChild(e)});el.appendChild(st)}
  el.appendChild(h('div','bk-pg',['p. '+(n+1)]));return el}
 function bookEdit(src){const sh=$('#sheet');sh.classList.add('show');sh.classList.remove('fbmode');const isNew=!src;
  const p=src?JSON.parse(JSON.stringify(src)):{id:'b'+Date.now(),rid:null,theme:'vintage',paper:'',frame:'',stickers:[],memo:'',intro:'',title:'',photo:null,ingT:'',stepT:''};
@@ -2119,7 +2176,7 @@ function bookEdit(src){const sh=$('#sheet');sh.classList.add('show');sh.classLis
  const sk=h('div','stkbar');STK.forEach(k=>{const b=h('button','chip ic-b');b.innerHTML=ico(k,18);b.setAttribute('aria-label','스티커 '+k);b.onclick=()=>add(k,'i');sk.appendChild(b)});BKEMO.forEach(k=>{const b=h('button','chip ic-b',[k]);b.setAttribute('aria-label','이모지 스티커 '+k);b.onclick=()=>add(k,'e');sk.appendChild(b)});
  const sz=h('input');sz.type='range';sz.min=14;sz.max=72;sz.setAttribute('aria-label','스티커 크기');const rm=h('button','chip',['선택한 스티커 지우기']);const ctlBox=h('div','stkbar');ctlBox.append(h('span','meta',['크기']),sz,rm);
  const ctl=()=>{const s=p.stickers[E.sel];ctlBox.style.display=s?'':'none';if(s)sz.value=s.s};
- sz.oninput=()=>{const s=p.stickers[E.sel];if(!s)return;s.s=+sz.value;const e=prev.querySelector('.stk.sel');if(e){e.style.fontSize=s.s+'px';if(s.t!=='e')e.innerHTML=ico(s.k,s.s)}};
+ sz.oninput=()=>{const s=p.stickers[E.sel];if(!s)return;s.s=+sz.value;const e=prev.querySelector('.stk.sel');if(e){e.style.fontSize=(s.s/3.6)+'cqw'}};
  rm.onclick=()=>{if(E.sel<0)return;p.stickers.splice(E.sel,1);E.sel=-1;render()};
  const ai=h('button','chip');ai.append(ico2('sparkles',14),' AI 한 줄 소개');ai.onclick=async()=>{const nm=p.title||'';if(!nm){toast('레시피 이름을 먼저 적어 주세요');return}if(!S.sample){intro.value=nm+', 오늘도 맛있게 모아요';p.intro=intro.value;render();return}ai.disabled=true;try{const o=await S.sample.json('레시피북 페이지에 쓸 한 줄 소개를 써 줘. 레시피: '+nm+'. 메모: '+(p.memo||'없음')+'. 20자 안팎, 따뜻하고 귀엽게. 출력: JSON {"intro":"문장"}',{cache:false,modelTier:'quick'});if(o&&o.intro){p.intro=String(o.intro).slice(0,60);intro.value=p.intro;render()}}catch(e){}ai.disabled=false};
  const ok=h('button','btn',['저장하기']),del=h('button','chip',['페이지 삭제']),cx=h('button','chip',['닫기']);cx.onclick=()=>sh.classList.remove('show');
