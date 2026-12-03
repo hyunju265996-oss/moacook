@@ -1648,8 +1648,8 @@ function bookEl(p,n,full){const th=THEMES[p.theme]||THEMES.vintage,r=p.rec||R.fi
  if(p.memo)el.appendChild(h('div','bk-memo',[p.memo]));
  const st=h('div','bk-st');(p.stickers||[]).forEach(k=>st.appendChild(icoEl(k,18)));if(st.childNodes.length)el.appendChild(st);el.appendChild(h('div','bk-pg',['p. '+(n+1)]));return el}
 function bookView(p,i){const sh=$('#sheet');sh.classList.add('show');const pgEl=bookEl(p,i,true);pgEl.classList.add('big');pgEl.style.cursor='default';
- const ed=h('button','btn',['내용 수정']),cx=h('button','chip',['닫기']);ed.onclick=()=>bookEdit(p);cx.onclick=()=>sh.classList.remove('show');
- $('#sheetBody').replaceChildren(pgEl,h('div','btns',[ed,cx]))}
+ const mk=h('button','btn',['이 레시피로 만들기']),ed=h('button','btn o',['내용 수정']),cx=h('button','chip',['닫기']);mk.onclick=()=>{if(cookFromPage(p))sh.classList.remove('show')};ed.onclick=()=>bookEdit(p);cx.onclick=()=>sh.classList.remove('show');
+ $('#sheetBody').replaceChildren(pgEl,h('div','btns',[mk,ed,cx]))}
 function bookPage(){ctx('레시피북');pg.replaceChildren();
  const cov=h('div','bk-cover',[(()=>{const d=h('div','');d.innerHTML=MASCOT(76,'bob');return d})(),h('div','',[h('b','',['나만의 레시피북']),h('div','meta',[BOOK.length?BOOK.length+'페이지':'좋아하는 레시피와 요리 사진을 모아 보세요'])])]);
  const add=h('button','btn');add.append(ico2('plus',16),'새 페이지 만들기');add.onclick=()=>bookEdit(null);const view=h('button','btn o');view.append(ico2('book-open',16),'내 레시피북으로 보기 (넘겨보기)');view.onclick=flipBook;const shr=h('button','chip');shr.append(ico2('share-2',14),' 공유');shr.onclick=shareBook;const reg=h('button','chip');reg.append(ico2('camera',14),' 내 레시피 직접 등록');reg.onclick=()=>openAdd();
@@ -2490,6 +2490,15 @@ function lev(a,b){const A=[...a].map(_jam),B=[...b].map(_jam),d=Array.from({leng
 {const _bm=browseMenu;browseMenu=function(text){let x=normQ(text);let name=_bm(x);if(!name&&/레시피|만드는 법|알려줘|보여줘|추천/.test(x)){const y=x.replace(/\s*(알려줘|보여줘|추천해줘|추천|좀)\s*$/,'').trim();name=_bm(y)}return name}}
 {const _mc=menuCards;menuCards=function(menu,sr){let o=_mc(menu,sr);if(o.length||!menu)return o;const key=menuKey(menu);if(key.length<3)return o;const lim=key.length>=6?2:1,seen=new Map();for(const r of [...R.filter(r=>!r.srv),...(sr||[])]){const nm=menuKey(r.name);for(let i=0;i+key.length-1<=nm.length;i++){for(const w of [key.length-1,key.length,key.length+1]){if(w<2||i+w>nm.length)continue;if(lev(nm.substr(i,w),key)<=lim){seen.set(nm,r);break}}}}return [...seen.values()]}}
 {const _h2=handle;handle=function(t){return _h2.call(this,normQ(t))}}
+
+/* 레시피북 페이지 → 챗봇에서 요리 시작 */
+function cookFromPage(p){
+ let r=null;const ing=lines(p.ingT),stp=lines(p.stepT);
+ if(ing.length&&stp.length){r={id:'bk_'+p.id,name:p.title||'나의 레시피',cat:'한식',time:30,lv:'내 레시피',serv:2,servU:'인분',col:'#C2531B',ico:'plate',kw:p.title||'',ing:ing.map(parseIng),steps:stp.map((x,k)=>({t:'단계 '+(k+1),x:x.replace(/^\d+[.)]\s*/,''),ty:tyOf(x),tip:''})),allergens:[]};const base=p.rid&&R.find(x=>x.id===p.rid);if(base){r.cat=base.cat;r.time=base.time;r.serv=base.serv;r.servU=base.servU;r.col=base.col;r.ico=base.ico}const i=R.findIndex(x=>x.id===r.id);if(i>=0)R[i]=r;else R.push(r)}
+ else if(p.rid)r=R.find(x=>x.id===p.rid)||null;
+ else if(p.rec&&p.rec.ing&&p.rec.steps){r=R.find(x=>x.id===p.rec.id)||null;if(!r){r=p.rec;if(!r.id)r.id='bk_'+p.id;R.push(r)}}
+ if(!r||!r.ing||!r.ing.length||!r.steps||!r.steps.length){toast('재료와 만드는 법을 적으면 요리를 시작할 수 있어요');return false}
+ openFrom(r.id);return true}
 buildPanels();home();inspect();
 {
  const sp=$('#splash'),go=()=>{if(!sp.isConnected)return;sp.classList.add('out');setTimeout(()=>sp.remove(),500)};sp.onclick=go;setTimeout(go,2600);tab('chat')}
