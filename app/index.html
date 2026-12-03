@@ -396,6 +396,11 @@ body{background:#F5F5F5!important}
 .onb .gl{background:#FFFBF8}.onb h2{color:#352B30}
 input[type=range]{accent-color:#66575C}
 .seg{background:rgba(214,184,188,.35)!important;border-color:#E6D2D4!important}.seg button{color:#66575C}.seg button.on{background:#FFFBF8;color:#352B30;box-shadow:0 2px 8px rgba(53,43,48,.12)}
+/* dev panel toggle */
+.side{display:none}body.sideopen .side{display:block}
+#sidetog{position:fixed;right:20px;top:20px;z-index:30;border:1px solid var(--line);background:#fff;color:var(--ink,#352B30);border-radius:99px;padding:9px 16px;font:600 13px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(53,43,48,.12)}
+#sidetog:hover{border-color:var(--pri)}
+@media(max-width:780px){#sidetog{display:none}}
 </style>
 </head>
 <body>
@@ -2500,6 +2505,10 @@ function cookFromPage(p){
  if(!r||!r.ing||!r.ing.length||!r.steps||!r.steps.length){toast('재료와 만드는 법을 적으면 요리를 시작할 수 있어요');return false}
  openFrom(r.id);return true}
 buildPanels();home();inspect();
+(function(){try{const b=document.createElement('button');b.id='sidetog';b.type='button';
+const set=o=>{document.body.classList.toggle('sideopen',o);b.textContent=o?'개발자 패널 접기 ▴':'개발자 패널 펼치기 ▾';b.setAttribute('aria-expanded',o);try{localStorage.setItem('moacook.side',o?'1':'0')}catch(e){}};
+b.onclick=()=>set(!document.body.classList.contains('sideopen'));document.body.appendChild(b);let o=false;try{o=localStorage.getItem('moacook.side')==='1'}catch(e){}set(o)}catch(e){}})();
+
 {
  const sp=$('#splash'),go=()=>{if(!sp.isConnected)return;sp.classList.add('out');setTimeout(()=>sp.remove(),500)};sp.onclick=go;setTimeout(go,2600);tab('chat')}
 
