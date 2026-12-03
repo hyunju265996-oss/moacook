@@ -100,5 +100,14 @@ async def health_llm():
 # 앱 화면(app/index.html)을 같은 주소에서 열어 준다 → 화면이 /api/... 로 바로 호출할 수 있다.
 # 반드시 API 라우트 등록 뒤에 둔다.
 _APP = Path(__file__).resolve().parents[2] / "app"
+class AppFiles(StaticFiles):
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        # HTML should revalidate so returning users see the deployed interface.
+        if path in (".", "index.html") or response.headers.get("content-type", "").startswith("text/html"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 if _APP.exists():
-    app.mount("/", StaticFiles(directory=_APP, html=True), name="app")
+    app.mount("/", AppFiles(directory=_APP, html=True), name="app")

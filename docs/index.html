@@ -259,8 +259,8 @@ body{background:radial-gradient(1200px 700px at 12% 8%,#FBE3D3 0,transparent 60%
 textarea.fld,textarea.cm-in{min-height:84px;height:auto;resize:vertical;box-sizing:border-box;line-height:1.5}
 /* ===== 디자인 시스템: 블러시 포인트 ===== */
 :root{
- --c-cream:#FFF9F7;--c-sand:#F6EEEA;--c-peach:#EED0CF;--c-blush:#FBE4E2;--c-apricot:#FDF0ED;
- --c-ink:#3A2629;--c-sub:#70585A;--c-blush-ink:#713E47;--c-err:#A6313F;
+ --c-cream:#FEF8F7;--c-sand:#F3ECEC;--c-peach:#D2C3C2;--c-blush:#FBE4E2;--c-apricot:#FFEDEB;
+ --c-ink:#1D1B1B;--c-sub:#655C5C;--c-blush-ink:#524342;--c-action:#6B5B59;--c-err:#BA1A1A;
  --ink:var(--c-ink);--sub:var(--c-sub);--pri:var(--c-blush-ink);--pri2:var(--c-blush-ink);--cream:var(--c-cream);--soft:var(--c-blush);--line:var(--c-peach);
  --gl:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,248,239,.22));--gl2:rgba(255,255,255,.42);--glb:rgba(255,248,239,.7);
  --gls:0 18px 44px rgba(120,80,50,.16),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25);
@@ -277,7 +277,7 @@ body{background:radial-gradient(1100px 700px at 10% 6%,var(--c-apricot) 0,transp
 .me .b{background:var(--c-blush)!important;color:var(--c-ink);box-shadow:0 10px 24px rgba(113,62,71,.13),inset 0 1px 0 rgba(255,255,255,.45)}
 .chip{background:rgba(255,255,255,.4)!important;color:var(--c-ink);border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 4px 14px rgba(120,80,50,.1)}
 .chip:hover,.chip.on{background:var(--c-blush)!important;color:var(--c-blush-ink)!important}
-.btn,.send{background:var(--c-blush)!important;color:var(--c-ink);box-shadow:0 10px 22px rgba(113,62,71,.14),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn,.send{background:var(--c-action)!important;color:#fff;box-shadow:0 10px 22px rgba(113,62,71,.14),inset 0 1px 0 rgba(255,255,255,.5)}
 .btn.o{background:rgba(255,255,255,.45)!important;color:var(--c-ink)!important}
 .badge.m{background:var(--c-blush)}
 .tabs button{color:var(--c-sub);font-weight:600}
@@ -324,12 +324,33 @@ input[type=range]{accent-color:#B9784C}
 #tbar{background:rgba(255,248,239,.55)!important;border-top:1px solid rgba(255,255,255,.7)!important;backdrop-filter:blur(18px)}
 .chat{scrollbar-width:thin;scrollbar-color:rgba(185,120,76,.35) transparent;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 10px),transparent 100%)}
 .chat::-webkit-scrollbar{width:6px}.chat::-webkit-scrollbar-thumb{background:rgba(185,120,76,.35);border-radius:6px}.chat::-webkit-scrollbar-track{background:transparent}
-/* 상·하단 바: 블러 가장자리 번짐 없이 한 덩어리로 */
-.sbar,.bar{background:rgba(255,246,235,.78)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.tabs,.homebar{background:#FBF0E2!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.homebar{border:0!important;box-shadow:none!important}
-.tabs{border-top:1px solid rgba(255,255,255,.85)!important;box-shadow:none!important}
-.comp{backdrop-filter:none!important;background:rgba(255,246,235,.78)!important}
+/* 상단과 입력창은 밝게 유지하고, 하단 탐색에는 반투명 유리 표면을 쓴다. */
+.sbar,.bar,.comp{background:rgba(254,248,247,.88)!important}
+.comp{border:0!important;padding-bottom:10px}
+.homebar{background:transparent!important;border:0!important;box-shadow:none!important}
+.tabs{
+ position:relative;z-index:3;isolation:isolate;flex:none;overflow:visible;
+ margin:8px 14px 4px;min-height:62px;border-radius:999px;
+ border:1px solid rgba(255,255,255,.92)!important;
+ background:linear-gradient(155deg,rgba(255,255,255,.78),rgba(251,228,226,.58))!important;
+ -webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);
+ box-shadow:0 8px 24px -6px rgba(107,91,89,.2),inset 0 1px 1px #fff,inset 0 -1px 2px rgba(107,91,89,.08)!important
+}
+.tabs button{position:relative;min-width:0;min-height:58px;justify-content:center;padding:3px 0 4px;gap:2px;white-space:nowrap}
+.tabs button:not([data-t="chat"]).on i{background:var(--c-blush)}
+.tabs button[data-t="chat"]{justify-content:flex-end;padding-bottom:4px;color:var(--c-blush-ink)}
+.tabs button[data-t="chat"] i,.tabs button[data-t="chat"].on i{
+ position:absolute;top:-18px;left:50%;transform:translateX(-50%);
+ width:56px;height:56px;border-radius:50%;border:1px solid rgba(255,255,255,.95);
+ background:radial-gradient(ellipse at 34% 11%,#fff 0,rgba(255,255,255,.58) 23%,transparent 60%),linear-gradient(150deg,rgba(255,237,235,.92),rgba(244,221,219,.9));
+ -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
+ box-shadow:0 9px 20px -5px rgba(107,91,89,.34),inset 0 1px 2px #fff,inset 0 -2px 5px rgba(107,91,89,.12);
+ transition:transform 140ms cubic-bezier(.2,.8,.2,1)
+}
+.tabs button[data-t="chat"].on i{background:radial-gradient(ellipse at 34% 11%,#fff 0,rgba(255,255,255,.55) 26%,transparent 62%),var(--c-blush)}
+.tabs button[data-t="chat"] i svg{width:25px;height:25px}
+.tabs button[data-t="chat"]:active i{transform:translateX(-50%) scale(.96)}
+@media(prefers-reduced-motion:reduce){.tabs button[data-t="chat"] i{transition:none}}
 .onb{background:linear-gradient(165deg,rgba(255,248,239,.96),rgba(251,227,211,.96))}
 .seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(233,191,160,.35);border:1px solid rgba(255,255,255,.7);margin-bottom:10px;flex-shrink:0}
 .seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px 6px;font:inherit;font-weight:600;font-size:13px;color:var(--c-sub,#7a5b45);cursor:pointer;white-space:nowrap}
@@ -805,9 +826,36 @@ const photoOf=r=>UP[r.id]||BOOK.find(p=>p.rid===r.id&&/^data:image\//i.test(p.ph
 const CATICO={베이킹:'🧁',한식:'🍚',중식:'🥢',일식:'🍱',양식:'🍝'};
 function dishSVG(r){const p=photoOf(r);if(p)return '<img src="'+p+'" alt="'+esc(r.name)+' 사진" style="width:100%;height:100%;min-height:90px;aspect-ratio:4/3;object-fit:cover;display:block">';
  return '<div class="ph" style="background:linear-gradient(135deg,'+r.col+'55,'+r.col+'22)"><span>'+(CATICO[r.cat]||'🍳')+'</span><small>사진을 등록해 주세요</small></div>'}
-function shrink(file,cb,max=640){const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.78))};im.src=rd.result};rd.readAsDataURL(file)}
+function shrink(file,cb,max=640){
+ const fail=()=>toast('사진을 열 수 없어요. JPG, PNG 또는 WebP 사진을 선택해 주세요.');
+ if(file.type&&!file.type.startsWith('image/'))return fail();
+ const reader=new FileReader();
+ reader.onerror=fail;
+ reader.onload=()=>{
+  const img=new Image();
+  img.onerror=fail;
+  img.onload=()=>{
+   try{
+    const ratio=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(img.naturalWidth*ratio));
+    canvas.height=Math.max(1,Math.round(img.naturalHeight*ratio));
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    const data=canvas.toDataURL('image/jpeg',.78);
+    if(!data.startsWith('data:image/'))return fail();
+    cb(data);
+   }catch(e){fail()}
+  };
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+}
+
 try{if(typeof UP!=='undefined'&&UP['ai_tmp']){delete UP['ai_tmp'];localStorage.setItem('moacook.up',JSON.stringify(UP))}}catch(e){}
-function setPhoto(id,data){UP[id]=data;try{localStorage.setItem('moacook.up',JSON.stringify(UP))}catch(e){}}
+function setPhoto(id,data){
+ try{localStorage.setItem('moacook.up',JSON.stringify({...UP,[id]:data}));UP[id]=data;return true}
+ catch(e){toast('사진을 저장할 공간이 부족해요. 더 작은 사진으로 다시 시도해 주세요.');return false}
+}
 /* 내가 만든 레시피 불러오기 */
 const CUSTOM=[];try{JSON.parse(localStorage.getItem('moacook.custom')||'[]').forEach(r=>{CUSTOM.push(r);R.push(r)})}catch(e){}
 
@@ -855,7 +903,7 @@ CAT.Badge={doc:'상태 배지',props:['text','tone'],render:p=>h('span',BC[p.ton
 CAT.Button={doc:'행동 버튼 (action 필수)',props:['label','variant','small','disabled','action'],render:btnEl};
 CAT.ChipRow={doc:'키워드 칩 — 눌러서 다음 대화로 (최대 4개)',props:['chips'],render:(p,c)=>h('div','chips',(p.chips||[]).slice(0,4).map(x=>{const b=h('button','chip',[x.label]);b.onclick=()=>c.act(x.action);return b}))};
 CAT.Notice={doc:'주의·팁·내가 추가한 내용',props:['text','tone'],render:p=>h('div',{warn:'warn',tip:'tip',mine:'mine',ok:'mine'}[p.tone]||'warn',[(p.tone==='warn'?'⚠ ':p.tone==='ok'?'✅ ':'')+p.text])};
-CAT.DishImage={doc:'완성 요리 사진 (내가 올린 사진 우선, 없으면 등록 안내). editable이면 사진 등록 버튼',props:['recipeId','editable'],render:p=>{const r=R.find(x=>x.id===p.recipeId)||(S.cur&&S.cur.r.id===p.recipeId?S.cur.r:{id:p.recipeId,name:'',cat:'한식',ico:'plate',col:'#C2531B'});const e=h('div','img');e.style.position='relative';e.innerHTML=dishSVG(r);if(p.editable){const f=h('input');f.type='file';f.accept='image/*';f.hidden=true;const l=h('label','pbtn',['📷 사진 등록·변경',f]);f.onchange=ev=>{const fl=ev.target.files[0];if(!fl)return;shrink(fl,d=>{setPhoto(r.id,d);e.innerHTML=dishSVG(r);e.appendChild(l)})};e.appendChild(l)}return e}};
+CAT.DishImage={doc:'완성 요리 사진 (내가 올린 사진 우선, 없으면 등록 안내). editable이면 사진 등록 버튼',props:['recipeId','editable'],render:p=>{const r=R.find(x=>x.id===p.recipeId)||(S.cur&&S.cur.r.id===p.recipeId?S.cur.r:{id:p.recipeId,name:'',cat:'한식',ico:'plate',col:'#C2531B'});const e=h('div','img');e.style.position='relative';e.innerHTML=dishSVG(r);if(p.editable){const f=h('input');f.type='file';f.accept='image/*';f.hidden=true;const l=h('label','pbtn',['📷 사진 등록·변경',f]);f.onchange=ev=>{const fl=ev.target.files[0];if(!fl)return;shrink(fl,d=>{if(!setPhoto(r.id,d))return;e.innerHTML=dishSVG(r);e.appendChild(l);toast('대표 사진을 저장했어요.')})};e.appendChild(l)}return e}};
 CAT.StepImage={doc:'단계 사진: 내가 붙인 사진이 있으면 그것, 없으면 완성 사진',props:['recipeId','stepNo'],render:p=>{const key=p.recipeId+((p.stepNo||1)-1),r=R.find(x=>x.id===p.recipeId)||(S.cur&&S.cur.r.id===p.recipeId?S.cur.r:{id:p.recipeId,name:p.recipeName||'',cat:'한식',ico:'plate',col:'#C2531B'}),e=h('div','img wide');if(S.photos[key])e.innerHTML='<img src="'+S.photos[key]+'" alt="내 사진" style="width:100%;object-fit:cover;display:block">';else e.innerHTML=dishSVG(r);return e}};
 CAT.SourceCard={doc:'출처 카드: 문서 이름·위치·원문 한 줄·근거 수준',props:['label','quote','level'],render:p=>h('div','src',[h('b','',[p.label]),p.level?h('span','badge g',['근거 '+p.level]):null,h('q','',[p.quote])])};
 CAT.ChangeTable={doc:'변경 전 → 후 표',props:['rows'],render:p=>h('div','card',(p.rows||[]).map(r=>h('div','ing',[h('span','n',[r[0]]),h('span','old',[r[1]]),'→',h('span','amt',[r[2]])])))};
@@ -875,7 +923,7 @@ CAT.AnswerCard={doc:'RAG 답변 카드: 답변 + 출처 + 주의 + 다음 행동
  const w=h('div','',[...k,...c.kids()]);w.style.cssText='display:flex;flex-direction:column;gap:8px';return w}};
 CAT.FeedbackBar={doc:'👍👎 피드백',props:['value'],render:(p,c)=>{if(p.value)return h('div','fb',[p.value==='up'?'의견 고마워요!':'어떤 점이 아쉬웠나요? 알려 주시면 근거를 보강할게요.']);const a=h('button','',['도움 돼요']),b=h('button','',['아쉬워요']);a.onclick=()=>c.act({name:'feedback',context:{value:'up'}});b.onclick=()=>c.act({name:'feedback',context:{value:'down'}});return h('div','fb',['도움이 됐나요? ',a,b])}};
 CAT.CompleteCard={doc:'완성 카드: 사진 올리기 · 공개 설정 · 저장',props:['recipeId','title','children'],render:(p,c)=>{let pub=0;const dz=h('label','drop',[h('span','',['완성 사진을 올려 주세요']),h('small','meta',['탭하면 앨범이 열려요'])]);const f=h('input');f.type='file';f.accept='image/*';f.hidden=true;dz.appendChild(f);
- let cur=null;const rb=h('button','chip',['레시피 대표 사진으로 등록']);rb.hidden=true;rb.onclick=()=>{setPhoto(p.recipeId,cur);rb.textContent='등록했어요 ✓';rb.disabled=true};f.onchange=e=>{const fl=e.target.files[0];if(!fl)return;shrink(fl,d=>{cur=d;const im=h('img');im.src=d;im.alt='완성 사진';dz.replaceChildren(im);rb.hidden=false})};
+ let cur=null;const rb=h('button','chip',['레시피 대표 사진으로 등록']);rb.hidden=true;rb.onclick=()=>{if(!setPhoto(p.recipeId,cur))return;rb.textContent='등록했어요 ✓';rb.disabled=true};f.onchange=e=>{const fl=e.target.files[0];if(!fl)return;shrink(fl,d=>{cur=d;const im=h('img');im.src=d;im.alt='완성 사진';dz.replaceChildren(im);rb.hidden=false})};
  const sw=h('button','chip',['꺼짐']);sw.onclick=()=>{pub=!pub;sw.textContent=pub?'켜짐':'꺼짐';sw.classList.toggle('on',pub)};
  return h('div','card',[CAT.DishImage.render(p),h('b','',[p.title+' 완성']),dz,rb,h('div','',[h('b','',['커뮤니티에 공개 ']),sw,h('div','meta',['기본은 비공개예요'])]),...c.kids()])}};
 /* ===== 에이전트가 보내는 JSON을 만드는 곳 ===== */
@@ -1762,7 +1810,12 @@ function rescale(f){const q=S.cur,before=servTxt(),pf=q.factor;applyActions([{t:
 {const bar=document.querySelector('.tabs');
  bar.querySelectorAll('button').forEach(b=>{if(['home','all','community'].includes(b.dataset.t))b.remove()});
  const rb=document.createElement('button');LU['circle-help']='<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>';rb.dataset.t='faq';const i=h('i');i.innerHTML=ico('circle-help',22);rb.append(i,'FAQ');rb.setAttribute('aria-label','자주 묻는 질문');rb.onclick=()=>tab('faq');bar.appendChild(rb);
- const mb=bar.querySelector('[data-t="mine"]');if(mb)mb.setAttribute('aria-label','레시피북')}
+ const mb=bar.querySelector('[data-t="mine"]'),cb=bar.querySelector('[data-t="chat"]');
+ if(mb)mb.setAttribute('aria-label','레시피북');
+ if(cb)bar.insertBefore(cb,rb);
+ bar.setAttribute('role','navigation');bar.setAttribute('aria-label','하단 탐색');
+ const sync=()=>bar.querySelectorAll('button').forEach(b=>b.classList.contains('on')?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ new MutationObserver(sync).observe(bar,{subtree:true,attributes:true,attributeFilter:['class']});sync()}
 const FAQ_ITEMS=[
 ['레시피 찾기',[
 ['레시피는 어떻게 찾아요?','챗봇에 요리 이름이나 가진 재료를 말해 보세요. 예: "김치찌개 알려줘", "두부 김치 있어", "크리스마스에 뭐 만들까?" 쿡이가 레시피 카드로 보여 줘요.'],
