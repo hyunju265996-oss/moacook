@@ -116,3 +116,28 @@ def test_recipe_ctx_does_not_pull_other_recipes(monkeypatch):
     _store_foods(); _llm(monkeypatch, json.dumps({"answer": "x", "recipe_ids": ["p1"], "grounded": True, "actions": []}))
     body = {"message": "파전 어때", "recipe": {"title": "찌개", "ingredients": [], "steps": []}}
     assert c.post("/api/chat", json=body).json()["recipe_ids"] == []
+
+
+def test_model_fallback_on_404(monkeypatch):
+    import asyncio, httpx
+    from app import config
+    from app.services import llm
+    config.LLM_API_KEY, config.LLM_MODEL, config.LLM_PROVIDER = "k", "nope", "openai"
+    llm._model["use"] = ""
+    seen = []
+
+    def handler(req):
+        if req.url.path.endswith("/models"):
+            return httpx.Response(200, json={"data": [{"id": "whisper-large"}, {"id": "llama-3.1-8b-instant"}]})
+        body = req.read().decode()
+        seen.append("nope" in body)
+        if '"nope"' in body:
+            return httpx.Response(404, json={"error": {"message": "The model `nope` does not exist"}})
+        return httpx.Response(200, json={"choices": [{"message": {"content": '{"answer":"ok"}'}}]})
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
+            return await llm.complete("s", "u", client=c)
+    out = asyncio.run(run())
+    assert '"answer"' in out and llm.model() == "llama-3.1-8b-instant"
+    llm._model["use"] = ""

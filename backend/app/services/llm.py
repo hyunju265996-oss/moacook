@@ -13,6 +13,29 @@ def _fail(msg: str):
     return None
 
 
+PREFER = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "llama-3.1-8b-instant", "openai/gpt-oss-20b",
+          "meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3-32b"]
+_model = {"use": ""}              # 설정한 모델이 없을 때 계정에서 쓸 수 있는 모델로 대신 고른 값
+
+
+def model() -> str:
+    return _model["use"] or config.LLM_MODEL
+
+
+async def _pick_model(c: httpx.AsyncClient) -> str:
+    """OpenAI 호환 /models 목록에서 쓸 수 있는 채팅 모델을 고른다(404 'model not found' 대응)."""
+    try:
+        r = await c.get(config.LLM_BASE_URL.rstrip("/") + "/models", headers={"Authorization": f"Bearer {config.LLM_API_KEY}"})
+        ids = [m.get("id", "") for m in r.json().get("data", [])] if r.status_code == 200 else []
+    except (httpx.HTTPError, ValueError):
+        return ""
+    ids = [i for i in ids if i and not re.search(r"whisper|tts|guard|embed|prompt-guard|orpheus|playai", i, re.I)]
+    for p in PREFER:
+        if p in ids and p != config.LLM_MODEL:
+            return p
+    return next((i for i in ids if i != config.LLM_MODEL), "")
+
+
 def enabled() -> bool:
     return bool(config.LLM_API_KEY and config.LLM_MODEL)
 
@@ -34,18 +57,28 @@ async def complete(system: str, user: str, client: httpx.AsyncClient | None = No
             return "".join(b.get("text", "") for b in r.json().get("content", []))
         r = await c.post(config.LLM_BASE_URL.rstrip("/") + "/chat/completions",
                          headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
-                         json={"model": config.LLM_MODEL, "max_tokens": 700, "temperature": 0.3,
+                         json={"model": model(), "max_tokens": 700, "temperature": 0.3,
                                "response_format": {"type": "json_object"},
                                "messages": [{"role": "system", "content": system},
                                             {"role": "user", "content": user}]})
         if r.status_code >= 400 and "response_format" in r.text:      # 모델이 JSON 모드를 못 쓰면 일반 모드로 한 번 더
             r = await c.post(config.LLM_BASE_URL.rstrip("/") + "/chat/completions",
                              headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
-                             json={"model": config.LLM_MODEL, "max_tokens": 700, "temperature": 0.3,
+                             json={"model": model(), "max_tokens": 700, "temperature": 0.3,
                                    "messages": [{"role": "system", "content": system},
                                                 {"role": "user", "content": user}]})
+        if r.status_code == 404 and "model" in r.text.lower() and not _model["use"]:
+            alt = await _pick_model(c)
+            if alt:
+                _model["use"] = alt
+                r = await c.post(config.LLM_BASE_URL.rstrip("/") + "/chat/completions",
+                                 headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
+                                 json={"model": alt, "max_tokens": 700, "temperature": 0.3,
+                                       "response_format": {"type": "json_object"},
+                                       "messages": [{"role": "system", "content": system},
+                                                    {"role": "user", "content": user}]})
         if r.status_code >= 400:
-            return _fail(f"http {r.status_code}: {r.text[:120]}")
+            return _fail(f"http {r.status_code} (모델 {model()}): {r.text[:120]}")
         last_error["msg"] = ""
         return r.json()["choices"][0]["message"]["content"]
     except httpx.HTTPError as e:

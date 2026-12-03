@@ -67,7 +67,7 @@ async def health_llm():
     raw = await llm.complete('JSON 객체 하나만 출력해: {"answer":"안녕"}', "인사해줘")
     d = llm.parse_json(raw)
     why = "" if d else (llm.last_error["msg"] or ("JSON 파싱 실패: " + (raw or "")[:80]))
-    return {"ok": bool(d), "why": why, "provider": config.LLM_PROVIDER, "model": config.LLM_MODEL, "base": config.LLM_BASE_URL if config.LLM_PROVIDER != "anthropic" else "anthropic"}
+    return {"ok": bool(d), "why": why, "provider": config.LLM_PROVIDER, "model": llm.model(), "configured_model": config.LLM_MODEL, "base": config.LLM_BASE_URL if config.LLM_PROVIDER != "anthropic" else "anthropic"}
 
 
 # 앱 화면(app/index.html)을 같은 주소에서 열어 준다 → 화면이 /api/... 로 바로 호출할 수 있다.
