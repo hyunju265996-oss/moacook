@@ -12,7 +12,7 @@ def _load_env():
 
 
 _load_env()
-MAFRA_API_KEY = os.getenv("MAFRA_API_KEY", "")
+MAFRA_API_KEY = os.getenv("MAFRA_API_KEY", "").strip()
 SPOONACULAR_API_KEY = os.getenv("SPOONACULAR_API_KEY", "")
 SUPABASE_URL = os.getenv("SUPABASE_URL", "")
 SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY", "")

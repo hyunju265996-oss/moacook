@@ -141,3 +141,58 @@ def test_model_fallback_on_404(monkeypatch):
     out = asyncio.run(run())
     assert '"answer"' in out and llm.model() == "llama-3.1-8b-instant"
     llm._model["use"] = ""
+
+
+def test_menu_and_followup_use_recipe_details(monkeypatch):
+    monkeypatch.setattr(config, "LLM_API_KEY", "")
+    first = c.post("/api/chat", json={"message": "김치찌개 만드는 법 알려줘"}).json()
+    assert "김치 200g" in first["answer"] and "끓인다" in first["answer"]
+    assert first["recipes"][0]["id"] == "b2"
+    followup = c.post("/api/chat", json={"message": "재료는?", "history": [
+        {"role": "user", "text": "김치찌개 만드는 법 알려줘"},
+        {"role": "bot", "text": first["answer"]},
+    ]}).json()
+    assert "김치 200g" in followup["answer"]
+
+
+def test_external_recipe_includes_photo_and_steps(monkeypatch):
+    from app.adapters import mafra
+
+    async def search(query, limit):
+        assert query == "두부계란죽"
+        return [mafra.to_recipe({
+            "RCP_SEQ": "16", "RCP_NM": query, "RCP_PARTS_DTLS": "두부 50g",
+            "ATT_FILE_NO_MK": "http://www.foodsafetykorea.go.kr/cover.png",
+            "MANUAL01": "두부를 끓인다.",
+        })]
+    monkeypatch.setattr(config, "LLM_API_KEY", "")
+    monkeypatch.setattr(mafra, "search", search)
+    data = c.post("/api/chat", json={"message": "두부계란죽 레시피"}).json()
+    assert data["recipe_ids"] == ["16"]
+    assert data["recipes"][0]["cover_image"].endswith("/cover.png")
+    assert "두부를 끓인다" in data["answer"]
+
+
+def test_database_failure_message_is_replaced(monkeypatch):
+    _llm(monkeypatch, json.dumps({"answer": "요청하신 메뉴가 DB에 없어요."}))
+    data = c.post("/api/chat", json={"message": "트러플 리조또 레시피"}).json()
+    assert "DB" not in data["answer"] and data["answer"]
+
+
+def test_food_safety_health_checks_configuration_and_connectivity(monkeypatch):
+    from app.adapters import mafra
+
+    monkeypatch.setattr(config, "MAFRA_API_KEY", "")
+    assert c.get("/health/food-safety").json() == {
+        "configured": False, "ok": False, "status": "missing_key"
+    }
+
+    async def fetch_rows(query, limit):
+        assert query is None and limit == 1
+        return [{"RCP_NM": "두부죽"}]
+
+    monkeypatch.setattr(config, "MAFRA_API_KEY", "test-secret")
+    monkeypatch.setattr(mafra, "fetch_rows", fetch_rows)
+    response = c.get("/health/food-safety")
+    assert response.json() == {"configured": True, "ok": True, "status": "connected"}
+    assert "test-secret" not in response.text

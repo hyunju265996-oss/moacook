@@ -10,7 +10,7 @@ INFO_WGT/ENG/CAR/PRO/FAT/NA(영양), HASH_TAG, RCP_NA_TIP.
 import re
 from urllib.parse import quote
 import httpx
-from ..config import MAFRA_API_KEY, EXTERNAL_TIMEOUT
+from .. import config
 from ..models import Recipe, Ingredient, Step
 
 name = "mafra"
@@ -116,30 +116,40 @@ def parse_steps(raw: dict) -> list[Step]:
 
 def to_recipe(raw: dict) -> Recipe | None:
     try:
+        steps = parse_steps(raw)
+        cover = next((value.strip() for field in ("ATT_FILE_NO_MAIN", "ATT_FILE_NO_MK")
+                      if (value := raw.get(field)) and value.strip()), None)
         return Recipe(
             id=str(raw["RCP_SEQ"]), title=raw["RCP_NM"].strip(), source_type="mafra",
             category=raw.get("RCP_PAT2") or None, method=raw.get("RCP_WAY2") or None,
             tip=(raw.get("RCP_NA_TIP") or "").strip() or None,
-            cover_image=raw.get("ATT_FILE_NO_MAIN") or None,
+            cover_image=cover or next((step.image_url for step in reversed(steps) if step.image_url), None),
             ingredients=parse_ingredients(raw.get("RCP_PARTS_DTLS", "")),
-            steps=parse_steps(raw), license=LICENSE,
+            steps=steps, license=LICENSE,
             allergens_verified=False,       # 이 API에는 알러지 정보가 없다 → '확인 필요'
         )
     except KeyError:
         return None
 
 
-async def search(query: str, limit: int = 10) -> list[Recipe]:
-    if not MAFRA_API_KEY:
+async def fetch_rows(query: str | None, limit: int) -> list[dict]:
+    url = BASE.format(key=quote(config.MAFRA_API_KEY, safe=""), n=limit, q=quote(query or "", safe=""))
+    if query is None:
+        url = url.rsplit("/", 1)[0]
+    async with httpx.AsyncClient(timeout=config.EXTERNAL_TIMEOUT) as client:
+        response = await client.get(url)
+        response.raise_for_status()
+        payload = response.json()
+    body = payload.get("COOKRCP01") or {}
+    code = (body.get("RESULT") or payload.get("RESULT") or {}).get("CODE")
+    if code == "INFO-200":
         return []
-    url = BASE.format(key=MAFRA_API_KEY, n=limit, q=quote(query))
-    async with httpx.AsyncClient(timeout=EXTERNAL_TIMEOUT) as c:
-        r = await c.get(url)
-        r.raise_for_status()
-        body = r.json().get("COOKRCP01", {})
-    code = (body.get("RESULT") or {}).get("CODE", "")
-    if code and code != "INFO-000":
-        if code == "INFO-200":                 # 해당 데이터 없음(가정: 문서 기준)
-            return []
-        raise RuntimeError(f"MAFRA error {code}")      # 키는 메시지에 넣지 않는다
-    return [x for x in map(to_recipe, body.get("row", [])) if x][:limit]
+    if code != "INFO-000":
+        raise ValueError("Food Safety Korea rejected the request")
+    return body.get("row") or []
+
+
+async def search(query: str, limit: int = 10) -> list[Recipe]:
+    if not config.MAFRA_API_KEY:
+        return []
+    return [recipe for row in await fetch_rows(query, limit) if (recipe := to_recipe(row))][:limit]

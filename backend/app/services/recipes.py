@@ -34,14 +34,19 @@ async def hybrid_search(
     limit: int = 10,
     is_korean: bool = True,
 ) -> dict:
-    results = list(own(query, limit))
     notes: list[str] = []
+    try:
+        results = list(own(query, limit))
+    except Exception:
+        results = []
+        notes.append("internal_failed")
+        log.warning("Internal recipe search failed")
     if len(results) < limit:
         ext = korean if is_korean else global_
         try:
             results += await ext(query, limit - len(results))
-        except Exception as e:  # 네트워크·키·명세 오류 모두 자체 DB로 대체
-            log.warning("external provider failed: %s", e)
+        except Exception:  # 네트워크·키·명세 오류 모두 자체 DB로 대체
+            log.warning("External recipe provider failed")
             notes.append("external_failed")
     seen, merged = set(), []
     for r in results:                   # 자체 DB가 앞에 있으므로 중복 시 자체 DB 우선

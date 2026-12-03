@@ -878,7 +878,7 @@ function say(t){const id=surf([{id:'root',component:'Text',text:t,variant:'bubbl
 function sayChips(t,list){return surf([{id:'root',component:'Column',children:['t','c']},{id:'t',component:'Text',text:t,variant:'bubble'},{id:'c',component:'ChipRow',chips:list.map(x=>({label:x,action:send_(x)}))}])}
 function speak(t){if(S.voice&&S.tts){try{S.tts.speak(String(t).slice(0,600),{language:'ko'}).catch(()=>{})}catch(e){}}}
 function recipeCards(list,title){const comps=[{id:'root',component:'Column',children:[...(title?['t']:[]),'g']},{id:'g',component:'RecipeGrid',children:list.map((r,i)=>'c'+i)}];if(title)comps.push({id:'t',component:'Text',text:title,variant:'bubble'});
- list.forEach((r,i)=>comps.push({id:'c'+i,component:'RecipePickCard',recipeId:r.id,title:r.name,meta:r.cat+' · '+r.time+'분 · '+r.lv+(recAlg(r).length?' · ⚠알러지':''),action:{name:'select_recipe',context:{recipeId:r.id}}}));return surf(comps)}
+ list.forEach((r,i)=>comps.push({id:'c'+i,component:'RecipePickCard',recipeId:r.id,title:r.name,meta:r.cat+' · '+(r.time?r.time+'분 · ':'')+r.lv+(recAlg(r).length?' · ⚠알러지':''),action:{name:'select_recipe',context:{recipeId:r.id}}}));return surf(comps)}
 function openRecipe(id,keep){if(!keep)S.have=null;const r=R.find(x=>x.id===id);S.cur=clone(r);S.step=0;S.guiding=false;try{logH('view',id)}catch(e){}ctx('재료 확인');setTimeout(ingCard,300)}
 function ingCard(){const q=S.cur,r=q.r,groups=[],had=S.have?haveFn(S.have):null,miss=[],missI=[];
  q.ing.forEach(i=>{let g=groups.find(x=>x.name===i.g);if(!g){g={name:i.g,rows:[]};groups.push(g)}const ms=!!(had&&i.a>0&&!STAPLE.test(i.n)&&!had(i));if(ms){miss.push(i.n);missI.push({name:i.n,amount:amtOf(i)})}g.rows.push({name:i.n,orig:i.orig||null,added:!!i.added,miss:ms,amount:amtOf(i)})});
@@ -1089,7 +1089,7 @@ function local(t){const q=S.cur;
   if(L.length===1&&t.includes(L[0].name.replace(/^(클래식|소)\s?/,''))&&/만드는 법|레시피|만들/.test(t)){setTimeout(()=>{say('"'+L[0].name+'" 레시피를 찾았어요. 재료부터 확인해 볼게요.');openRecipe(L[0].id)},0);return}
   recipeCards(L,'이런 레시피가 있어요. 하나 골라 주세요.');return}
  const rs=retrieve(t);if(rs.length)return ans({answer:rs[0].text.replace(/^.*? \d+단계 .*?: /,''),srcs:rs.slice(0,3).map(srcOf),next:q?['이 레시피로 계속하기']:['휘낭시에 만드는 법','간단한 한식 추천']});
- const lo=retrieve(t,2,true);return ans({tier:'none',answer:'내 레시피와 조리 가이드에서 이 질문의 정확한 근거를 찾지 못했어요. '+(lo.length?'가장 비슷한 문서를 아래에 보여 드려요. 질문을 조금 바꿔 말씀해 주시면 다시 찾아볼게요.':'다른 표현으로 물어봐 주시거나 아래 질문을 눌러 보세요.'),srcs:lo.map(c=>({...srcOf(c),lv:'낮음'})),next:['계란 삶는 시간','마카롱 만들래','버터 대신 오일 써도 돼?']})}
+ return ans({tier:'none',answer:'어떤 요리를 만들고 싶으세요? 메뉴 이름이나 쓰고 싶은 재료를 알려 주세요.',srcs:[],next:['계란 삶는 시간','마카롱 만들래','버터 대신 오일 써도 돼?']})}
 function subAns(t,row){const ent=SUBS.find(s=>s.f.test(row.orig||row.n));const tail=t.split(/대신|대체|말고/).slice(1).join(' ');
  const o=ent&&ent.o.find(x=>x.rx.test(tail||t));
  if(!o){const custom=DICT.find(w=>tail.includes(w)&&w!==row.n&&!(ent&&ent.o.some(x=>x.to.includes(w))));
@@ -1935,27 +1935,24 @@ const API={on:false,n:0};
 (async()=>{try{if(!/^https?:$/.test(location.protocol))return;const r=await fetch('/health',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||j.ok!==true)return;API.on=true;API.llm=!!j.llm;
  try{const c=await fetch('/api/recipes/search?q='+encodeURIComponent('김치'));const d=await c.json();API.n=(d.recipes||[]).length}catch(e){}
  const b=document.createElement('div');b.id='apibar';b.style.cssText='font-size:11px;padding:3px 12px;background:#E3F1EA;color:#1F6B57;font-weight:700';b.textContent='● 서버 연결됨 · '+(API.llm?'AI 답변 켜짐':'레시피 DB에서도 찾아요')+'';const rb=document.getElementById('ragbar');if(rb&&rb.parentNode)rb.parentNode.insertBefore(b,rb.nextSibling)}catch(e){}})();
-const SRV_STOP=/추천|레시피|알려줘|보여줘|만드는\s?법|해줘|찾아줘|검색|줘|좀|요$/g;
 const srvCat=c=>/베이|빵|디저트/.test(c||'')?'베이킹':/중/.test(c||'')?'중식':/일/.test(c||'')?'일식':/양/.test(c||'')?'양식':'한식';
-const _https=u=>u?(API.on?'/api/img?u='+encodeURIComponent(u):String(u).replace(/^http:\/\//,'https://')):null;
-function srvToR(x){if(x.cover_image)PH['srv_'+x.id]=_https(x.cover_image);return{id:'srv_'+x.id,name:x.title,cat:srvCat(x.category),time:x.cook_minutes||30,lv:'서버 DB',serv:x.servings||2,servU:'인분',col:'#C2531B',ico:'plate',kw:[x.title,x.category,x.method].filter(Boolean).join(' '),
- ing:(x.ingredients||[]).map(i=>({n:i.name,a:i.amount,u:i.unit,g:i.group})),steps:(x.steps||[]).map(s=>({t:'단계 '+s.no,x:s.body,ty:tyOf(s.body),tip:'',img:_https(s.image_url)})),srv:1,allergens:x.allergens||[]}}
-const _fx=(u)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),2500);return fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t))};
-async function srvFull(x){if(x.steps&&x.steps.length&&x.ingredients&&x.ingredients.length)return x;try{const r=await _fx('/api/recipes/'+encodeURIComponent(x.id));if(r.ok)return await r.json()}catch(e){}return x}
-let SRV_APPROX=false;
-async function srvFind(t){let list=[];const m=t.match(/^(.+?)\s*(있어|남았|있는데|있고)/);
- if(m){const items=m[1].split(/[,\s]+|와|과|랑/).map(s=>s.trim()).filter(s=>s&&!/^(냉장고|재료|집에|지금|오늘)$/.test(s));if(items.length){const r=await _fx('/api/recipes/by-ingredients?items='+encodeURIComponent(items.join(','))+'&limit=6');if(r.ok)list=((await r.json()).recipes||[])}}
- if(!list.length){const q=t.replace(SRV_STOP,'').trim();if(q.length<1)return[];const r=await _fx('/api/recipes/search?q='+encodeURIComponent(q)+'&limit=6');if(r.ok)list=((await r.json()).recipes||[])}
- SRV_APPROX=false;
- if(!list.length){const q=t.replace(SRV_STOP,'').trim();const parts=[];if(q.length>=4){const m=Math.ceil(q.length/2);parts.push(q.slice(m),q.slice(0,m))}if(q.length>=3)parts.push(q.slice(-3));
-  for(const w of [...new Set(parts)].filter(x=>x.length>=2)){try{const r=await _fx('/api/recipes/search?q='+encodeURIComponent(w)+'&limit=6');if(r.ok){list=((await r.json()).recipes||[]);if(list.length){SRV_APPROX=q;break}}}catch(e){}}}
- const full=await Promise.all(list.slice(0,6).map(srvFull));
- return full.map(srvToR).filter(r=>r.steps.length&&r.ing.length).map(r=>{const o=R.find(y=>y.id===r.id);if(o)return o;R.push(r);try{indexRecipe(r)}catch(e){}return r})}
-{const _h=handle;handle=function(t){t=(t||'').trim();
- if(API.on&&!S.cur&&t.length>=2&&t.length<=40&&!/^(안녕|고마워|감사|시작|다음|이전)/.test(t)&&!(typeof QUICK!=='undefined'&&QUICK.includes(t))&&(/(있어|남았|있는데|있고)\s*[.?!]*$/.test(t)||/레시피|만드는\s?법|만들|찾아/.test(t)||!(typeof searchRecipes==='function'&&searchRecipes(t).length))){
-  srvFind(t).then(L=>{if(L.length){const loc=(SRV_APPROX||typeof searchRecipes!=='function')?[]:searchRecipes(t).filter(r=>!L.includes(r));L=L.concat(loc);recipeCards(L.slice(0,4),SRV_APPROX?'"'+SRV_APPROX+'"와 똑같은 레시피는 없어서 비슷한 걸 모아 봤어요.':'서버 DB에서 '+L.length+'개 찾았어요')}else{const q=t.replace(SRV_STOP,'').trim(),ws=[...new Set([q.slice(-3),q.slice(0,2),q.slice(0,3),q.slice(-2)])].filter(w=>w.length>=2),sim=R.filter(r=>ws.some(w=>(r.name+' '+(r.kw||'')).includes(w))).slice(0,4);
-   if(sim.length&&/레시피|만들|알려|추천/.test(t))recipeCards(sim,'"'+q+'" 레시피는 아직 DB에 없어요. 이름이 비슷한 레시피를 보여 드려요.');else if(API.llm&&typeof srvChat==='function')srvChat(t,_h);else _h.call(this,t)}}).catch(()=>_h.call(this,t));return}
- return _h.apply(this,arguments)}}
+function _https(u){
+ if(!u)return null;
+ try{
+  const url=new URL(u);
+  if(!/^https?:$/.test(url.protocol))return null;
+  if(API.on&&/^(www\.)?foodsafetykorea\.go\.kr$/.test(url.hostname))return '/api/img?u='+encodeURIComponent(url.href);
+  url.protocol='https:';
+  return url.href;
+ }catch(e){return null}
+}
+function srvToR(x){
+ const id='srv_'+x.id,steps=x.steps||[];
+ const images=[x.cover_image,[...steps].reverse().find(s=>s.image_url)?.image_url].map(_https).filter(Boolean);
+ if(images.length){PH[id]=images[0];if(images[1]!==images[0])photoAlternate[id]=images[1]}
+ return{id,name:x.title,cat:srvCat(x.category),time:x.cook_minutes||0,lv:x.source_type==='mafra'?'식품안전나라':'서버 레시피',serv:x.servings||2,servU:'인분',col:'#C2531B',ico:'plate',kw:[x.title,x.category,x.method].filter(Boolean).join(' '),
+  ing:(x.ingredients||[]).map(i=>({n:i.name,a:i.amount,u:i.unit,g:i.group})),steps:steps.map(s=>({t:'단계 '+s.no,x:s.body,ty:tyOf(s.body),tip:'',img:_https(s.image_url)})),srv:1,allergens:x.allergens||[]}
+}
 /* 단계 일러스트: 사진이 없는 단계는 문장 속 동작에 맞는 그림을 보여 준다 (다른 요리 사진을 붙이지 않는다) */
 const _BG='<rect width="400" height="300" fill="#F7E6D3"/>';
 const _STEAM='<path d="M150 90q-10-20 0-34M200 84q-10-24 0-40M250 90q-10-20 0-34" stroke="#C99A76" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>';
@@ -2012,9 +2009,6 @@ CAT.SourceCard.render=p=>h('div','src',[h('div','srch',[h('b','',[p.label]),p.le
  const e=h('div','img wide');e.style.position='relative';e.style.aspectRatio='4/3';
  const im=document.createElement('img');im.alt=(p.title||'')+' 단계 사진';im.loading='lazy';im.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit';
  im.onerror=()=>{e.replaceWith(_s2(p))};e.appendChild(im);im.src=st.img;e.appendChild(h('span','imgtype',['식품안전나라']));return e}}
-/* 요리 사진 주소가 막히거나 깨지면 일러스트로 되돌린다 */
-{const _d=CAT.DishImage.render;CAT.DishImage.render=p=>{const e=_d(p),r=R.find(x=>x.id===p.recipeId)||(S.cur&&S.cur.r.id===p.recipeId?S.cur.r:null),u=r&&!UP[r.id]&&PH[r.id];
- if(u&&/^https?:/.test(u)){const t=new Image();t.onerror=()=>{delete PH[r.id];const l=e.querySelector('label');e.innerHTML=dishSVG(r);if(l)e.appendChild(l)};t.src=u}return e}}
 /* 실제 휴대폰 프레임 (데스크톱 웹) + 상태바. 모바일 화면에서는 전체 화면으로 */
 (function(){const ph=document.querySelector('.phone');if(!ph||ph.parentNode.classList.contains('device'))return;
  const dv=document.createElement('div');dv.className='device';ph.parentNode.insertBefore(dv,ph);dv.appendChild(ph);
@@ -2024,61 +2018,85 @@ CAT.SourceCard.render=p=>h('div','src',[h('div','srch',[h('b','',[p.label]),p.le
  const fit=()=>{dv.style.transform='';if(innerWidth<=780)return;const k=Math.min(1,(innerHeight-24)/dv.offsetHeight);dv.style.transform='scale('+k+')';dv.style.margin=(-(dv.offsetHeight*(1-k))/2)+'px 0'};
  addEventListener('resize',fit);setTimeout(fit,50)})();
 /* 사진 없는 요리: 귀여운 그릇 일러스트 (글자 안내 대신) */
-{const _dv=dishSVG;dishSVG=function(r){if(photoOf(r))return _dv(r);
+const photoAlternate={};
+function dishIllustration(r){
  const c=r.col||'#C2531B',k=(String(r.cat||'')==='베이킹');
  const body=k?'<path d="M110 150q90-70 180 0v10q0 40-90 40t-90-40z" fill="#F1C58B" stroke="#C99A76" stroke-width="4"/><path d="M130 140q70-34 140 0q-10 18-70 18t-70-18z" fill="#fff" stroke="#E9CFB4" stroke-width="3"/><circle cx="170" cy="120" r="8" fill="#D6403B"/><circle cx="230" cy="122" r="8" fill="#D6403B"/>'
   :'<path d="M90 140h220c0 62-44 100-110 100S90 202 90 140z" fill="#fff" stroke="#C99A76" stroke-width="4"/><path d="M104 150h192c-5 34-38 70-96 70s-91-36-96-70z" fill="'+c+'" opacity=".85"/><circle cx="160" cy="166" r="9" fill="#fff" opacity=".55"/><circle cx="238" cy="172" r="7" fill="#fff" opacity=".55"/>';
- return '<svg viewBox="0 0 400 300" style="width:100%;height:100%;min-height:90px;aspect-ratio:4/3;display:block" role="img" aria-label="'+esc(r.name)+' 일러스트"><rect width="400" height="300" fill="#F7E6D3"/><ellipse cx="200" cy="248" rx="130" ry="13" fill="#E9CFB4"/>'+body+'<g fill="#3B2A20"><circle cx="176" cy="196" r="5"/><circle cx="224" cy="196" r="5"/></g><path d="M190 206q10 9 20 0" stroke="#3B2A20" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#F4A6A0" opacity=".8"><ellipse cx="160" cy="208" rx="9" ry="6"/><ellipse cx="240" cy="208" rx="9" ry="6"/></g><path d="M160 96q-10-18 0-32M200 90q-10-22 0-40M240 96q-10-18 0-32" stroke="#C99A76" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/></svg>'}}
+ return '<svg viewBox="0 0 400 300" style="width:100%;height:100%;min-height:90px;aspect-ratio:4/3;display:block" role="img" aria-label="'+esc(r.name)+' 일러스트"><rect width="400" height="300" fill="#F7E6D3"/><ellipse cx="200" cy="248" rx="130" ry="13" fill="#E9CFB4"/>'+body+'<g fill="#3B2A20"><circle cx="176" cy="196" r="5"/><circle cx="224" cy="196" r="5"/></g><path d="M190 206q10 9 20 0" stroke="#3B2A20" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#F4A6A0" opacity=".8"><ellipse cx="160" cy="208" rx="9" ry="6"/><ellipse cx="240" cy="208" rx="9" ry="6"/></g><path d="M160 96q-10-18 0-32M200 90q-10-22 0-40M240 96q-10-18 0-32" stroke="#C99A76" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/></svg>'}
+dishSVG=function(r){
+ const photo=photoOf(r),id=esc(r.id);
+ if(!photo)return '<div data-dish-placeholder="'+id+'">'+dishIllustration(r)+'</div>';
+ return '<img data-dish-photo="'+id+'" src="'+esc(photo)+'" alt="'+esc(r.name)+' 사진" style="width:100%;height:100%;min-height:90px;aspect-ratio:4/3;object-fit:cover;display:block">';
+};
+document.addEventListener('error',event=>{
+ const img=event.target,id=img.dataset?.dishPhoto;
+ if(!id)return;
+ if(photoAlternate[id]&&!img.dataset.retried){
+  img.dataset.retried='1';
+  img.src=photoAlternate[id];
+  return;
+ }
+ const recipe=R.find(r=>r.id===id)||(S.cur?.r.id===id?S.cur.r:null);
+ if(recipe){
+  const frame=img.parentElement;
+  img.outerHTML=dishIllustration(recipe);
+  if(frame?.classList.contains('img')&&!frame.querySelector('.imgtype'))frame.appendChild(h('span','imgtype',['일러스트']));
+ }
+},true);
 /* 서버 AI 챗(/api/chat): 서버 연결 + LLM 키가 켜져 있을 때만 동작. 실패하면 기존 로컬 엔진(_h)으로 대신한다. */
 /* 재료 빼기(rm)를 기존 applyActions/descAct에 얹는다. */
 {const _a=applyActions;applyActions=function(acts){const q=S.cur,L=[],rest=[];
  (acts||[]).forEach(a=>{if(a&&a.t==='rm'&&q){const i=q.ing.findIndex(r=>r.n===a.name||r.orig===a.name);if(i>=0){const r=q.ing.splice(i,1)[0];L.push((r.orig||r.n)+' 빼기')}}else rest.push(a)});
  const L2=rest.length?_a(rest):[];if(L.length){if(q.ver==='원본')q.ver='조정됨';q.log.push(...L)}return L.concat(L2)};
  const _d=descAct;descAct=function(a){return a&&a.t==='rm'?a.name+' 빼기':_d(a)}}
-const SIT=/비\s?(가\s?)?(오|와|내리|올)|장마|매콤|매운|자극|칼칼|더워|더운|덥|무더|추워|추운|춥|쌀쌀|굶|배고|허기|든든|속이?\s?(안\s?좋|쓰리|불편|더부룩)|체했|소화|해장|숙취|입맛\s?없|스트레스/;
 const MOD=/대신|대체|말고|없으면|없는데|없어서|바꿔|바꾸|빼|제외|넣지|싫어|못\s?먹|안\s?먹|추가|넣을|더\s?넣|덜|줄여|늘려|적게|순하게|맵게|싱겁|짜게|달게|뭐로|뭘로|써도|가능|괜찮/;
 const LOCALCMD=/타이머|다음|이전|시작|계속|완료|저장|되돌리|인분|배로|몇\s?분|단계 보기|재료 보기/;
 function chCtx(){const q=S.cur;if(!q)return null;
  return{title:String(q.r.name).slice(0,60),ingredients:q.ing.slice(0,40).map(i=>({name:String(i.n).slice(0,40),amount:Math.round(i.a*q.factor*10)/10||0,unit:String(i.u||'').slice(0,10)})),steps:q.steps.slice(0,25).map(s=>String(s.x||s.t||'').slice(0,150))}}
 const CHH=[];
 function chPush(r,t){CHH.push({role:r,text:String(t).slice(0,380)});while(CHH.length>8)CHH.shift()}
-async function srvChat(t,_h){
- const ctx=chCtx();let d=null,st=0;
- try{const c=new AbortController(),to=setTimeout(()=>c.abort(),25000);
-  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:c.signal,body:JSON.stringify({message:t.slice(0,300),history:CHH.slice(-6),recipe:ctx,current_step:ctx?(S.step||0)+1:null})}).finally(()=>clearTimeout(to));
-  st=r.status;if(r.ok)d=await r.json()}catch(e){}
- if(st===429){say('잠깐만요, 질문이 너무 빨라요. 조금 뒤에 다시 물어봐 주세요.');return}
- if(!d||!d.answer){_h.call(null,t);return}
- const L=[];
- for(const id of (d.recipe_ids||[])){const f=await srvFull({id});const rr=srvToR(f);if(!rr.steps.length||!rr.ing.length)continue;const o=R.find(y=>y.id===rr.id);if(o){L.push(o)}else{R.push(rr);try{indexRecipe(rr)}catch(e){}L.push(rr)}}
- chPush('user',t);chPush('bot',d.answer);
- ans({answer:d.answer,tier:d.tier||(L.length?'doc':'none'),ai:!!d.ai,srcs:L.map(r=>({label:r.name,quote:'모아쿡 레시피 DB',lv:'높음',rid:r.id})),auto:(d.actions&&S.cur)?d.actions:[],next:[]});
- if(L.length)recipeCards(L.slice(0,4))}
-{const _h2=handle;handle=function(t){t=(t||'').trim();
- const base=API.on&&t.length>=2&&t.length<=300&&!/^(안녕|고마워|감사|시작|다음|이전|네|응|아니)/.test(t)&&!(typeof QUICK!=='undefined'&&QUICK.includes(t));
- let ok=false;
- if(base){
-  if(S.cur){ok=API.llm&&!LOCALCMD.test(t)&&(MOD.test(t)||/[?？]\s*$|까요?$|나요$|어때|뭐|왜|어떻게/.test(t))}
-  else if(SIT.test(t))ok=true;
-  else{const skip=!API.llm||/(있어|남았|있는데|있고)\s*[.?!]*$/.test(t)||/레시피|만드는\s?법|만들|찾아/.test(t);ok=!skip&&(typeof searchRecipes!=='function'||!searchRecipes(t).length)}}
- if(ok){const self=this;srvChat(t,function(x){_h2.call(self,x)});return}
- return _h2.apply(this,arguments)}}
-/* ===== ext18: 글래스 UI · 닉네임 · 커뮤니티 · 레시피북 직접 입력/꾸미기/종이 넘김 · 근거 배지 제거 ===== */
-/* 1) 근거 있음/없음·출처 표시 제거 (카드만 보이게) */
-{const _r=CAT.AnswerCard.render;CAT.AnswerCard.render=(p,c)=>_r({...p,tier:'x',ai:false,noted:1,sources:[]},c)}
-/* 2) 서버 챗: LLM 실패 땐 기존 규칙 답변으로, 배지 없이 */
-srvChat=async function(t,_h){
- const ctx=chCtx();let d=null,st=0;
- try{const c=new AbortController(),to=setTimeout(()=>c.abort(),25000);
-  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:c.signal,body:JSON.stringify({message:t.slice(0,300),history:CHH.slice(-6),recipe:ctx,current_step:ctx?(S.step||0)+1:null})}).finally(()=>clearTimeout(to));
-  st=r.status;if(r.ok)d=await r.json()}catch(e){}
- if(st===429){say('잠깐만요, 질문이 너무 빨라요. 조금 뒤에 다시 물어봐 주세요.');return}
- if(!d||!d.answer||d.fallback){if(d&&d.llm_error)console.warn('[모아쿡] AI 호출 실패:',d.llm_error);_h.call(null,t);return}
- const L=[];
- for(const id of (d.recipe_ids||[])){const f=await srvFull({id});const rr=srvToR(f);if(!rr.steps.length||!rr.ing.length)continue;const o=R.find(y=>y.id===rr.id);if(o){L.push(o)}else{R.push(rr);try{indexRecipe(rr)}catch(e){}L.push(rr)}}
- chPush('user',t);chPush('bot',d.answer);
- ans({answer:d.answer,tier:'doc',ai:false,srcs:[],auto:(d.actions&&S.cur)?d.actions:[],next:[]});
- if(L.length)recipeCards(L.slice(0,4))};
+async function srvChat(t, localHandle){
+ const current=S.cur,context=chCtx();
+ let data,response;
+ try{
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),28000);
+  try{
+   response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
+    body:JSON.stringify({message:t,history:CHH.slice(-6),recipe:context,current_step:context?(S.step||0)+1:null})});
+   if(response.ok)data=await response.json();
+  }finally{clearTimeout(timeout)}
+ }catch(e){}
+ if(!data?.answer||data.fallback||data.tier==='none'){
+  if(response?.status===429&&current){say('잠깐만요, 질문이 너무 빨라요. 조금 뒤에 다시 물어봐 주세요.');return}
+  localHandle(t);
+  return;
+ }
+ const recipes=[];
+ for(const full of (data.recipes||[])){
+  const recipe=srvToR(full);
+  if(!recipe.steps.length)continue;
+  const existing=R.find(r=>r.id===recipe.id);
+  if(existing){recipes.push(existing);continue}
+  R.push(recipe);
+  try{indexRecipe(recipe)}catch(e){}
+  recipes.push(recipe);
+ }
+ chPush('user',t);chPush('bot',data.answer);
+ ans({answer:data.answer,tier:data.tier,ai:!!data.ai,srcs:[],auto:current&&current===S.cur?data.actions||[]:[],next:[]});
+ if(recipes.length)recipeCards(recipes.slice(0,4));
+}
+{const localHandle=handle;handle=function(t){
+ t=(t||'').trim();
+ const localFirst=/^(안녕|고마워|감사|시작|다음|이전|네[.!]?$|응[.!]?$|아니[.!]?$)|타이머|저장|되돌리|내 레시피|나만의 레시피|재료 사러|장보기|알러지|알레르기|영양 정보|공유/;
+ const useServer=API.on&&t.length>=2&&t.length<=300&&!localFirst.test(t)&&!S.askIng&&
+  !(typeof QUICK!=='undefined'&&QUICK.includes(t))&&
+  (!S.cur||(API.llm&&!LOCALCMD.test(t)&&(MOD.test(t)||/[?？]\s*$|까요?$|나요$|어때|뭐|왜|어떻게/.test(t))));
+ if(useServer)return srvChat(t,x=>localHandle.call(this,x));
+ return localHandle.apply(this,arguments);
+}}
+/* 답변 카드의 기존 레이아웃을 유지한다. */
+{const render=CAT.AnswerCard.render;CAT.AnswerCard.render=(p,c)=>render({...p,tier:'x',ai:false,noted:1,sources:[]},c)}
 /* 3) 닉네임 */
 const NICK=()=>LS('moacook.nick','');
 const NICKRE=/^[가-힣A-Za-z0-9_ ]{2,12}$/;
@@ -2235,21 +2253,44 @@ SUBS.push(
  {f:/마늘/,o:[{rx:/가루/,to:'마늘가루',ratio:.25,lv:'조건부',eff:'향은 비슷하지만 풍미가 덜해요'},{rx:/생강/,to:'생강',ratio:.3,lv:'조건부',eff:'향이 달라져요'}]},
  {f:/고춧가루/,o:[{rx:/고추장/,to:'고추장',ratio:1.5,lv:'조건부',eff:'더 걸쭉하고 달아져요',warn:'소금·설탕을 조금 줄이세요.'},{rx:/청양|풋고추/,to:'청양고추',ratio:1,lv:'조건부',eff:'더 칼칼해요'}]}
 );
-/* 7) 웹 배포본은 저작권 때문에 내장 레시피 사진을 뺐다 → 서버 DB(식품안전나라)의 정식 사진을 이름으로 찾아 채운다 */
+/* 내장 카드에는 같은 이름으로 확인된 식품안전나라 사진만 연결한다. */
 (async()=>{
- let n=0;while(!(API&&API.on)&&n<100){await new Promise(r=>setTimeout(r,150));n++}
- if(!(API&&API.on))return;
- const cache=LS('moacook.phc',{});const miss=new Set();
- const todo=R.filter(r=>!photoOf(r)&&!String(r.id).startsWith('srv_')&&!(typeof CUSTOM!=='undefined'&&CUSTOM.some(c=>c.id===r.id)));
- const noun=nm=>{const w=String(nm).replace(/[()]/g,' ').trim().split(/\s+/);return w[w.length-1]};
- const find=async r=>{
-  if(cache[r.id]){PH[r.id]=_https(cache[r.id]);return}
-  const nm=String(r.name).trim(),key=noun(nm);
-  for(const q of [...new Set([nm,key])]){if(!q||q.length<2)continue;
-   try{const res=await fetch('/api/recipes/search?q='+encodeURIComponent(q)+'&limit=8');if(!res.ok)continue;const L=((await res.json()).recipes||[]).filter(x=>x.cover_image&&String(x.title).includes(key));
-    if(L.length){const toks=nm.split(/\s+/);L.sort((a,b)=>toks.filter(t=>b.title.includes(t)).length-toks.filter(t=>a.title.includes(t)).length);cache[r.id]=L[0].cover_image;SV('moacook.phc',cache);PH[r.id]=_https(L[0].cover_image);return}}catch(e){}}
-  miss.add(r.id)};
- for(let i=0;i<todo.length;i+=3)await Promise.all(todo.slice(i,i+3).map(find));
+ for(let i=0;!API.on&&i<100;i++)await new Promise(resolve=>setTimeout(resolve,150));
+ if(!API.on)return;
+ const cache=LS('moacook.exactPhotos',{}),normalize=name=>String(name).replace(/\s/g,'');
+ async function find(recipe){
+  let photo=cache[recipe.id];
+  if(!photo){
+   const queries=[...new Set([recipe.name,normalize(recipe.name)])];
+   for(const name of queries){
+    try{
+     const response=await fetch('/api/recipes/search?q='+encodeURIComponent(name)+'&limit=8');
+     if(!response.ok)continue;
+     const rows=(await response.json()).recipes||[];
+     for(let match of rows.filter(r=>r.source_type==='mafra'&&normalize(r.title)===normalize(recipe.name))){
+      if(!match.cover_image){
+       const detail=await fetch('/api/recipes/'+encodeURIComponent(match.id));
+       if(detail.ok)match=await detail.json();
+      }
+      if(match.cover_image){photo=match.cover_image;break}
+     }
+     if(photo)break;
+    }catch(e){}
+   }
+   if(photo){cache[recipe.id]=photo;SV('moacook.exactPhotos',cache)}
+  }
+  if(photo&&(PH[recipe.id]=_https(photo))){
+   for(const placeholder of document.querySelectorAll('[data-dish-placeholder]')){
+    if(placeholder.dataset.dishPlaceholder===recipe.id){
+     const label=placeholder.parentElement.querySelector('.imgtype');
+     if(label?.textContent==='일러스트')label.remove();
+     placeholder.outerHTML=dishSVG(recipe);
+    }
+   }
+  }
+ }
+ const pending=R.filter(r=>!photoOf(r)&&!r.srv&&!CUSTOM.includes(r));
+ for(let i=0;i<pending.length;i+=3)await Promise.all(pending.slice(i,i+3).map(find));
 })();
 /* ===== ext18b: 레시피북 허브(다양한 레시피 보기 / 나만의 레시피북) + 저장 시 레시피북 추가 ===== */
 {

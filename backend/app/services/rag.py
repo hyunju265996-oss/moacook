@@ -16,6 +16,6 @@ def build_context(recipe: Recipe | None, step_no: int | None, chunks: list[str])
 
 SYSTEM_RULES = (
     "문서(근거)에 없는 내용은 문서에서 가져온 것처럼 쓰지 않는다. "
-    "답은 2문장 이내, 재료 양은 반드시 숫자와 단위로 쓴다. "
+    "질문에 바로 답하고, 확인된 재료 양은 숫자와 단위로 쓴다. "
     "알러지 정보는 검증된 데이터에 있을 때만 단정하고, 없으면 확인이 필요하다고 말한다."
 )

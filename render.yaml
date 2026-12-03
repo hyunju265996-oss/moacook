@@ -14,6 +14,8 @@ services:
         sync: false
       - key: SUPABASE_SERVICE_KEY
         sync: false
+      - key: MAFRA_API_KEY
+        sync: false
       - key: LLM_PROVIDER      # anthropic 또는 openai(OpenAI 호환: Groq 등)
         value: anthropic
       - key: LLM_API_KEY

@@ -55,6 +55,25 @@ def health():
     return {"ok": True, "llm": llm.enabled()}
 
 
+@app.get("/health/food-safety")
+async def health_food_safety():
+    from . import config
+    from .adapters import mafra
+    from .services import limits
+
+    if not config.MAFRA_API_KEY:
+        return {"configured": False, "ok": False, "status": "missing_key"}
+    if not limits.allow_key("food-safety-check", 4):
+        return {"configured": True, "ok": False, "status": "retry_later"}
+    try:
+        rows = await mafra.fetch_rows(None, 1)
+    except ValueError:
+        return {"configured": True, "ok": False, "status": "invalid_response"}
+    except httpx.HTTPError:
+        return {"configured": True, "ok": False, "status": "connection_failed"}
+    return {"configured": True, "ok": bool(rows), "status": "connected" if rows else "no_recipe_data"}
+
+
 @app.get("/health/llm")
 async def health_llm():
     """AI 연결 진단: 아주 짧은 질문을 한 번 보내 성공/실패 이유를 알려 준다(키 값은 절대 싣지 않음)."""

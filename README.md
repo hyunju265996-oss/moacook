@@ -29,8 +29,8 @@ python3 -m uvicorn app.main:app --reload   # .env에 Supabase 키가 있어야 1
 ## 사진 · 이용허락
 - 식품안전나라 레시피 DB(data.go.kr/data/15060073)는 '이용허락범위 제한 없음'으로 확인했습니다. 이미지는 `recipe_images.license`에 기록하고 화면에 출처(식품의약품안전처 식품안전나라)를 표시합니다.
 - 이미 적재한 데이터는 `backend/supabase/image_license.sql`을 Supabase SQL Editor에서 한 번 실행하세요.
-- 사진이 없거나 주소가 열리지 않으면 앱이 귀여운 그릇 일러스트로 대신 보여 줍니다.
-- 웹 버전(`docs/`)은 내장 데이터만 쓰므로 사진 대신 일러스트가 나옵니다. 서버 연결 실행 시 공식 사진이 붙습니다.
+- 대표 사진을 불러오지 못하면 같은 레시피의 단계 사진을 시도합니다. 사용할 수 있는 사진이 없으면 일러스트를 보여 줍니다.
+- GitHub Pages의 정적 버전(`docs/`)은 내장 레시피를 사용합니다. Render에서 실행하면 식품안전나라와 연결해 요리 카드에 공식 사진을 표시합니다.
 
 ## 웹 MVP
 `docs/index.html` — 데스크톱에서는 실제 휴대폰 프레임 안에, 모바일에서는 전체 화면으로 열립니다.
@@ -38,8 +38,10 @@ python3 -m uvicorn app.main:app --reload   # .env에 Supabase 키가 있어야 1
 
 ## 배포해서 다른 사람도 쓰게 하기 (Render)
 1. Render → New → **Blueprint** → 이 저장소 선택 (`render.yaml`을 읽어 서버를 만듭니다).
-2. 환경변수 3개를 Render 화면에서 직접 입력: `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `LLM_API_KEY` (키는 채팅·GitHub에 올리지 않기).
+2. 환경변수를 Render 화면에서 직접 입력: `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `LLM_API_KEY`, `MAFRA_API_KEY` (키는 채팅·GitHub에 올리지 않기).
 3. 배포가 끝나면 `https://<서비스이름>.onrender.com` 주소로 접속 → 상단에 `서버 연결됨 · AI 답변 켜짐`이 보이면 정상.
 4. `LLM_API_KEY`가 없거나 오류/한도 초과면 자동으로 DB 검색 기반 답변으로 대신합니다(앱이 멈추지 않음).
 - 보호장치: IP당 분당 12회·하루 150회, 서비스 전체 하루 LLM 1,500회 상한 (`RATE_PER_MIN`, `RATE_PER_DAY`, `LLM_DAILY_CAP`로 조절).
 - 무료 플랜은 15분 쓰지 않으면 잠들어 첫 접속이 30~60초 걸릴 수 있어요.
+
+식품안전나라 실시간 조회는 Render 서비스의 `/health/food-safety`에서 확인할 수 있어요. `configured: true`는 키가 설정되었다는 뜻이고, `status: connected`는 COOKRCP01 레시피를 실제로 받아 왔다는 뜻이에요.
