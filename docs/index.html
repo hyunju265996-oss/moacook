@@ -1263,9 +1263,9 @@ function tab(t){S.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.c
    pg.innerHTML='<input id="qs" class="comp" style="border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 14px;font:14px inherit;font-family:inherit" placeholder="레시피 검색" value="'+esc(qs)+'"><div class="chips">'+['전체','베이킹','한식','중식','일식','양식'].map(c=>'<button class="chip'+(c===cat?' on':'')+'">'+c+'</button>').join('')+'</div><div class="grid">'+L.map(r=>'<div class="rc" data-id="'+r.id+'"><div class="img">'+dishSVG(r)+'</div><div class="t"><b>'+esc(r.name)+'</b><span class="meta">'+esc(r.cat)+' · '+r.time+'분 · '+r.lv+'</span></div></div>').join('')+'</div>'+(L.length?'':'<div class="meta">검색 결과가 없어요. 챗봇에게 물어보면 비슷한 메뉴를 찾아 드려요.</div>');
    pg.querySelectorAll('.chips .chip').forEach(b=>b.onclick=()=>{cat=b.textContent;draw()});
    const i=pg.querySelector('#qs');i.oninput=e=>{qs=e.target.value;const p=e.target.selectionStart;draw();const n=pg.querySelector('#qs');n.focus();n.setSelectionRange(p,p)};
-   pg.querySelectorAll('.rc').forEach(e=>e.onclick=()=>{const r=R.find(x=>x.id===e.dataset.id);tab('chat');me(r.name+' 선택');openRecipe(r.id)})};draw();return}
+   pg.querySelectorAll('.rc').forEach(e=>e.onclick=()=>{const r=R.find(x=>x.id===e.dataset.id);tab('chat');me(r.name+' 선택');openRecipe(r.id);ensureIng()})};draw();return}
  ctx('내 레시피');pg.innerHTML=S.saved.length?'<div class="meta">저장한 레시피 '+S.saved.length+'개 · 내 계정에 저장돼요</div>'+S.saved.map((s,i)=>'<div class="card"><b>'+esc(s.name)+'</b><div class="meta">'+esc(s.ver)+' · 바꾼 내용 '+(s.ing.filter(x=>x.added||x.orig).length)+'가지</div><button class="btn s" data-i="'+i+'">열기</button></div>').join(''):'<div class="card"><b>아직 저장한 레시피가 없어요</b><div class="meta">레시피를 만들다 재료를 바꾸거나 추가하면 채팅으로 말해서 "내 버전"으로 저장할 수 있어요.</div></div>';
- pg.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const s=S.saved[b.dataset.i];S.cur={r:R.find(r=>r.id===s.id),ing:s.ing,steps:s.steps,factor:s.factor,ver:s.ver,tags:s.tags||[],log:[]};S.step=0;S.guiding=false;tab('chat');me(s.name+' 열기');setTimeout(ingCard,250)})}
+ pg.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const s=S.saved[b.dataset.i];S.cur={r:savedRec(s),ing:s.ing,steps:s.steps,factor:s.factor,ver:s.ver,tags:s.tags||[],log:[]};S.step=0;S.guiding=false;tab('chat');me(s.name+' 열기');setTimeout(ingCard,250);ensureIng()})}
 
 function user(t){if(S.tab!=='chat')tab('chat');try{qlog(t)}catch(e){}me(t);S.hist.push(['user',t]);handle(t)}
 /* ===== 인스펙터 패널 (A2UI · 카탈로그 · RAG 추적 · VUI) ===== */
@@ -1368,7 +1368,7 @@ function annivFind(t){const wantsRec=/(추천|뭐|어울리|메뉴|만들|레시
  const m=annAll().filter(a=>a.rx.test(t));if(!m.length)return false;m.sort((x,y)=>(x.days??9e9)-(y.days??9e9));annivAns(m[0]);return true}
 /* ===== 홈 화면 ===== */
 const chipB=(t,f)=>{const b=h('button','chip',[t]);b.onclick=f;return b};
-const openFrom=id=>{tab('chat');me(R.find(r=>r.id===id).name+' 선택');openRecipe(id)};
+const openFrom=id=>{const r=R.find(x=>x.id===id);if(!r){toast('레시피를 불러오지 못했어요');return}tab('chat');me(r.name+' 선택');openRecipe(id);ensureIng()};
 function algCard(){const box=h('div','card');const draw=()=>{const add=h('input','fld');add.placeholder='직접 입력 (예: 키위)';const ab=chipB('추가',()=>{const v=algName(add.value);if(v&&!ALG.includes(v)){ALG.push(v);saveAlg();draw()}});
  box.replaceChildren(...[h('b','',['🥜 알러지·못 먹는 재료']),h('div','meta',[ALG.length?'기록해 두면 추천과 재료 확인에서 걸러 드려요. 눌러서 지울 수 있어요.':'없으면 비워 두세요. 한 번 기록하면 채팅에서도 기억해요. 내 계정에 저장돼요.']),
   ALG.length?h('div','chips',ALG.map(a=>chipB('✕ '+a,()=>{ALG.splice(ALG.indexOf(a),1);saveAlg();draw()}))):null,h('div','meta',['자주 있는 알러지']),h('div','chips',ALGPRE.filter(x=>!ALG.includes(x)).map(a=>chipB('+ '+a,()=>{ALG.push(a);saveAlg();draw()}))),h('div','btns',[add,ab])].filter(Boolean))};draw();return box}
@@ -1657,7 +1657,7 @@ function bookPage(){ctx('레시피북');pg.replaceChildren();
  if(BOOK.length){pg.appendChild(h('div','bk-grid',BOOK.map((p,i)=>{const e=bookEl(p,i,false);e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',(p.title||'레시피')+' 페이지 보기');e.onclick=()=>bookView(p,i);e.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();e.click()}};return e})))}
 
  pg.appendChild(h('b','sec',['저장한 내 버전']));
- pg.appendChild(S.saved.length?h('div','',S.saved.map((s,i)=>{const b=h('button','btn s',['열기']);b.onclick=()=>{S.cur={r:R.find(r=>r.id===s.id),ing:s.ing,steps:s.steps,factor:s.factor,ver:s.ver,tags:s.tags||[],log:[]};S.step=0;S.guiding=false;tab('chat');me(s.name+' 열기');setTimeout(ingCard,250)};return h('div','card',[h('b','',[s.name]),h('div','meta',[s.ver+' · 바꾼 내용 '+(s.ing.filter(x=>x.added||x.orig).length)+'가지']),b])})):h('div','meta',['나만의 레시피를 "이 버전으로 저장"하면 여기에 모여요.']));
+ pg.appendChild(S.saved.length?h('div','',S.saved.map((s,i)=>{const b=h('button','btn s',['열기']);b.onclick=()=>{S.cur={r:savedRec(s),ing:s.ing,steps:s.steps,factor:s.factor,ver:s.ver,tags:s.tags||[],log:[]};S.step=0;S.guiding=false;tab('chat');me(s.name+' 열기');setTimeout(ingCard,250);ensureIng()};return h('div','card',[h('b','',[s.name]),h('div','meta',[s.ver+' · 바꾼 내용 '+(s.ing.filter(x=>x.added||x.orig).length)+'가지']),b])})):h('div','meta',['나만의 레시피를 "이 버전으로 저장"하면 여기에 모여요.']));
  if(CUSTOM.length){pg.appendChild(h('b','sec',['내가 등록한 레시피 '+CUSTOM.length+'개']));pg.appendChild(h('div','grid',CUSTOM.map(r=>{const e=h('div','rc',[h('div','img'),h('div','t',[h('b','',[r.name]),h('span','meta',[r.cat+' · '+r.time+'분'])])]);e.firstChild.innerHTML=dishSVG(r);e.onclick=()=>openFrom(r.id);return e})))}}
 const tabBk=tab;
 tab=function(t){if(t==='all'){S.tab='all';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='all'));chat.style.display='none';pg.style.display='flex';$('#comp').style.display='none';allPage();return}if(t==='mine'){S.tab='mine';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='mine'));chat.style.display='none';pg.style.display='flex';$('#comp').style.display='none';bookPage();return}tabBk(t)};
@@ -2477,6 +2477,19 @@ SUBS.push(
  tab=function(t){if(t==='all'){window.BKMODE='all';t='mine'}else if(t==='mine'&&!window.BKMODE)window.BKMODE='mine';return _t(t)};
 }
 
+
+/* ===== 수정: 레시피 열기 · 오타 보정 ===== */
+function savedRec(s){const r=R.find(x=>x.id===s.id)||s.r||null;if(r&&!R.some(x=>x.id===r.id)){R.push(r)}return r}
+function ensureIng(){window.__ingT=0;setTimeout(()=>{if(window.__ingT||!S.cur||!S.cur.r)return;try{ingCard()}catch(e){say('레시피를 여는 중 문제가 생겼어요. 한 번 더 눌러 주세요.')}},1300)}
+{const _i=ingCard;ingCard=function(){window.__ingT=Date.now();if(!S.cur||!S.cur.r||!S.cur.ing){say('이 레시피는 재료 정보가 없어서 열 수 없어요. 다른 레시피를 골라 주세요.');return}return _i.apply(this,arguments)}}
+{const _sc=saveCur;saveCur=function(){const q=S.cur;_sc.apply(null,arguments);try{if(q&&q.r&&S.saved[0]){S.saved[0].r=JSON.parse(JSON.stringify(q.r));localStorage.setItem('moacook.saved',JSON.stringify(S.saved))}}catch(e){}}}
+const TYPO=[[/레시[삐비]|레씨피|레시프|래시피|레시피요?(?=\s|$)/g,'레시피'],[/알[려랴]\s?[즈저조쥬줭줘염여용]+/g,'알려줘'],[/알[려랴]\s?주[세시]\S*/g,'알려줘'],[/보[여녀]\s?[즈저조쥬줭]+/g,'보여줘'],[/가르[켜쳐]\s?[즈저조쥬줭]+/g,'알려줘'],[/추천\s?해\s?[즈저조쥬줭]+/g,'추천해줘'],[/([가-힣]+)찌게/g,'$1찌개'],[/만드[는]?\s?법/g,'만드는 법'],[/만드[는]?\s?방[볍벙]/g,'만드는 방법']];
+function normQ(t){let x=String(t||'').replace(/\s+/g,' ').trim();for(const [a,b] of TYPO)x=x.replace(a,b);return x}
+const _jam=c=>{const k=c.charCodeAt(0)-44032;return k>=0&&k<11172?[Math.floor(k/588),Math.floor(k%588/28),k%28].join('.'):c};
+function lev(a,b){const A=[...a].map(_jam),B=[...b].map(_jam),d=Array.from({length:A.length+1},(_,i)=>[i]);for(let j=1;j<=B.length;j++)d[0][j]=j;for(let i=1;i<=A.length;i++)for(let j=1;j<=B.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(A[i-1]===B[j-1]?0:1));return d[A.length][B.length]}
+{const _bm=browseMenu;browseMenu=function(text){let x=normQ(text);let name=_bm(x);if(!name&&/레시피|만드는 법|알려줘|보여줘|추천/.test(x)){const y=x.replace(/\s*(알려줘|보여줘|추천해줘|추천|좀)\s*$/,'').trim();name=_bm(y)}return name}}
+{const _mc=menuCards;menuCards=function(menu,sr){let o=_mc(menu,sr);if(o.length||!menu)return o;const key=menuKey(menu);if(key.length<3)return o;const lim=key.length>=6?2:1,seen=new Map();for(const r of [...R.filter(r=>!r.srv),...(sr||[])]){const nm=menuKey(r.name);for(let i=0;i+key.length-1<=nm.length;i++){for(const w of [key.length-1,key.length,key.length+1]){if(w<2||i+w>nm.length)continue;if(lev(nm.substr(i,w),key)<=lim){seen.set(nm,r);break}}}}return [...seen.values()]}}
+{const _h2=handle;handle=function(t){return _h2.call(this,normQ(t))}}
 buildPanels();home();inspect();
 {
  const sp=$('#splash'),go=()=>{if(!sp.isConnected)return;sp.classList.add('out');setTimeout(()=>sp.remove(),500)};sp.onclick=go;setTimeout(go,2600);tab('chat')}
