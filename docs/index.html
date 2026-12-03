@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-W4G3TH9M');</script>
+<!-- End Google Tag Manager -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>모아쿡 — 챗봇 가이드 쿠킹 (클릭 가능한 프로토타입)</title><link rel="artifact-thumbnail" href="thumb.png">
@@ -404,6 +407,9 @@ input[type=range]{accent-color:#66575C}
 </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W4G3TH9M" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <div class="stage">
 <div class="phone">
   <div class="splash" id="splash"><div class="sl">M</div><h1>모아쿡</h1><p>모아서 쿡, 챗봇이 옆에서 알려 줘요</p><div class="sr" id="sr"></div><small>화면을 누르면 시작해요</small></div>
@@ -2504,6 +2510,25 @@ function cookFromPage(p){
  else if(p.rec&&p.rec.ing&&p.rec.steps){r=R.find(x=>x.id===p.rec.id)||null;if(!r){r=p.rec;if(!r.id)r.id='bk_'+p.id;R.push(r)}}
  if(!r||!r.ing||!r.ing.length||!r.steps||!r.steps.length){toast('재료와 만드는 법을 적으면 요리를 시작할 수 있어요');return false}
  openFrom(r.id);return true}
+/* ===== GTM 측정 이벤트 (dataLayer) — 개인정보·입력 원문은 보내지 않음 ===== */
+(function(){
+ window.dataLayer=window.dataLayer||[];
+ const SID=Math.random().toString(36).slice(2,10);let first=true,lastRec=null,lastStep=null,t0=0;
+ function ev(name,p){try{window.dataLayer.push(Object.assign({event:name,session_id:SID},p||{}))}catch(e){}}
+ function rid(){return S&&S.cur&&S.cur.r?S.cur.r.id:undefined}
+ const _user=user;user=function(t){try{ev('chat_send',{message_length:String(t).length,is_first:first});if(S.guiding&&S.cur)ev('step_help',{recipe_id:rid(),step_index:S.step+1});first=false}catch(e){}return _user.apply(this,arguments)};
+ const _open=openRecipe;openRecipe=function(id){lastRec=null;lastStep=null;try{const r=R.find(x=>x.id===id);ev('recipe_select',{recipe_id:id,recipe_name:r&&r.name})}catch(e){}return _open.apply(this,arguments)};
+ const _ing=ingCard;ingCard=function(){try{ev('ingredients_view',{recipe_id:rid(),servings:S.cur&&S.cur.r?Math.round(S.cur.r.serv*S.cur.factor*10)/10:undefined})}catch(e){}return _ing.apply(this,arguments)};
+ const _step=stepCard;stepCard=function(){try{const id=rid(),n=S.cur.steps.length;
+  if(lastRec!==id||lastStep===null){t0=Date.now();ev('cook_start',{recipe_id:id,total_steps:n})}
+  else if(S.step>lastStep)ev('step_next',{recipe_id:id,step_index:S.step+1,total_steps:n});
+  else if(S.step<lastStep)ev('step_prev',{recipe_id:id,step_index:S.step+1,total_steps:n});
+  lastRec=id;lastStep=S.step}catch(e){}return _step.apply(this,arguments)};
+ const _done=doneCard;doneCard=function(){try{ev('cook_complete',{recipe_id:rid(),total_steps:S.cur.steps.length,duration_sec:t0?Math.round((Date.now()-t0)/1000):undefined});lastRec=null;lastStep=null}catch(e){}return _done.apply(this,arguments)};
+ const _save=saveCur;saveCur=function(){try{if(S.cur)ev('recipe_save',{recipe_id:rid(),is_modified:S.cur.ver!=='원본'})}catch(e){}return _save.apply(this,arguments)};
+ const _tab=tab;tab=function(t){try{if(t==='mine')ev('book_open',{saved_count:S.saved.length});if(t==='community')ev('community_view')}catch(e){}return _tab.apply(this,arguments)};
+ const _share=openShare;openShare=function(){try{ev('community_post',{recipe_id:rid()})}catch(e){}return _share.apply(this,arguments)};
+})();
 buildPanels();home();inspect();
 (function(){try{const b=document.createElement('button');b.id='sidetog';b.type='button';
 const set=o=>{document.body.classList.toggle('sideopen',o);b.textContent=o?'개발자 패널 접기 ▴':'개발자 패널 펼치기 ▾';b.setAttribute('aria-expanded',o);try{localStorage.setItem('moacook.side',o?'1':'0')}catch(e){}};
