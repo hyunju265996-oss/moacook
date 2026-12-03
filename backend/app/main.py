@@ -4,11 +4,11 @@ import httpx
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
-from .routers import chat, recipes, cooking, profile
+from .routers import chat, recipes, cooking, profile, community
 
 app = FastAPI(title="모아쿡 API")
 app.add_middleware(GZipMiddleware, minimum_size=1024)
-for r in (chat, recipes, cooking, profile):
+for r in (chat, recipes, cooking, profile, community):
     app.include_router(r.router)
 
 

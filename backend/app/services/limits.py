@@ -43,4 +43,21 @@ def llm_budget() -> bool:
 
 
 def reset():
-    _min.clear(); _day.clear(); _llm.update(day="", n=0)
+    _min.clear(); _day.clear(); _k.clear(); _llm.update(day="", n=0)
+
+
+_k: dict[str, deque] = defaultdict(deque)
+
+
+def allow_key(key: str, per_min: int, now: float | None = None) -> bool:
+    """글쓰기처럼 따로 제한할 때 쓰는 분당 한도."""
+    now = now or time.time()
+    q = _k[key]
+    while q and now - q[0] > 60:
+        q.popleft()
+    if len(q) >= per_min:
+        return False
+    q.append(now)
+    if len(_k) > 5000:
+        _k.clear()
+    return True

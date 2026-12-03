@@ -77,8 +77,8 @@ def retrieve(msg: str, limit: int = 5) -> list[dict]:
         sits = situations(msg)
         gentle = any("속이" in s[0] or "자극이 적고" in s[0] for s in sits)
         for _, kws in sits:                         # 상황마다 골고루 뽑아 다양하게
-            pick = random.sample(kws, min(6, len(kws)))
-            rows = [r for r in store.search_any(pick, 12) if not (gentle and _HEAVY.search(r.title))]
+            pick = kws[:10]
+            rows = [r for r in store.search_any(pick, 40) if not (gentle and _HEAVY.search(r.title))]
             random.shuffle(rows)
             for r in rows[:4]:
                 out.setdefault(r.id, _as_cand(r))
@@ -192,9 +192,14 @@ async def chat(body: ChatRequest, request: Request):
     lines = "\n".join(_detail(c, i < 2 and not situations(body.message)) for i, c in enumerate(cands)) or "(관련 레시피를 찾지 못함)"
     hist = "\n".join(f"{'사용자' if t.role == 'user' else '모아쿡'}: {t.text}" for t in body.history[-6:])
     user = f"{ctx}\n[근거]\n{lines}\n\n[이전 대화]\n{hist or '(없음)'}\n\n[질문]\n{body.message}"
-    d = llm.parse_json(await llm.complete(SYSTEM, user))
+    raw = await llm.complete(SYSTEM, user)
+    d = llm.parse_json(raw)
     if not d or not str(d.get("answer", "")).strip():
-        return {**_rule_answer(body.message, cands), "context": ctx, "actions": [], "surfaces": []}   # LLM 실패 → 규칙 기반
+        why = llm.last_error["msg"] or ("JSON 파싱 실패" if raw else "응답 없음")
+        if body.recipe:       # 레시피 조정 중이면 '못 찾았어요' 대신 앱의 기존 대체재료 엔진이 이어 답하도록 비워서 돌려보낸다
+            return {"answer": "", "recipe_ids": [], "actions": [], "tier": "none", "ai": False, "fallback": True,
+                    "llm_error": why, "context": ctx, "surfaces": []}
+        return {**_rule_answer(body.message, cands), "llm_error": why, "context": ctx, "actions": [], "surfaces": []}
     ids = [i for i in d.get("recipe_ids", []) if i in {c["id"] for c in cands}][:4]
     acts = clean_actions(d.get("actions"), names)
     grounded = bool(d.get("grounded")) and bool(ids or recipe or body.recipe)
