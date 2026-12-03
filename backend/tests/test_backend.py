@@ -63,3 +63,12 @@ def test_allergies_roundtrip_and_chat_context():
     assert c.put("/api/profile/allergies", json={"allergens": ["milk", "egg", "egg"]}).json()["allergens"] == ["egg", "milk"]
     ctx = c.post("/api/chat", json={"message": "?", "recipe_id": "1", "current_step": 2}).json()
     assert "[현재 단계 2] 담는다" in ctx["context"]
+
+
+def test_app_html_revalidates_after_deploy():
+    response = TestClient(app).get("/")
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-cache"
+    revalidated = TestClient(app).get("/", headers={"If-None-Match": response.headers["etag"]})
+    assert revalidated.status_code == 304
+    assert revalidated.headers["cache-control"] == "no-cache"

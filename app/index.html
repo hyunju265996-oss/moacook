@@ -2040,13 +2040,19 @@ CAT.IngredientChecklist.render=(p,c)=>{
  return box};
 CAT.SourceCard.render=p=>h('div','src',[h('div','srch',[h('b','',[p.label]),p.level?h('span','badge g',['근거 '+p.level]):null]),h('q','',[p.quote])]);
 })();
-/* 식품안전나라 단계 사진: 있으면 보여주고(출처 표기), 불러오지 못하면 일러스트로 */
-{const _s2=CAT.StepImage.render;CAT.StepImage.render=p=>{
- const r=R.find(x=>x.id===p.recipeId)||(S.cur&&S.cur.r.id===p.recipeId?S.cur.r:null),st=r&&r.steps&&r.steps[(p.stepNo||1)-1];
- if(!st||!st.img||S.photos[p.recipeId+((p.stepNo||1)-1)])return _s2(p);
- const e=h('div','img wide');e.style.position='relative';e.style.aspectRatio='4/3';
- const im=document.createElement('img');im.alt=(p.title||'')+' 단계 사진';im.loading='lazy';im.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit';
- im.onerror=()=>{e.replaceWith(_s2(p))};e.appendChild(im);im.src=st.img;e.appendChild(h('span','imgtype',['식품안전나라']));return e}}
+/* Show the same-step illustration while the official photo loads. */
+{const renderStep=CAT.StepImage.render;CAT.StepImage.render=p=>{
+ const r=R.find(x=>x.id===p.recipeId)||(S.cur?.r.id===p.recipeId?S.cur.r:null);
+ const step=r?.steps?.[(p.stepNo||1)-1];
+ if(!step?.img||S.photos[p.recipeId+((p.stepNo||1)-1)])return renderStep(p);
+ const e=h('div','img wide');e.style.cssText='position:relative;aspect-ratio:4/3';
+ e.innerHTML=stepArt(p);e.appendChild(h('span','imgtype',['일러스트']));
+ const img=new Image();
+ img.alt=(p.title||'')+' 단계 사진';img.decoding='async';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit';
+ img.onload=()=>e.replaceChildren(img,h('span','imgtype',['식품안전나라']));
+ img.src=step.img;
+ return e
+}}
 /* 실제 휴대폰 프레임 (데스크톱 웹) + 상태바. 모바일 화면에서는 전체 화면으로 */
 (function(){const ph=document.querySelector('.phone');if(!ph||ph.parentNode.classList.contains('device'))return;
  const dv=document.createElement('div');dv.className='device';ph.parentNode.insertBefore(dv,ph);dv.appendChild(ph);
