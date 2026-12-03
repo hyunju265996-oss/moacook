@@ -74,3 +74,45 @@ def test_input_limits():
 
 def test_health_reports_llm(monkeypatch):
     monkeypatch.setattr(config, "LLM_API_KEY", ""); assert c.get("/health").json() == {"ok": True, "llm": False}
+
+
+def _store_foods():
+    store.load([
+        Recipe(id="p1", title="해물파전", source_type="mafra", steps=[Step(no=1, body="부친다")]),
+        Recipe(id="p2", title="김치전", source_type="mafra", steps=[Step(no=1, body="부친다")]),
+        Recipe(id="j1", title="호박죽", source_type="mafra", steps=[Step(no=1, body="끓인다")]),
+        Recipe(id="t1", title="매운닭볶음탕", source_type="mafra", steps=[Step(no=1, body="끓인다")]),
+        Recipe(id="c1", title="콩나물국", source_type="mafra", steps=[Step(no=1, body="끓인다")]),
+    ])
+
+
+def test_situation_rainy_rule_answer(monkeypatch):
+    _store_foods(); monkeypatch.setattr(config, "LLM_API_KEY", "")
+    d = c.post("/api/chat", json={"message": "비오는 날 먹으면 좋은 음식 추천해줘"}).json()
+    assert set(d["recipe_ids"]) <= {"p1", "p2"} and d["recipe_ids"] and "비 오는 날" in d["answer"]
+
+
+def test_situation_upset_stomach_avoids_heavy(monkeypatch):
+    _store_foods(); monkeypatch.setattr(config, "LLM_API_KEY", "")
+    d = c.post("/api/chat", json={"message": "속이 안좋아서 그러는데 속이 괜찮아지는 메뉴 추천해줘"}).json()
+    assert "t1" not in d["recipe_ids"] and "j1" in d["recipe_ids"]
+
+
+def test_actions_validated_against_recipe(monkeypatch):
+    out = {"answer": "어묵으로 바꿨어요", "recipe_ids": [], "grounded": True, "actions": [
+        {"t": "sub", "from": "두부", "to": "어묵", "ratio": 99},
+        {"t": "rm", "name": "없는재료"},
+        {"t": "rm", "name": "대파"},
+        {"t": "evil", "x": 1}]}
+    _llm(monkeypatch, json.dumps(out, ensure_ascii=False))
+    body = {"message": "두부 대신 어묵으로 바꿔줘", "recipe": {"title": "찌개", "ingredients": [
+        {"name": "두부", "amount": 1, "unit": "모"}, {"name": "대파", "amount": 1, "unit": "대"}], "steps": ["끓인다"]}}
+    d = c.post("/api/chat", json=body).json()
+    assert d["actions"] == [{"t": "sub", "from": "두부", "to": "어묵", "ratio": 5.0}, {"t": "rm", "name": "대파"}]
+    assert d["tier"] == "doc" and d["recipe_ids"] == []
+
+
+def test_recipe_ctx_does_not_pull_other_recipes(monkeypatch):
+    _store_foods(); _llm(monkeypatch, json.dumps({"answer": "x", "recipe_ids": ["p1"], "grounded": True, "actions": []}))
+    body = {"message": "파전 어때", "recipe": {"title": "찌개", "ingredients": [], "steps": []}}
+    assert c.post("/api/chat", json=body).json()["recipe_ids"] == []

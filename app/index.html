@@ -1874,24 +1874,37 @@ CAT.SourceCard.render=p=>h('div','src',[h('div','srch',[h('b','',[p.label]),p.le
   :'<path d="M90 140h220c0 62-44 100-110 100S90 202 90 140z" fill="#fff" stroke="#C99A76" stroke-width="4"/><path d="M104 150h192c-5 34-38 70-96 70s-91-36-96-70z" fill="'+c+'" opacity=".85"/><circle cx="160" cy="166" r="9" fill="#fff" opacity=".55"/><circle cx="238" cy="172" r="7" fill="#fff" opacity=".55"/>';
  return '<svg viewBox="0 0 400 300" style="width:100%;height:100%;min-height:90px;aspect-ratio:4/3;display:block" role="img" aria-label="'+esc(r.name)+' 일러스트"><rect width="400" height="300" fill="#F7E6D3"/><ellipse cx="200" cy="248" rx="130" ry="13" fill="#E9CFB4"/>'+body+'<g fill="#3B2A20"><circle cx="176" cy="196" r="5"/><circle cx="224" cy="196" r="5"/></g><path d="M190 206q10 9 20 0" stroke="#3B2A20" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#F4A6A0" opacity=".8"><ellipse cx="160" cy="208" rx="9" ry="6"/><ellipse cx="240" cy="208" rx="9" ry="6"/></g><path d="M160 96q-10-18 0-32M200 90q-10-22 0-40M240 96q-10-18 0-32" stroke="#C99A76" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/></svg>'}}
 /* 서버 AI 챗(/api/chat): 서버 연결 + LLM 키가 켜져 있을 때만 동작. 실패하면 기존 로컬 엔진(_h)으로 대신한다. */
+/* 재료 빼기(rm)를 기존 applyActions/descAct에 얹는다. */
+{const _a=applyActions;applyActions=function(acts){const q=S.cur,L=[],rest=[];
+ (acts||[]).forEach(a=>{if(a&&a.t==='rm'&&q){const i=q.ing.findIndex(r=>r.n===a.name||r.orig===a.name);if(i>=0){const r=q.ing.splice(i,1)[0];L.push((r.orig||r.n)+' 빼기')}}else rest.push(a)});
+ const L2=rest.length?_a(rest):[];if(L.length){if(q.ver==='원본')q.ver='조정됨';q.log.push(...L)}return L.concat(L2)};
+ const _d=descAct;descAct=function(a){return a&&a.t==='rm'?a.name+' 빼기':_d(a)}}
+const SIT=/비\s?(가\s?)?(오|와|내리|올)|장마|매콤|매운|자극|칼칼|더워|더운|덥|무더|추워|추운|춥|쌀쌀|굶|배고|허기|든든|속이?\s?(안\s?좋|쓰리|불편|더부룩)|체했|소화|해장|숙취|입맛\s?없|스트레스/;
+const MOD=/대신|대체|말고|없으면|없는데|없어서|바꿔|바꾸|빼|제외|넣지|싫어|못\s?먹|안\s?먹|추가|넣을|더\s?넣|덜|줄여|늘려|적게|순하게|맵게|싱겁|짜게|달게|뭐로|뭘로|써도|가능|괜찮/;
+const LOCALCMD=/타이머|다음|이전|시작|계속|완료|저장|되돌리|인분|배로|몇\s?분|단계 보기|재료 보기/;
+function chCtx(){const q=S.cur;if(!q)return null;
+ return{title:String(q.r.name).slice(0,60),ingredients:q.ing.slice(0,40).map(i=>({name:String(i.n).slice(0,40),amount:Math.round(i.a*q.factor*10)/10||0,unit:String(i.u||'').slice(0,10)})),steps:q.steps.slice(0,25).map(s=>String(s.x||s.t||'').slice(0,150))}}
 const CHH=[];
 function chPush(r,t){CHH.push({role:r,text:String(t).slice(0,380)});while(CHH.length>8)CHH.shift()}
 async function srvChat(t,_h){
- const cur=S.cur&&S.cur.r&&S.cur.r.srv?String(S.cur.r.id).replace(/^srv_/,''):null;
- let d=null,st=0;
+ const ctx=chCtx();let d=null,st=0;
  try{const c=new AbortController(),to=setTimeout(()=>c.abort(),25000);
-  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:c.signal,body:JSON.stringify({message:t.slice(0,300),history:CHH.slice(-6),recipe_id:cur,current_step:cur?(S.step||0)+1:null})}).finally(()=>clearTimeout(to));
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:c.signal,body:JSON.stringify({message:t.slice(0,300),history:CHH.slice(-6),recipe:ctx,current_step:ctx?(S.step||0)+1:null})}).finally(()=>clearTimeout(to));
   st=r.status;if(r.ok)d=await r.json()}catch(e){}
  if(st===429){say('잠깐만요, 질문이 너무 빨라요. 조금 뒤에 다시 물어봐 주세요.');return}
  if(!d||!d.answer){_h.call(null,t);return}
  const L=[];
  for(const id of (d.recipe_ids||[])){const f=await srvFull({id});const rr=srvToR(f);if(!rr.steps.length||!rr.ing.length)continue;const o=R.find(y=>y.id===rr.id);if(o){L.push(o)}else{R.push(rr);try{indexRecipe(rr)}catch(e){}L.push(rr)}}
  chPush('user',t);chPush('bot',d.answer);
- ans({answer:d.answer,tier:d.tier||(L.length?'doc':'none'),ai:!!d.ai,srcs:L.map(r=>({label:r.name,quote:'모아쿡 레시피 DB',lv:'높음',rid:r.id})),next:[]});
+ ans({answer:d.answer,tier:d.tier||(L.length?'doc':'none'),ai:!!d.ai,srcs:L.map(r=>({label:r.name,quote:'모아쿡 레시피 DB',lv:'높음',rid:r.id})),auto:(d.actions&&S.cur)?d.actions:[],next:[]});
  if(L.length)recipeCards(L.slice(0,4))}
 {const _h2=handle;handle=function(t){t=(t||'').trim();
- const skip=!API.llm||t.length<2||t.length>300||/^(안녕|고마워|감사|시작|다음|이전|네|응|아니)/.test(t)||(typeof QUICK!=='undefined'&&QUICK.includes(t))||/(있어|남았|있는데|있고)\s*[.?!]*$/.test(t)||/레시피|만드는\s?법|만들|찾아/.test(t);
- const ok=!skip&&(S.cur?!!(S.cur.r&&S.cur.r.srv):(typeof searchRecipes!=='function'||!searchRecipes(t).length));
+ const base=API.on&&t.length>=2&&t.length<=300&&!/^(안녕|고마워|감사|시작|다음|이전|네|응|아니)/.test(t)&&!(typeof QUICK!=='undefined'&&QUICK.includes(t));
+ let ok=false;
+ if(base){
+  if(S.cur){ok=API.llm&&!LOCALCMD.test(t)&&(MOD.test(t)||/[?？]\s*$|까요?$|나요$|어때|뭐|왜|어떻게/.test(t))}
+  else if(SIT.test(t))ok=true;
+  else{const skip=!API.llm||/(있어|남았|있는데|있고)\s*[.?!]*$/.test(t)||/레시피|만드는\s?법|만들|찾아/.test(t);ok=!skip&&(typeof searchRecipes!=='function'||!searchRecipes(t).length)}}
  if(ok){const self=this;srvChat(t,function(x){_h2.call(self,x)});return}
  return _h2.apply(this,arguments)}}
 

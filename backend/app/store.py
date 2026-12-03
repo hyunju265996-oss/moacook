@@ -20,6 +20,10 @@ class MemoryStore:
         q = q.strip().lower()
         return [r for r in self.data.values() if q in r.title.lower()][:limit]
 
+    def search_any(self, kws, limit=10):
+        ks = [k for k in kws if k]
+        return [r for r in self.data.values() if any(k in r.title for k in ks)][:limit]
+
     def by_ingredients(self, items, exclude_allergens=(), limit=10):
         items = _clean_items(items)
         out = []
@@ -58,6 +62,16 @@ class SupabaseStore:
             return []
         rows = self._get("recipes", {"select": "id,title,source_type,category,description",
                                      "title": f"ilike.*{q}*", "limit": limit, "order": "title"})
+        return [Recipe(id=r["id"], title=r["title"], source_type=r["source_type"],
+                       category=r.get("category"), tip=r.get("description")) for r in rows]
+
+    def search_any(self, kws, limit=10):
+        ks = [_UNSAFE.sub("", k).strip() for k in kws]
+        ks = [k for k in ks if k][:12]
+        if not ks:
+            return []
+        rows = self._get("recipes", {"select": "id,title,source_type,category,description", "limit": limit,
+                                     "or": "(" + ",".join(f"title.ilike.*{k}*" for k in ks) + ")"})
         return [Recipe(id=r["id"], title=r["title"], source_type=r["source_type"],
                        category=r.get("category"), tip=r.get("description")) for r in rows]
 
@@ -126,3 +140,7 @@ def by_ingredients(items, exclude_allergens=(), limit=10):
 
 def search_own(q, limit=10):
     return _backend.search(q, limit)
+
+
+def search_any(kws, limit=10):
+    return _backend.search_any(kws, limit)

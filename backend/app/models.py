@@ -42,7 +42,20 @@ class Turn(BaseModel):
     text: str = Field(max_length=400)
 
 
+class CtxIng(BaseModel):
+    name: str = Field(max_length=40)
+    amount: float = 0
+    unit: str = Field(default="", max_length=10)
+
+
+class RecipeCtx(BaseModel):
+    title: str = Field(max_length=60)
+    ingredients: list[CtxIng] = Field(default_factory=list, max_length=40)
+    steps: list[str] = Field(default_factory=list, max_length=25)
+
+
 class ChatRequest(BaseModel):
+    recipe: Optional[RecipeCtx] = None
     message: str = Field(min_length=1, max_length=300)
     history: list[Turn] = Field(default_factory=list, max_length=8)
     session_id: Optional[str] = None
