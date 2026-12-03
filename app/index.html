@@ -2232,6 +2232,22 @@ SUBS.push(
  {f:/마늘/,o:[{rx:/가루/,to:'마늘가루',ratio:.25,lv:'조건부',eff:'향은 비슷하지만 풍미가 덜해요'},{rx:/생강/,to:'생강',ratio:.3,lv:'조건부',eff:'향이 달라져요'}]},
  {f:/고춧가루/,o:[{rx:/고추장/,to:'고추장',ratio:1.5,lv:'조건부',eff:'더 걸쭉하고 달아져요',warn:'소금·설탕을 조금 줄이세요.'},{rx:/청양|풋고추/,to:'청양고추',ratio:1,lv:'조건부',eff:'더 칼칼해요'}]}
 );
+/* 7) 웹 배포본은 저작권 때문에 내장 레시피 사진을 뺐다 → 서버 DB(식품안전나라)의 정식 사진을 이름으로 찾아 채운다 */
+(async()=>{
+ let n=0;while(!(API&&API.on)&&n<100){await new Promise(r=>setTimeout(r,150));n++}
+ if(!(API&&API.on))return;
+ const cache=LS('moacook.phc',{});const miss=new Set();
+ const todo=R.filter(r=>!photoOf(r)&&!String(r.id).startsWith('srv_')&&!(typeof CUSTOM!=='undefined'&&CUSTOM.some(c=>c.id===r.id)));
+ const noun=nm=>{const w=String(nm).replace(/[()]/g,' ').trim().split(/\s+/);return w[w.length-1]};
+ const find=async r=>{
+  if(cache[r.id]){PH[r.id]=_https(cache[r.id]);return}
+  const nm=String(r.name).trim(),key=noun(nm);
+  for(const q of [...new Set([nm,key])]){if(!q||q.length<2)continue;
+   try{const res=await fetch('/api/recipes/search?q='+encodeURIComponent(q)+'&limit=8');if(!res.ok)continue;const L=((await res.json()).recipes||[]).filter(x=>x.cover_image&&String(x.title).includes(key));
+    if(L.length){const toks=nm.split(/\s+/);L.sort((a,b)=>toks.filter(t=>b.title.includes(t)).length-toks.filter(t=>a.title.includes(t)).length);cache[r.id]=L[0].cover_image;SV('moacook.phc',cache);PH[r.id]=_https(L[0].cover_image);return}}catch(e){}}
+  miss.add(r.id)};
+ for(let i=0;i<todo.length;i+=3)await Promise.all(todo.slice(i,i+3).map(find));
+})();
 
 buildPanels();home();inspect();
 {
