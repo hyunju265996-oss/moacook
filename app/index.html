@@ -174,29 +174,29 @@ body{margin:0;background:#EADBC8;font-family:'Noto Sans KR',system-ui,-apple-sys
 .homebar::after{content:"";position:absolute;left:50%;bottom:6px;width:120px;height:5px;margin-left:-60px;background:#1a1a1a;border-radius:3px;opacity:.85}
 @media(max-width:780px){.device{padding:0;background:none;box-shadow:none;border-radius:0;transform:none!important;margin:0!important}.device::before,.device::after,.sbar::after{display:none}.device .phone{border-radius:0;height:100vh}.sbar{height:24px;padding-top:2px}.homebar{height:12px}}
 /* ===== 글래스모피즘 · 레시피북 · 커뮤니티 · 온보딩 (ext18) ===== */
-:root{--gl:rgba(255,255,255,.46);--gl2:rgba(255,255,255,.66);--glb:rgba(255,255,255,.72);--gls:0 8px 28px rgba(150,100,160,.18),inset 0 1px 0 rgba(255,255,255,.85);--glbl:blur(18px) saturate(1.5);--pri2:#E0568E}
-body{background:radial-gradient(1200px 700px at 12% 8%,#FFD9C2 0,transparent 60%),radial-gradient(900px 700px at 92% 18%,#D8D4FF 0,transparent 58%),radial-gradient(900px 800px at 55% 100%,#FFC9DD 0,transparent 55%),linear-gradient(160deg,#FFEBDD,#EFE3FF 55%,#DCE8FF)!important}
-.phone{background:linear-gradient(165deg,#FFE7D6 0%,#F7DDF2 45%,#DDE2FF 100%)!important;isolation:isolate}
+:root{--gl:rgba(255,255,255,.46);--gl2:rgba(255,255,255,.66);--glb:rgba(255,255,255,.72);--gls:0 8px 28px rgba(160,105,75,.18),inset 0 1px 0 rgba(255,255,255,.85);--glbl:blur(18px) saturate(1.5);--pri2:#D9775A}
+body{background:radial-gradient(1200px 700px at 12% 8%,#FBE3D3 0,transparent 60%),radial-gradient(900px 700px at 92% 18%,#FBE4E2 0,transparent 58%),radial-gradient(900px 800px at 55% 100%,#E9BFA0 0,transparent 55%),linear-gradient(160deg,#FFF8EF,#F3E6D6 55%,#FBE4E2)!important}
+.phone{background:linear-gradient(165deg,#FFF8EF 0%,#FBE3D3 45%,#F3E6D6 100%)!important;isolation:isolate}
 .phone::before,.phone::after{content:"";position:absolute;border-radius:50%;filter:blur(34px);pointer-events:none;z-index:-1}
-.phone::before{width:230px;height:230px;left:-60px;top:120px;background:radial-gradient(circle,#FFB98F,#FFB98F00 70%);opacity:.75}
-.phone::after{width:260px;height:260px;right:-80px;bottom:140px;background:radial-gradient(circle,#B9A8FF,#B9A8FF00 70%);opacity:.7}
+.phone::before{width:230px;height:230px;left:-60px;top:120px;background:radial-gradient(circle,#E9BFA0,#E9BFA000 70%);opacity:.75}
+.phone::after{width:260px;height:260px;right:-80px;bottom:140px;background:radial-gradient(circle,#FBE4E2,#FBE4E200 70%);opacity:.7}
 .sbar,.bar,.homebar,.comp,.tabs{background:var(--gl)!important;backdrop-filter:var(--glbl);-webkit-backdrop-filter:var(--glbl);border-color:rgba(255,255,255,.55)!important}
-.sbar{color:#4A3640}.tabs{border-top:1px solid rgba(255,255,255,.7);box-shadow:0 -6px 24px rgba(160,110,170,.12)}
-.tabs .on{color:var(--pri2)}.tabs .on i{background:linear-gradient(135deg,#F08A4B,var(--pri2))}
+.sbar{color:#5A3E2E}.tabs{border-top:1px solid rgba(255,255,255,.7);box-shadow:0 -6px 24px rgba(160,110,80,.12)}
+.tabs .on{color:var(--pri2)}.tabs .on i{background:linear-gradient(135deg,#E9A47C,var(--pri2))}
 .b,.card,.rc,.src,.ac,.hello,.bk-cover,.stat3 div,.tip,.warn,.mine,.rl,.faq details,.drop,.cmc{background:var(--gl)!important;backdrop-filter:var(--glbl);-webkit-backdrop-filter:var(--glbl);border:1px solid rgba(255,255,255,.75)!important;box-shadow:var(--gls)}
 .b{border-radius:6px 20px 20px 20px}
-.me .b{background:linear-gradient(135deg,#F28A4C,#E0568E)!important;color:#fff;border:1px solid rgba(255,255,255,.5)!important;box-shadow:0 8px 22px rgba(224,86,142,.32),inset 0 1px 0 rgba(255,255,255,.5)}
-.chip{background:var(--gl2)!important;color:#B5441C;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 4px 14px rgba(180,110,150,.14);backdrop-filter:blur(10px)}
-.chip:hover,.chip.on{background:linear-gradient(135deg,#F28A4C,var(--pri2))!important;color:#fff!important}
-.btn{background:linear-gradient(135deg,#F28A4C,var(--pri2))!important;box-shadow:0 8px 20px rgba(224,86,142,.3),inset 0 1px 0 rgba(255,255,255,.5)}
+.me .b{background:linear-gradient(135deg,#E9A47C,#D9775A)!important;color:#fff;border:1px solid rgba(255,255,255,.5)!important;box-shadow:0 8px 22px rgba(217,119,90,.32),inset 0 1px 0 rgba(255,255,255,.5)}
+.chip{background:var(--gl2)!important;color:#B5441C;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 4px 14px rgba(180,120,90,.14);backdrop-filter:blur(10px)}
+.chip:hover,.chip.on{background:linear-gradient(135deg,#E9A47C,var(--pri2))!important;color:#fff!important}
+.btn{background:linear-gradient(135deg,#E9A47C,var(--pri2))!important;box-shadow:0 8px 20px rgba(217,119,90,.3),inset 0 1px 0 rgba(255,255,255,.5)}
 .btn.o{background:var(--gl2)!important;color:#B5441C!important;border:1.5px solid rgba(255,255,255,.9)!important}
-.send{background:linear-gradient(135deg,#F28A4C,var(--pri2))!important;box-shadow:0 6px 16px rgba(224,86,142,.35)}
-.comp input,.fld,.faq-q,.cm-in{background:rgba(255,255,255,.6)!important;border:1px solid rgba(255,255,255,.9)!important;backdrop-filter:blur(8px);box-shadow:inset 0 1px 3px rgba(150,100,160,.1)}
-.sheet{background:rgba(70,50,90,.28)!important;backdrop-filter:blur(6px)}
-.sheet>div{background:rgba(255,255,255,.72)!important;backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6);border:1px solid rgba(255,255,255,.85);box-shadow:0 -10px 40px rgba(150,100,160,.25);overflow-x:hidden}
-.badge{background:rgba(255,255,255,.7)}.badge.m{background:linear-gradient(135deg,#F28A4C,var(--pri2))}
+.send{background:linear-gradient(135deg,#E9A47C,var(--pri2))!important;box-shadow:0 6px 16px rgba(217,119,90,.35)}
+.comp input,.fld,.faq-q,.cm-in{background:rgba(255,255,255,.6)!important;border:1px solid rgba(255,255,255,.9)!important;backdrop-filter:blur(8px);box-shadow:inset 0 1px 3px rgba(160,105,75,.1)}
+.sheet{background:rgba(90,60,40,.28)!important;backdrop-filter:blur(6px)}
+.sheet>div{background:rgba(255,255,255,.72)!important;backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6);border:1px solid rgba(255,255,255,.85);box-shadow:0 -10px 40px rgba(160,105,75,.25);overflow-x:hidden}
+.badge{background:rgba(255,255,255,.7)}.badge.m{background:linear-gradient(135deg,#E9A47C,var(--pri2))}
 .seg{background:rgba(255,255,255,.5)}.seg .on{background:rgba(255,255,255,.95)}
-.hello{background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,226,236,.5))!important}
+.hello{background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(251,228,226,.6))!important}
 .faq-g,.hm-h,.sec{color:#B5441C}
 .img,.hc .img,.rc .img{border-radius:14px}
 /* 근거 문서/서버 안내 줄은 일반 사용자에게 필요 없어 숨긴다 */
@@ -248,11 +248,11 @@ body{background:radial-gradient(1200px 700px at 12% 8%,#FFD9C2 0,transparent 60%
 .cm-cmt{border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.55);font-size:13.5px;line-height:1.5}
 .cm-cmt .m{font-size:11px;color:var(--sub);display:flex;justify-content:space-between;margin-bottom:2px}
 .cm-note{font-size:11.5px;color:var(--sub);background:rgba(255,255,255,.5);border-radius:10px;padding:6px 10px}
-.cm-sep{height:1px;background:rgba(160,110,150,.2);margin:10px 0 4px}
+.cm-sep{height:1px;background:rgba(170,120,90,.2);margin:10px 0 4px}
 .nickline{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}
 /* ----- 닉네임 온보딩 ----- */
-.onb{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(165deg,rgba(255,231,214,.72),rgba(221,226,255,.72));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.onb .gl{width:100%;max-width:340px;border-radius:28px;padding:22px 18px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);box-shadow:0 20px 50px rgba(150,100,170,.28),inset 0 1px 0 #fff;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.onb{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(165deg,rgba(255,248,239,.78),rgba(251,227,211,.78));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.onb .gl{width:100%;max-width:340px;border-radius:28px;padding:22px 18px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);box-shadow:0 20px 50px rgba(160,105,75,.28),inset 0 1px 0 #fff;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
 .onb h2{margin:0;font-size:21px;color:#B5441C}.onb p{margin:0;font-size:13px;color:var(--sub);line-height:1.55}
 .onb .cm-in{text-align:center;font-size:16px;font-weight:600}
 .onb .err{background:none;border:0;color:var(--err);font-size:12px;min-height:16px}
