@@ -207,7 +207,7 @@ def test_menu_phrasings_return_same_recipe_choices(monkeypatch):
 
     _llm(monkeypatch, "")
     monkeypatch.setattr(llm, "complete", unexpected_selection)
-    for message in ["김치찌개 만드는 법 알려줘", "김치찌개 레시피"]:
+    for message in ["김치찌개", "김치찌개 만드는 법 알려줘", "김치찌개 레시피"]:
         data = c.post("/api/chat", json={"message": message}).json()
         assert data["recipe_ids"] == ["basic", "tuna", "pork"]
         assert [r["id"] for r in data["recipes"]] == data["recipe_ids"]

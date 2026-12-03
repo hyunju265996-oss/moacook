@@ -20,6 +20,7 @@ _QUERY_END = re.compile(
     r"필요한\s*재료|재료(?:는|가\s*뭐야)?|조리\s*시간(?:은)?|몇\s*분\s*(?:이야|걸려(?:요)?)?|얼마나\s*걸려(?:요)?)$"
 )
 _MENU_BROWSE = re.compile(r"레시피|만드는\s*(?:법|방법)|어떻게\s*만들어|만들고\s*싶|만들래|추천")
+_SHORT_MENU = re.compile(r"[가-힣A-Za-z][가-힣A-Za-z0-9 -]{1,29}")
 _MENU_FOLLOWUP = re.compile(r"재료|몇\s*분|시간|얼마나|만드는\s*법|어떻게|간단|맵|대신|자세")
 _DB_FAILURE = re.compile(r"(?:DB|데이터\s*베이스|데이터베이스|검색\s*결과)[^.?!\n]*(?:없|못)", re.I)
 
@@ -68,7 +69,8 @@ SYSTEM = (
     "actions 형식(재료 이름은 [현재 레시피]에 적힌 그대로): "
     '{"t":"sub","from":"재료","to":"대체재료","ratio":1.0} | {"t":"rm","name":"재료"} | '
     '{"t":"add_ing","name":"재료","amt":숫자,"unit":"단위"} | {"t":"set_amt","name":"재료","amt":숫자,"unit":"단위"}\n'
-    "레시피를 묻는다면 핵심 재료와 조리 흐름을 최대 4개의 짧은 문장으로 알려준다. 시간·인분·양은 자료에 있을 때만 적는다. "
+    "조리 중 질문은 핵심 답을 한두 문장으로 먼저 말한다. 단계 전체나 재료 목록을 반복하지 않는다. "
+    "레시피를 묻는다면 핵심 재료와 조리 흐름을 최대 3개의 짧은 문장으로 알려준다. 시간·인분·양은 자료에 있을 때만 적는다. "
     "사진·카드가 없는 요리는 일반적인 조리법이라고 밝히고 핵심 재료와 순서를 안내한다. 레시피가 없다는 내부 검색 메시지를 쓰지 않는다. "
     "요리 이름이나 조건이 모호할 때는 필요한 확인 질문 한 가지만 한다. "
     "반드시 JSON 한 개만 출력: "
@@ -210,11 +212,15 @@ async def chat(body: ChatRequest, request: Request):
         raise HTTPException(429, "요청이 너무 많아요. 잠시 뒤에 다시 물어봐 주세요.")
     recipe = store.get(body.recipe_id) if body.recipe_id and not body.recipe else None
     query = _menu_query(body.message)
-    if (not query or re.match(r"^(그거|그 메뉴|그 요리)", query)) and _MENU_FOLLOWUP.search(body.message):
+    is_followup = (not query or re.match(r"^(그거|그 메뉴|그 요리)", query)) and _MENU_FOLLOWUP.search(body.message)
+    if is_followup:
         query = next((_menu_query(turn.text) for turn in reversed(body.history)
                       if turn.role == "user" and _menu_query(turn.text)), "")
     menu = "".join(query.split())
-    browsing = bool(menu and _MENU_BROWSE.search(body.message)
+    short_menu = (query == body.message.strip(" .!。！") and _SHORT_MENU.fullmatch(query)
+                  and len(query.split()) <= 3 and not _MENU_FOLLOWUP.search(body.message)
+                  and not re.search(r"돼$|나요$|까요$|좋아$|어때$|해줘$|알려줘$|먹어$", body.message))
+    browsing = bool(menu and not is_followup and (_MENU_BROWSE.search(body.message) or short_menu)
                     and not (body.recipe or recipe or situations(body.message) or _ING.match(body.message)))
     candidates = [recipe] if recipe else []
     if not (recipe or body.recipe):
@@ -248,8 +254,8 @@ async def chat(body: ChatRequest, request: Request):
         return {**data, "context": ctx, "actions": actions or [], "surfaces": [],
                 "recipes": [r for r in candidates if r.id in ids]}
 
-    if browsing and len(candidates) > 1:
-        return respond({"answer": "만들고 싶은 레시피를 골라 주세요. 고르면 재료와 만드는 순서를 안내할게요.",
+    if browsing and candidates and (len(candidates) > 1 or short_menu):
+        return respond({"answer": "레시피를 골라 주세요.",
                         "recipe_ids": [r.id for r in candidates], "tier": "doc", "ai": False})
 
     if (browsing and candidates) or not (llm.enabled() and limits.llm_budget()):
