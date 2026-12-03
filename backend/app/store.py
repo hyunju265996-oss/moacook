@@ -1,8 +1,10 @@
 """자체 DB 접근. SUPABASE_URL/SERVICE_KEY가 있으면 Supabase(PostgREST)를, 없으면 메모리를 쓴다.
 라이선스가 확인되지 않은 이미지(license is null)는 API 응답에 싣지 않는다."""
 import re
+from collections import Counter
 import httpx
 from . import config
+from .adapters.mafra import matches_step_photo
 from .models import Recipe, Ingredient, Step
 
 _UUID = re.compile(r"^[0-9a-fA-F-]{36}$")
@@ -99,9 +101,14 @@ def _to_recipe(r: dict) -> Recipe:
     ok = [i for i in r.get("recipe_images", []) if i.get("license")]  # 이용허락 확인분만
     imgs = {i["step_no"]: i for i in ok if i.get("step_no") is not None}
     cover = next((i["url"] for i in ok if i.get("step_no") is None), None)
+    image_counts = Counter(i["url"] for i in imgs.values())
     steps = []
     for s in sorted(r.get("recipe_steps", []), key=lambda x: x["step_no"]):
         im = imgs.get(s["step_no"])
+        if im and (im["url"] == cover or image_counts[im["url"]] > 1 or (
+                r["source_type"] == "mafra"
+                and not matches_step_photo(im["url"], r.get("external_id"), s["step_no"]))):
+            im = None
         steps.append(Step(no=s["step_no"], body=s["body"], timer_seconds=s.get("timer_seconds"),
                           image_url=im["url"] if im else None, image_type=im["image_type"] if im else None))
     ings = [Ingredient(name=i["name"], amount=float(i["amount"]), unit=i["unit"], group=i.get("grp") or "재료")

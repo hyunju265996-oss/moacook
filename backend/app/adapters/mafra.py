@@ -8,7 +8,7 @@ INFO_WGT/ENG/CAR/PRO/FAT/NA(영양), HASH_TAG, RCP_NA_TIP.
 키는 환경변수에서만 읽고 로그에 URL을 남기지 않는다(키가 경로에 들어 있음).
 """
 import re
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 import httpx
 from .. import config
 from ..models import Recipe, Ingredient, Step
@@ -96,6 +96,21 @@ def parse_ingredients(text: str) -> list[Ingredient]:
     return out
 
 
+def matches_step_photo(url: str, recipe_id: str | None, step_no: int) -> bool:
+    """Use catalog naming only for recognized Food Safety Korea image URLs."""
+    path = urlsplit(url)
+    if path.hostname not in {"foodsafetykorea.go.kr", "www.foodsafetykorea.go.kr"}:
+        return True
+    if re.search(r"/10_\d+_\d+\.", path.path, re.I):
+        return False
+    match = re.search(r"/20_(\d+)_(\d+)\.", path.path, re.I)
+    if not match:
+        return True
+    source_id = str(recipe_id or "")
+    return ((not source_id.isdecimal() or int(match[1]) == int(source_id))
+            and int(match[2]) == step_no)
+
+
 def parse_steps(raw: dict) -> list[Step]:
     steps = []
     for i in range(1, 21):
@@ -109,6 +124,8 @@ def parse_steps(raw: dict) -> list[Step]:
         if m:
             sec = int(m.group(1)) * 60
         img = (raw.get(f"MANUAL_IMG{i:02d}") or "").strip() or None
+        if img and not matches_step_photo(img, raw.get("RCP_SEQ"), i):
+            img = None
         steps.append(Step(no=len(steps) + 1, body=body, timer_seconds=sec,
                           image_url=img, image_type="real_photo" if img else None))
     return steps

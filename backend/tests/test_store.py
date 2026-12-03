@@ -69,3 +69,19 @@ def test_cover_falls_back_to_last_step_image():
                              {"step_no": 2, "url": "http://i/2", "image_type": "real_photo", "license": "x"}]}
     r = mk(lambda req: httpx.Response(200, json=[row])).get(row["id"])
     assert r.cover_image == "http://i/2"
+
+
+def test_mafra_step_images_cannot_point_to_another_recipe_or_step():
+    base = "https://www.foodsafetykorea.go.kr/uploadimg/cook/"
+    steps = [{"step_no": n, "body": "끓인다"} for n in range(1, 5)]
+    filenames = ["20_00272_1.png", "20_00274_2.png", "20_00272_4.png", "10_00272_2.png"]
+    row = {
+        "id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", "external_id": "272",
+        "title": "완자김치찌개", "source_type": "mafra", "recipe_steps": steps,
+        "recipe_images": [
+            {"step_no": n, "url": base + filename, "image_type": "real_photo", "license": "CC"}
+            for n, filename in enumerate(filenames, 1)
+        ],
+    }
+    recipe = mk(lambda req: httpx.Response(200, json=[row])).get(row["id"])
+    assert [s.image_url for s in recipe.steps] == [base + filenames[0], None, None, None]
