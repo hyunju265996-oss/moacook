@@ -319,6 +319,13 @@ input[type=range]{accent-color:#B9784C}
 #tbar{background:rgba(255,248,239,.55)!important;border-top:1px solid rgba(255,255,255,.7)!important;backdrop-filter:blur(18px)}
 .chat{scrollbar-width:thin;scrollbar-color:rgba(185,120,76,.35) transparent;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 10px),transparent 100%)}
 .chat::-webkit-scrollbar{width:6px}.chat::-webkit-scrollbar-thumb{background:rgba(185,120,76,.35);border-radius:6px}.chat::-webkit-scrollbar-track{background:transparent}
+/* 상·하단 바: 블러 가장자리 번짐 없이 한 덩어리로 */
+.sbar,.bar{background:rgba(255,246,235,.78)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.tabs,.homebar{background:#FBF0E2!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.homebar{border:0!important;box-shadow:none!important}
+.tabs{border-top:1px solid rgba(255,255,255,.85)!important;box-shadow:none!important}
+.comp{backdrop-filter:none!important;background:rgba(255,246,235,.78)!important}
+.onb{background:linear-gradient(165deg,rgba(255,248,239,.96),rgba(251,227,211,.96))}
 body,.phone,.phone *,button,input,textarea,select{font-family:'Pretendard','Noto Sans KR',system-ui,sans-serif}</style>
 </head>
 <body>
@@ -2084,7 +2091,7 @@ function nickModal(change){
  const kids=[m,h('h2','',[change?'닉네임 바꾸기':'모아쿡에 오신 걸 환영해요']),h('p','',[change?'커뮤니티에서 보일 이름이에요.':'커뮤니티에서 쓸 닉네임을 정해 주세요. 나중에 바꿀 수 있어요.']),inp,err,sug,go];
  if(change){const cx=h('button','chip',['닫기']);cx.onclick=()=>ov.remove();kids.push(cx)}
  box.append(...kids);ov.appendChild(box);$('.phone').appendChild(ov);setTimeout(()=>inp.focus(),50)}
-{let n=0;const iv=setInterval(()=>{n++;if(NICK()||n>80){clearInterval(iv);return}if(!document.getElementById('splash')){clearInterval(iv);nickModal(false)}},150)}
+if(!NICK())nickModal(false);
 {const _hp=homePage;homePage=function(){const r=_hp.apply(this,arguments);const nk=NICK();if(nk)document.querySelectorAll('.hello .meta').forEach(e=>{e.textContent=e.textContent.replace('현주님',nk+'님')});return r}}
 /* 4) 커뮤니티 (글·댓글) — 서버 연결 시 서버, 아니면 이 기기에만 저장 */
 const DEV=(()=>{let d=LS('moacook.dev',null);if(!d||String(d).length<8){d='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);SV('moacook.dev',d)}return d})();
