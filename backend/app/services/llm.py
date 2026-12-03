@@ -13,7 +13,7 @@ def _fail(msg: str):
     return None
 
 
-PREFER = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "llama-3.1-8b-instant", "openai/gpt-oss-20b",
+PREFER = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "openai/gpt-oss-20b", "llama-3.1-8b-instant",
           "meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3-32b"]
 _model = {"use": ""}              # 설정한 모델이 없을 때 계정에서 쓸 수 있는 모델로 대신 고른 값
 
@@ -34,6 +34,11 @@ async def _pick_model(c: httpx.AsyncClient) -> str:
         if p in ids and p != config.LLM_MODEL:
             return p
     return next((i for i in ids if i != config.LLM_MODEL), "")
+
+
+def _extra(m: str) -> dict:
+    """gpt-oss 계열은 생각에 글자를 쓰므로 생각을 낮추고 여유 있게 받는다."""
+    return {"reasoning_effort": "low", "max_tokens": 1800} if "gpt-oss" in m else {"max_tokens": 700}
 
 
 def enabled() -> bool:
@@ -57,14 +62,14 @@ async def complete(system: str, user: str, client: httpx.AsyncClient | None = No
             return "".join(b.get("text", "") for b in r.json().get("content", []))
         r = await c.post(config.LLM_BASE_URL.rstrip("/") + "/chat/completions",
                          headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
-                         json={"model": model(), "max_tokens": 700, "temperature": 0.3,
+                         json={"model": model(), **_extra(model()), "temperature": 0.3,
                                "response_format": {"type": "json_object"},
                                "messages": [{"role": "system", "content": system},
                                             {"role": "user", "content": user}]})
         if r.status_code >= 400 and "response_format" in r.text:      # 모델이 JSON 모드를 못 쓰면 일반 모드로 한 번 더
             r = await c.post(config.LLM_BASE_URL.rstrip("/") + "/chat/completions",
                              headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
-                             json={"model": model(), "max_tokens": 700, "temperature": 0.3,
+                             json={"model": model(), **_extra(model()), "temperature": 0.3,
                                    "messages": [{"role": "system", "content": system},
                                                 {"role": "user", "content": user}]})
         if r.status_code == 404 and "model" in r.text.lower() and not _model["use"]:
@@ -73,7 +78,7 @@ async def complete(system: str, user: str, client: httpx.AsyncClient | None = No
                 _model["use"] = alt
                 r = await c.post(config.LLM_BASE_URL.rstrip("/") + "/chat/completions",
                                  headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
-                                 json={"model": alt, "max_tokens": 700, "temperature": 0.3,
+                                 json={"model": alt, **_extra(alt), "temperature": 0.3,
                                        "response_format": {"type": "json_object"},
                                        "messages": [{"role": "system", "content": system},
                                                     {"role": "user", "content": user}]})
