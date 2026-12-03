@@ -326,6 +326,9 @@ input[type=range]{accent-color:#B9784C}
 .tabs{border-top:1px solid rgba(255,255,255,.85)!important;box-shadow:none!important}
 .comp{backdrop-filter:none!important;background:rgba(255,246,235,.78)!important}
 .onb{background:linear-gradient(165deg,rgba(255,248,239,.96),rgba(251,227,211,.96))}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(233,191,160,.35);border:1px solid rgba(255,255,255,.7);margin-bottom:10px;flex-shrink:0}
+.seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px 6px;font:inherit;font-weight:600;font-size:13px;color:var(--c-sub,#7a5b45);cursor:pointer;white-space:nowrap}
+.seg button.on{background:#FFF8EF;color:var(--c-ink,#4a3426);box-shadow:0 2px 8px rgba(185,120,76,.25)}
 body,.phone,.phone *,button,input,textarea,select{font-family:'Pretendard','Noto Sans KR',system-ui,sans-serif}</style>
 </head>
 <body>
@@ -2248,6 +2251,42 @@ SUBS.push(
   miss.add(r.id)};
  for(let i=0;i<todo.length;i+=3)await Promise.all(todo.slice(i,i+3).map(find));
 })();
+/* ===== ext18b: 레시피북 허브(다양한 레시피 보기 / 나만의 레시피북) + 저장 시 레시피북 추가 ===== */
+{
+ const _sc=saveCur;
+ saveCur=function(){
+  const q=S.cur;_sc.apply(null,arguments);if(!q)return;
+  try{
+   const name=q.r.name+(q.ver==='원본'?'':' (내 버전)');
+   const ingT=q.ing.map(i=>i.n+' '+(i.a?fmt(i.a,i.u):(i.u||''))).join('\n').replace(/ +\n/g,'\n').trim();
+   const stepT=q.steps.map(s=>s.x).join('\n');
+   let p=BOOK.find(x=>x.savedName===name);
+   if(p){p.ingT=ingT;p.stepT=stepT;p.title=name}
+   else{p={id:'b'+Date.now()+Math.floor(Math.random()*99),rid:q.r.id,rec:null,theme:'vintage',paper:'',frame:'',stickers:['heart'],memo:'',intro:'',title:name,photo:photoOf(q.r)||null,ingT,stepT,savedName:name};BOOK.push(p)}
+   SV('moacook.book',BOOK);
+   const row=h('div','chips');row.appendChild(h('div','meta',['나만의 레시피북에도 한 페이지 추가했어요.']));
+   row.appendChild(chipB('레시피북 보기',()=>{window.BKMODE='mine';tab('mine')}));
+   chat.appendChild(row);chat.scrollTop=chat.scrollHeight;
+  }catch(e){}
+ };
+ const _bp=bookPage,_ap=allPage;let srvLoaded=false;
+ const seg=()=>{const m=window.BKMODE||'mine';const w=h('div','seg');w.setAttribute('role','tablist');
+  [['all','다양한 레시피 보기'],['mine','나만의 레시피북']].forEach(([k,t])=>{const b=h('button',k===m?'on':'',[t]);b.setAttribute('role','tab');b.setAttribute('aria-selected',k===m);b.onclick=()=>{window.BKMODE=k;bookPage()};w.appendChild(b)});return w};
+ bookPage=function(){
+  if(window.BKMODE==='all'){_ap();loadSrv()}else _bp();
+  pg.prepend(seg());
+ };
+ async function loadSrv(){
+  if(srvLoaded||!API.on)return;srvLoaded=true;
+  try{let n=0;for(const k of ['찌개','볶음','구이','국','케이크','파스타']){
+    const res=await fetch('/api/recipes/search?q='+encodeURIComponent(k)+'&limit=6');if(!res.ok)continue;
+    for(const x of ((await res.json()).recipes||[])){const id='srv_'+x.id;if(R.some(r=>r.id===id))continue;R.push(srvToR(x));n++}}
+   if(n&&window.BKMODE==='all'&&S.tab==='mine'){const q=pg.querySelector('input.fld'),v=q?q.value:'';bookPage();const q2=pg.querySelector('input.fld');if(q2&&v){q2.value=v;q2.oninput({target:q2})}}
+  }catch(e){}
+ }
+ const _t=tab;
+ tab=function(t){if(t==='all'){window.BKMODE='all';t='mine'}else if(t==='mine'&&!window.BKMODE)window.BKMODE='mine';return _t(t)};
+}
 
 buildPanels();home();inspect();
 {
