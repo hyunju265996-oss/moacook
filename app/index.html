@@ -432,6 +432,8 @@ img,svg,video{max-width:100%}
  .chat img,.pg img,.sheet img{max-width:100%;height:auto}
 }
 @media(max-width:360px){.chips .chip,.chip{font-size:12.5px;padding:6px 10px}.bar b{font-size:16px}}
+/* 닉네임 화면 */
+.onb .gl{max-height:100%;overflow-y:auto;box-sizing:border-box}.onb .cm-in{width:100%;box-sizing:border-box}.onb .cm-in::placeholder{font-weight:400}.onb .err:empty{display:none}.onb .chips{justify-content:center;width:100%}.nk-rf{display:inline-flex;align-items:center;gap:6px}.nk-rf .ic{display:inline-flex}.onb .btn{width:100%}
 </style>
 <link rel="stylesheet" href="./voice/dialog.css">
 </head>
@@ -452,6 +454,8 @@ img,svg,video{max-width:100%}
 <div id="p-ex" class="sp"><div id="ex"></div></div><div id="p-json" class="sp" hidden></div><div id="p-cat" class="sp" hidden></div><div id="p-rag" class="sp" hidden></div><div id="p-vui" class="sp" hidden></div><div id="p-rules" class="sp" hidden></div></div>
 </div>
 <script>
+/* GitHub Pages 사본은 정적 호스팅이라 서버가 없다 → Render 서버(식품안전나라 레시피·사진, AI, 커뮤니티)에 연결 */
+const API_BASE=/(^|\.)github\.io$/.test(location.hostname)?'https://moacook.onrender.com':'';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s),chat=$('#chat');
 /* ===== 레시피 데이터 (직접 작성한 예시) ===== */
@@ -2089,8 +2093,8 @@ CAT.PortionSelector={doc:'인분 변경: 현재 인분과 선택지',props:['cur
 {const _d=CAT.DishImage.render;CAT.DishImage.render=(p,c)=>{const e=_d(p,c);try{const r=R.find(x=>x.id===p.recipeId);if(r&&!photoOf(r)){e.style.position='relative';e.appendChild(h('span','imgtype',['일러스트']))}}catch(_){}return e}}
 /* 백엔드 연결: FastAPI가 이 화면을 직접 열어 줄 때(http://127.0.0.1:8000)만 켜진다. artifact·파일로 열면 자동으로 꺼져 내장 데이터로 동작한다. */
 const API={on:false,n:0};
-(async()=>{try{if(!/^https?:$/.test(location.protocol))return;const r=await fetch('/health',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||j.ok!==true)return;API.on=true;API.llm=!!j.llm;
- try{const c=await fetch('/api/recipes/search?q='+encodeURIComponent('김치'));const d=await c.json();API.n=(d.recipes||[]).length}catch(e){}
+(async()=>{try{if(!/^https?:$/.test(location.protocol))return;const r=await fetch(API_BASE+'/health',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||j.ok!==true)return;API.on=true;API.llm=!!j.llm;
+ try{const c=await fetch(API_BASE+'/api/recipes/search?q='+encodeURIComponent('김치'));const d=await c.json();API.n=(d.recipes||[]).length}catch(e){}
  const b=document.createElement('div');b.id='apibar';b.style.cssText='font-size:11px;padding:3px 12px;background:#E3F1EA;color:#1F6B57;font-weight:700';b.textContent='● 서버 연결됨 · '+(API.llm?'AI 답변 켜짐':'레시피 DB에서도 찾아요')+'';const rb=document.getElementById('ragbar');if(rb&&rb.parentNode)rb.parentNode.insertBefore(b,rb.nextSibling)}catch(e){}})();
 const srvCat=c=>/베이|빵|디저트/.test(c||'')?'베이킹':/중/.test(c||'')?'중식':/일/.test(c||'')?'일식':/양/.test(c||'')?'양식':'한식';
 function _https(u){
@@ -2098,7 +2102,7 @@ function _https(u){
  try{
   const url=new URL(u);
   if(!/^https?:$/.test(url.protocol))return null;
-  if(API.on&&/^(www\.)?foodsafetykorea\.go\.kr$/.test(url.hostname))return '/api/img?u='+encodeURIComponent(url.href);
+  if(API.on&&/^(www\.)?foodsafetykorea\.go\.kr$/.test(url.hostname))return API_BASE+'/api/img?u='+encodeURIComponent(url.href);
   url.protocol='https:';
   return url.href;
  }catch(e){return null}
@@ -2248,7 +2252,7 @@ async function srvChat(t, localHandle, menu=''){
  try{
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),28000);
   try{
-   response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
+   response=await fetch(API_BASE+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
     body:JSON.stringify({message:t,history:CHH.slice(-6),recipe:context,current_step:context?(S.step||0)+1:null})});
    if(response.ok)data=await response.json();
   }finally{clearTimeout(timeout)}
@@ -2297,6 +2301,7 @@ async function srvChat(t, localHandle, menu=''){
 /* 답변 카드의 기존 레이아웃을 유지한다. */
 {const render=CAT.AnswerCard.render;CAT.AnswerCard.render=(p,c)=>render({...p,tier:'x',ai:false,noted:1,sources:[]},c)}
 /* 3) 닉네임 */
+LU['refresh-cw']='<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>';
 const NICK=()=>LS('moacook.nick','');
 const NICKRE=/^[가-힣A-Za-z0-9_ ]{2,12}$/;
 const NICKSUG=['요리하는곰','쿠키몬스터','소금한줌','달콤버터','집밥요정','볶음밥장인','레몬한조각','오늘의셰프'];
@@ -2304,7 +2309,7 @@ function nickModal(change){
  if(document.querySelector('.onb'))return;
  const ov=h('div','onb'),box=h('div','gl'),inp=h('input','cm-in');inp.maxLength=12;inp.placeholder='닉네임 (2~12자)';inp.value=NICK();inp.setAttribute('aria-label','닉네임');
  const err=h('div','err'),m=h('div','');m.innerHTML=MASCOT(84,'bob');
- const sug=h('div','chips'),rf=h('button','chip',['🔄 다른 닉네임 추천']);rf.type='button';
+ const sug=h('div','chips'),rf=h('button','chip nk-rf',[ico2('refresh-cw',15),'다른 닉네임 추천']);rf.type='button';
  const draw=()=>{const A=['요리하는','달콤한','고소한','말랑한','포근한','반짝이는','느긋한','바삭한','촉촉한','든든한','새콤한','따끈한'],B=['곰','버터','쿠키','소금','레몬','셰프','주먹밥','토스트','푸딩','국자','앞치마','계란말이'],used=new Set(),out=[];while(out.length<3){const n=A[Math.floor(Math.random()*A.length)]+B[Math.floor(Math.random()*B.length)];if(!used.has(n)){used.add(n);out.push(n)}}
   sug.replaceChildren(...out.map(n=>chipB(n,()=>{inp.value=n;err.textContent=''})),rf)};rf.onclick=draw;draw();
  const go=h('button','btn',[change?'바꾸기':'시작하기']);
@@ -2324,7 +2329,7 @@ const cmLoc=()=>{let L=LS('moacook.cm',null);if(!L){L=CMSEED();SV('moacook.cm',L
 const ago=s=>{const d=(Date.now()-new Date(s).getTime())/1000;if(!(d>=0))return'방금';if(d<60)return'방금';if(d<3600)return Math.floor(d/60)+'분 전';if(d<86400)return Math.floor(d/3600)+'시간 전';return Math.floor(d/86400)+'일 전'};
 async function cmApi(method,path,body){
  if(!API.on)return null;
- try{const r=await fetch('/api/community'+path,{method,headers:{'Content-Type':'application/json','X-Device':DEV},body:body?JSON.stringify(body):undefined});
+ try{const r=await fetch(API_BASE+'/api/community'+path,{method,headers:{'Content-Type':'application/json','X-Device':DEV},body:body?JSON.stringify(body):undefined});
   let j=null;try{j=await r.json()}catch(e){}
   if(!r.ok)return{err:r.status,msg:(j&&typeof j.detail==='string'&&j.detail)||(r.status===429?'너무 빨라요. 잠시 후 다시 해 주세요':'잠시 후 다시 시도해 주세요')};
   return j||{}}catch(e){return null}}
@@ -2448,12 +2453,12 @@ SUBS.push(
    const queries=[...new Set([recipe.name,normalize(recipe.name)])];
    for(const name of queries){
     try{
-     const response=await fetch('/api/recipes/search?q='+encodeURIComponent(name)+'&limit=8');
+     const response=await fetch(API_BASE+'/api/recipes/search?q='+encodeURIComponent(name)+'&limit=8');
      if(!response.ok)continue;
      const rows=(await response.json()).recipes||[];
      for(let match of rows.filter(r=>r.source_type==='mafra'&&normalize(r.title)===normalize(recipe.name))){
       if(!match.cover_image){
-       const detail=await fetch('/api/recipes/'+encodeURIComponent(match.id));
+       const detail=await fetch(API_BASE+'/api/recipes/'+encodeURIComponent(match.id));
        if(detail.ok)match=await detail.json();
       }
       if(match.cover_image){photo=match.cover_image;break}
@@ -2505,7 +2510,7 @@ SUBS.push(
   if(srvLoaded||!API.on)return;srvLoaded=true;
   try{
    const groups=await Promise.allSettled(['찌개','볶음','구이','국','케이크','파스타'].map(async name=>{
-    const response=await fetch('/api/recipes/search?q='+encodeURIComponent(name)+'&limit=6&include_details=true');
+    const response=await fetch(API_BASE+'/api/recipes/search?q='+encodeURIComponent(name)+'&limit=6&include_details=true');
     return response.ok?(await response.json()).recipes||[]:[];
    }));
    const unique=new Map();

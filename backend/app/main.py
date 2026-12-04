@@ -2,12 +2,15 @@ import time
 from pathlib import Path
 import httpx
 from fastapi import FastAPI, HTTPException, Response
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from .routers import chat, recipes, cooking, profile, community
 
 app = FastAPI(title="모아쿡 API")
 app.add_middleware(GZipMiddleware, minimum_size=1024)
+# GitHub Pages로 올린 앱 사본도 이 서버(레시피 DB·AI·커뮤니티)를 쓸 수 있게 허용
+app.add_middleware(CORSMiddleware, allow_origins=["https://hyunju265996-oss.github.io"], allow_methods=["*"], allow_headers=["*"], max_age=86400)
 for r in (chat, recipes, cooking, profile, community):
     app.include_router(r.router)
 
