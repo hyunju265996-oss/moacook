@@ -11,11 +11,19 @@
   const panel = document.createElement('div');
   panel.className = 'voice-panel';
   panel.hidden = true;
-  panel.innerHTML = '<img alt=""><div><strong role="status"></strong><small>기기 기본 한국어 음성</small></div>';
+  panel.innerHTML = '<img alt=""><div><strong role="status"></strong><small>기기 기본 한국어 음성</small><div class="vp-end">마이크 버튼을 다시 누르면 끝나요</div></div>';
   document.getElementById('comp').before(panel);
   const orb = panel.querySelector('img');
   const status = panel.querySelector('strong');
   orb.src = frames[0];
+
+  const chatEl = document.getElementById('chat');
+  function place() {
+    const ph = panel.offsetParent || panel.parentElement, a = ph.getBoundingClientRect(), b = chatEl.getBoundingClientRect();
+    panel.style.top = (b.top - a.top) + 'px';
+    panel.style.height = b.height + 'px';
+  }
+  addEventListener('resize', place);
 
   let enabled = false;
   let recognition, animation, restart, settleAudio;
@@ -227,6 +235,7 @@
     if (!window.isSecureContext) return toast('음성 인식은 HTTPS에서 사용할 수 있어요.');
     enabled = true;
     panel.hidden = false;
+    place();
     status.textContent = '음성 대화를 켜고 있어요';
     button.setAttribute('aria-pressed', 'true');
     button.setAttribute('aria-label', '음성 대화 끄기');
