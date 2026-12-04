@@ -2702,6 +2702,26 @@ function stepsOverview(){const q=S.cur;if(!q)return;const sh=$('#sheet');sh.clas
  const cx=h('button','chip',['닫고 계속하기']);cx.onclick=()=>sh.classList.remove('show');
  $('#sheetBody').replaceChildren(h('div','',[h('b','',['전체 조리 순서 · '+q.r.name]),' ',cx]),h('div','meta',['지금 단계와 타이머는 그대로 유지돼요.']),
   ...q.steps.map((s,i)=>{const cur=S.guiding&&i===S.step,row=h('div','card',[h('b','',[(i+1)+'단계 · '+s.t+(cur?'  ← 지금':'')]),h('div','meta',[String(s.x).length>46?String(s.x).slice(0,46)+'…':s.x])]);if(cur)row.style.borderColor='var(--c-action,#C9677B)';return row}))}
+
+/* ===== v14: 계량 보기 모드(쉬운 모드/그램수) + 하단바 마스코트 자연스럽게 ===== */
+S.meas=(()=>{try{return localStorage.getItem('moacook.meas')==='gram'?'gram':'easy'}catch(e){return'easy'}})();
+{const _a=amtOf;amtOf=function(r){if(S.meas==='gram'&&r.a!==0&&S.cur){return fmt(r.a*S.cur.factor,UNORM[r.u]||r.u)}return _a(r)}}
+{const _r=CAT.IngredientChecklist.render;CAT.IngredientChecklist.render=(p,c)=>{const box=_r(p,c);
+ const seg=h('div','measseg'),mk=(k,t)=>{const b=h('button',S.meas===k?'on':'',[t]);b.type='button';b.setAttribute('aria-pressed',S.meas===k);b.onclick=()=>{S.meas=k;try{localStorage.setItem('moacook.meas',k)}catch(e){}
+   seg.querySelectorAll('button').forEach(z=>{const on=z===b;z.classList.toggle('on',on);z.setAttribute('aria-pressed',on)});
+   const ing=(S.cur&&S.cur.ing)||[];box.querySelectorAll('.icp').forEach(el=>{const bb=el.querySelector('b'),nm=el.firstChild&&el.firstChild.textContent.trim(),row=ing.find(i=>i.n===nm);if(bb&&row)bb.textContent=amtOf(row)})};return b};
+ seg.append(mk('easy','쉬운 모드'),mk('gram','그램수로 보기'));
+ const more=box.querySelector('.icmore');box.insertBefore(seg,box.querySelector('.icl'));return box}}
+{const css=document.createElement('style');css.textContent=`
+.measseg{display:flex;gap:4px;padding:3px;margin:8px 0 6px;background:var(--c-blush,#FAE8E5);border-radius:999px}
+.measseg button{flex:1;border:0;background:transparent;border-radius:999px;padding:7px 8px;font:inherit;font-size:13px;color:#7a5a5f;cursor:pointer;min-height:32px}
+.measseg button.on{background:#fff;color:var(--c-action,#C9677B);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tabs button.mascot-tab{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabs button.mascot-tab i{width:30px!important;height:30px!important;top:auto!important;left:auto!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;position:static!important;transform:none!important;border-radius:50%;overflow:hidden}
+.tabs button.mascot-tab i svg,.tabs button.mascot-tab i img{width:100%!important;height:100%!important}
+.tabs button.mascot-tab{padding-bottom:0;font-weight:inherit}
+.tabs button.mascot-tab.on,.tabs button.mascot-tab[aria-current]{color:var(--c-action,#C9677B);font-weight:700}
+`;document.head.appendChild(css)}
 </script>
 <script src="./voice/dialog.js"></script>
 </body>
