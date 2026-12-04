@@ -42,6 +42,24 @@ async def speech(payload: SpeechRequest, request: Request):
                 json=body,
             )
             upstream.raise_for_status()
+    except httpx.HTTPStatusError as exc:
+        status = exc.response.status_code
+        try:
+            payload = exc.response.json()
+            error = payload.get("error", {}) if isinstance(payload, dict) else {}
+            code = error.get("code") if isinstance(error, dict) else None
+        except ValueError:
+            code = None
+        if code in ("insufficient_quota", "billing_hard_limit_reached"):
+            reason = "openai_quota"
+        else:
+            reason = {
+                401: "openai_authentication",
+                403: "openai_permission",
+                404: "openai_model_unavailable",
+                429: "openai_rate_limit",
+            }.get(status, "openai_request_failed")
+        raise HTTPException(502, {"reason": reason, "upstream_status": status}) from exc
     except httpx.HTTPError as exc:
         raise HTTPException(502, "AI 음성을 불러오지 못했어요.") from exc
     if not upstream.content or not upstream.headers.get("content-type", "").startswith("audio/"):
