@@ -412,6 +412,7 @@ input[type=range]{accent-color:#66575C}
 #sidetog:hover{border-color:var(--pri)}
 @media(max-width:780px){#sidetog{display:none}}
 </style>
+<link rel="stylesheet" href="./voice/dialog.css">
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -422,7 +423,7 @@ input[type=range]{accent-color:#66575C}
   <div class="splash" id="splash"><div class="sl">M</div><h1>모아쿡</h1><p>모아서 쿡, 챗봇이 옆에서 알려 줘요</p><div class="sr" id="sr"></div><small>화면을 누르면 시작해요</small></div>
   <div class="bar"><div class="logo">M</div><b>모아쿡</b><small id="mode"></small><button class="chip" id="vo" hidden style="padding:4px 10px">🔊 음성 안내</button><small id="ctx">챗봇</small></div><div class="ragbar" id="ragbar"></div>
   <div class="chat" id="chat"></div>
-  <div class="comp" id="comp"><button class="mic" id="mic" hidden aria-label="말로 입력">🎤</button><input id="inp" placeholder="말하거나 입력하세요" autocomplete="off"><button class="send" id="send">↑</button></div>
+  <div class="comp" id="comp"><button class="mic" id="mic" type="button" aria-label="음성 대화 켜기" aria-pressed="false">🎤</button><input id="inp" placeholder="말하거나 입력하세요" autocomplete="off"><button class="send" id="send">↑</button></div>
   <div class="tabs"><button class="on" data-t="chat"><i>💬</i>챗봇</button><button data-t="home"><i>🏠</i>모아보기</button><button data-t="all"><i>📖</i>레시피</button><button data-t="mine"><i>⭐</i>레시피북</button><button data-t="community"><i>👥</i>커뮤니티</button></div>
   <div class="sheet" id="sheet"><div id="sheetBody"></div></div>
 </div>
@@ -950,7 +951,7 @@ function build(s,id){const c=s.comps[id];if(!c)return h('span');const def=CAT[c.
  const p={};for(const k in c)if(k!=='id'&&k!=='component'&&k!=='children')p[k]=val(c[k],s.data);
  return def.render(p,{kids:()=>(c.children||[]).map(k=>build(s,k)),act:a=>dispatch(s,a)})}
 function dispatch(s,a){if(!a||!a.name)return;const ctx2={};for(const k in (a.context||{}))ctx2[k]=val(a.context[k],s.data);LOG.push({dir:'UI → agent',m:{action:{name:a.name,surfaceId:s.id,context:ctx2}}});inspect();agent(a.name,ctx2,s.id)}
-function surf(components,data){const id='s'+(++SID);const msgs=[{createSurface:{surfaceId:id,catalogId:CATALOG_ID}}];if(data)msgs.push({updateDataModel:{surfaceId:id,path:'/',value:data}});msgs.push({updateComponents:{surfaceId:id,components}});A2UI(msgs);return id}
+function surf(components,data){const id='s'+(++SID);const msgs=[{createSurface:{surfaceId:id,catalogId:CATALOG_ID}}];if(data)msgs.push({updateDataModel:{surfaceId:id,path:'/',value:data}});msgs.push({updateComponents:{surfaceId:id,components}});A2UI(msgs);window.moacookVoice?.readSurface(components);return id}
 const send_=t=>({name:'send_text',context:{text:t}});
 /* ===== 카탈로그 (디자이너가 정의하는 부품 + 사용 규칙) ===== */
 const CAT={};
@@ -1042,7 +1043,7 @@ function agent(name,c,sid){const q=S.cur;
  }
  if(name==='prev_step'&&q){if(S.step>0){guideStepVersion++;me('이전');S.step--;setTimeout(stepCard,200)}return}
  if(name==='show_detail')return detail('내 사진');
- if(name==='replay'&&q){const s=q.steps[S.step];const on=S.voice;S.voice=true;speak((S.step+1)+'단계. '+s.t+'. '+s.x+(s.tip?' '+s.tip:''));S.voice=on;return}
+ if(name==='replay'&&q){const s=q.steps[S.step];if(window.moacookVoice?.active())return window.moacookVoice.read((S.step+1)+'단계. '+s.t+'. '+s.x+(s.tip?' '+s.tip:''));const on=S.voice;S.voice=true;speak((S.step+1)+'단계. '+s.t+'. '+s.x+(s.tip?' '+s.tip:''));S.voice=on;return}
  if(name==='save_recipe'){me('이 레시피로 저장');return setTimeout(saveCur,200)}
  if(name==='share'){me('커뮤니티에 공유하기');return setTimeout(openShare,200)}
  if(name==='feedback'){return A2UI([{updateDataModel:{surfaceId:sid,path:'/fb',value:c.value}}])}
@@ -1250,7 +1251,7 @@ async function askAI(t){const q=S.cur,rs=retrieve(t,4),th=say(/레시피|만드�
 /* ===== 라우터 ===== */
 function saveAI(){const a=S.aiRecipe;if(!a)return;const _oid=S.cur&&S.cur.r&&String(S.cur.r.id).startsWith('ai_')?S.cur.r.id:null;const r={id:'u'+Date.now(),name:a.name,cat:a.cat,time:a.time,lv:'내 레시피',serv:a.serv,servU:'인분',col:'#C2531B',ico:'plate',kw:a.name+' 내 레시피 AI '+a.cat,ing:a.ing,steps:a.steps.map((x,i)=>({t:'단계 '+(i+1),x,ty:tyOf(x),tip:''}))};CUSTOM.push(r);R.push(r);if(_oid&&UP[_oid]){setPhoto(r.id,UP[_oid]);delete UP[_oid]}try{localStorage.setItem('moacook.custom',JSON.stringify(CUSTOM))}catch(e){}indexRecipe(r);S.aiRecipe=null;sayChips('"'+r.name+'"을(를) 내 레시피에 담았어요. 지금 바로 따라 해 볼까요?',['이 레시피로 시작할래'])}
 function handle(t){t=t.trim();const q=S.cur;if(t==='이 레시피 내 레시피에 담기'&&S.aiRecipe)return saveAI();
- if(/^(멈춰|그만|조용히|스톱)/.test(t)){try{S.tts&&S.tts.stop()}catch(e){}return say('음성 안내를 멈췄어요.')}
+ if(/^(멈춰|그만|조용히|스톱)/.test(t)){window.moacookVoice?.interrupt();try{S.tts&&S.tts.stop()}catch(e){}return say('음성 안내를 멈췄어요.')}
  if(/^(다시 읽어|다시 말해|한 번 더|다시 들려)/.test(t)&&q)return agent('replay',{});
  const tm=t.match(/(\d+)\s*분\s*(타이머|알려|뒤)|타이머\s*(\d+)\s*분/);if(tm){const m=+(tm[1]||tm[3]);say(m+'분 타이머를 시작했어요. 시간이 되면 알려 드릴게요.');speak(m+'분 타이머를 시작했어요.');setTimeout(()=>{say('⏰ '+m+'분이 지났어요!');const on=S.voice;S.voice=true;speak(m+'분이 지났어요. 확인해 주세요.');S.voice=on},m*60000);return}
  if(/^(내 레시피)( 보기| 보여줘| 열어줘)?$/.test(t)){tab('mine');return}
@@ -1273,7 +1274,7 @@ function handle(t){t=t.trim();const q=S.cur;if(t==='이 레시피 내 레시피�
  local(t)}
 /* ===== 탭 ===== */
 const pg=document.createElement('div');pg.className='pg';pg.style.display='none';chat.after(pg);
-function tab(t){S.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+function tab(t){if(t!=='chat')window.moacookVoice?.stop();S.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
  chat.style.display=t==='chat'?'flex':'none';pg.style.display=t==='chat'?'none':'flex';$('#comp').style.display='flex';
  if(t==='chat'){ctx(S.cur?S.cur.r.name:'챗봇');return}
  if(t==='all'){ctx('레시피 '+R.length+'개');let cat=window.PRE_CAT||'전체',qs='';window.PRE_CAT=null;
@@ -1285,7 +1286,7 @@ function tab(t){S.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.c
  ctx('내 레시피');pg.innerHTML=S.saved.length?'<div class="meta">저장한 레시피 '+S.saved.length+'개 · 내 계정에 저장돼요</div>'+S.saved.map((s,i)=>'<div class="card"><b>'+esc(s.name)+'</b><div class="meta">'+esc(s.ver)+' · 바꾼 내용 '+(s.ing.filter(x=>x.added||x.orig).length)+'가지</div><button class="btn s" data-i="'+i+'">열기</button></div>').join(''):'<div class="card"><b>아직 저장한 레시피가 없어요</b><div class="meta">레시피를 만들다 재료를 바꾸거나 추가하면 채팅으로 말해서 "내 버전"으로 저장할 수 있어요.</div></div>';
  pg.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const s=S.saved[b.dataset.i];S.cur={r:savedRec(s),ing:s.ing,steps:s.steps,factor:s.factor,ver:s.ver,tags:s.tags||[],log:[]};S.step=0;S.guiding=false;tab('chat');me(s.name+' 열기');setTimeout(ingCard,250);ensureIng()})}
 
-function user(t){if(S.tab!=='chat')tab('chat');try{qlog(t)}catch(e){}me(t);S.hist.push(['user',t]);handle(t)}
+function user(t){if(S.tab!=='chat')tab('chat');try{qlog(t)}catch(e){}me(t);S.hist.push(['user',t]);return handle(t)}
 /* ===== 인스펙터 패널 (A2UI · 카탈로그 · RAG 추적 · VUI) ===== */
 function inspect(){const j=$('#p-json');if(!j)return;
  const last=[...LOG].slice(-5);j.replaceChildren(h('h4','',['에이전트 ↔ UI 메시지 (최근 5개)']),h('div','meta',['에이전트는 UI를 직접 그리지 않고, 카탈로그 부품을 JSON으로 설명해요. 앱이 자기 부품으로 그려요.']),...last.map(x=>{const pre=h('pre','',[]);const t=JSON.stringify(x.m,null,1);pre.textContent=x.dir+'\n'+(t.length>1400?t.slice(0,1400)+'\n…':t);return pre}));
@@ -2035,7 +2036,7 @@ const sv=()=>{try{sessionStorage.setItem('mc.timers',JSON.stringify(TM.filter(x=
 function beep(){const a=AC();if(!a)return;[880,1175,880,1175].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(a.destination);const t=a.currentTime+i*.3;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.26);o.start(t);o.stop(t+.28)});try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}}
 function startRing(x){if(_ring)return;ringingTimer=x;let n=0;_ring=setInterval(()=>{beep();if(++n>=30)stopRing()},1800);beep();document.title='⏰ 알람! '+x.label;
  try{if('Notification' in window&&Notification.permission==='granted')new Notification('모아쿡 알람',{body:x.label+' 시간이 됐어요'})}catch(e){}
- if(S.voice)try{speak(x.label+' 시간이 됐어요')}catch(e){}drawBar()}
+ if(window.moacookVoice?.active())window.moacookVoice.read(x.label+' 시간이 됐어요');else if(S.voice)try{speak(x.label+' 시간이 됐어요')}catch(e){}drawBar()}
 function stopRing(){ringingTimer=null;if(_ring){clearInterval(_ring);_ring=null}document.title='모아쿡';try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}drawBar()}
 function startTimer(sec,label){AC();try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
  const x={id:Date.now()+Math.random(),end:Date.now()+sec*1000,total:sec,label};TM.push(x);sv();drawBar();
@@ -2253,7 +2254,7 @@ async function srvChat(t, localHandle, menu=''){
 }
 {const localHandle=handle;handle=function(t){
  t=(t||'').trim();
- const localFirst=/^(안녕|고마워|감사|시작|다음|이전|네[.!]?$|응[.!]?$|아니[.!]?$)|타이머|저장|되돌리|내 레시피|나만의 레시피|재료 사러|장보기|알러지|알레르기|영양 정보|공유/;
+ const localFirst=/^(안녕|고마워|감사|시작|다음|이전|넘어가|뒤로|멈춰|그만|조용히|스톱|다시 읽어|다시 말해|다시 들려|한 번 더|계속하기|이어서|재료 보기|네[.!]?$|응[.!]?$|아니[.!]?$)|타이머|저장|되돌리|내 레시피|나만의 레시피|재료 사러|장보기|알러지|알레르기|영양 정보|공유/;
  const probe=!localFirst.test(t)&&!S.askIng?browseMenu(t):'';
  const menu=probe&&(!S.guiding||MENU_BROWSE.test(t)||menuCards(probe).length)?probe:'';
  const useServer=API.on&&t.length>=2&&t.length<=300&&!localFirst.test(t)&&!S.askIng&&
@@ -2548,7 +2549,8 @@ b.onclick=()=>set(!document.body.classList.contains('sideopen'));document.body.a
  const g=n=>claude.use(n).catch(()=>null);
  g('sample').then(s=>{if(s){S.sample=s;$('#mode').textContent='AI';vstat()}});
  g('tts').then(t=>{if(t){S.tts=t;$('#vo').hidden=false;vstat()}});
- g('dictation').then(d=>{if(d){S.dict=d;$('#mic').hidden=false;d.onPartial(({text})=>{$('#inp').value=text});d.onFinal(({text})=>{$('#inp').value='';if(text&&text.trim())user(text.trim())});d.onState(({state})=>{S.listening=state==='listening';listenUI(S.listening)});vstat()}})}catch(e){}})();
+ g('dictation').then(d=>{if(d&&!window.moacookVoice){S.dict=d;$('#mic').hidden=false;d.onPartial(({text})=>{$('#inp').value=text});d.onFinal(({text})=>{$('#inp').value='';if(text&&text.trim())user(text.trim())});d.onState(({state})=>{S.listening=state==='listening';listenUI(S.listening)});vstat()}})}catch(e){}})();
 </script>
+<script src="./voice/dialog.js"></script>
 </body>
 </html>

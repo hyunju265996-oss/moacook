@@ -1,0 +1,7 @@
+.voice-panel{display:flex;align-items:center;gap:10px;padding:4px 12px;background:#fae8e5;color:#352b30}
+.voice-panel[hidden]{display:none}
+.voice-panel img{width:54px;height:54px;flex:none}
+.voice-panel strong,.voice-panel small{display:block}
+.voice-panel strong{font-size:14px}
+.voice-panel small{color:#66575c;font-size:12px}
+.mic[aria-pressed=true]{background:#f0d3d4;border-color:#c9677b}
