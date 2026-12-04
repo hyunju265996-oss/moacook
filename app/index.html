@@ -1028,13 +1028,13 @@ function ingCard(){const q=S.cur,r=q.r,groups=[],had=S.have?haveFn(S.have):null,
   {id:'tg',component:'Text',variant:'meta',text:'쓰임: '+(tagsOf(r).concat(q.tags||[]).filter((x,i,a)=>a.indexOf(x)===i).join(' · ')||'—')},{id:'alg',component:'Notice',tone:'warn',text:'알러지 주의: '+ah.map(x=>x.a+'('+x.items.join(', ')+')').join(' · ')},
   {id:'ms',component:'Notice',tone:'tip',text:'없는 재료: '+miss.join(', ')},
   {id:'rv',component:'ReviewSummary',recipeId:r.id},{id:'ps',component:'PortionSelector',current:Math.round(r.serv*q.factor*10)/10,options:[1,2,3,4]},{id:'by',component:'BuyCard',title:'없는 재료 구하기',items:missI},{id:'go',component:'Button',label:'시작하기',action:{name:'start_guide'}},
-  {id:'chips',component:'ChipRow',chips:chips.map(x=>({label:x,action:send_(x)}))}]);speak(r.name+' 재료를 확인해 주세요.'+(ah.length?' 알러지 재료가 들어 있어요.':'')+' 시작하려면 시작하기라고 말하세요.')}
+  {id:'chips',component:'ChipRow',chips:[{label:'전체 단계 보기',action:{name:'show_steps'}},...chips.map(x=>({label:x,action:send_(x)}))]}]);speak(r.name+' 재료를 확인해 주세요.'+(ah.length?' 알러지 재료가 들어 있어요.':'')+' 시작하려면 시작하기라고 말하세요.')}
 let guideStepVersion=0;
 function stepCard(){guideStepVersion++;const q=S.cur,s=q.steps[S.step],n=q.steps.length,sa=ALG.filter(a=>algKeys(a).some(k=>(s.t+s.x).includes(k)));ctx((S.step+1)+' / '+n+' 단계');
  surf([{id:'root',component:'StepCard',recipeId:q.r.id,recipeName:q.r.name,kind:s.ty,stepNo:S.step+1,total:n,title:s.t,body:s.x,tip:s.tip||null,extras:s.extra,version:q.ver,children:['prog',...(sa.length?['aw']:[]),'nav','chips']},
   {id:'prog',component:'CookingProgress',stepNo:S.step+1,total:n},
   {id:'aw',component:'Notice',tone:'warn',text:'알러지 주의: 이 단계에 '+sa.join(', ')+' 관련 재료가 들어가요.'},{id:'nav',component:'Row',children:['pv','nx']},{id:'pv',component:'Button',label:'이전',variant:'outline',small:1,action:{name:'prev_step'}},{id:'nx',component:'Button',label:S.step<n-1?'다음 ('+(S.step+2)+'단계)':'완성!',small:1,action:{name:'next_step'}},
-  {id:'chips',component:'ChipRow',chips:[...timerChips(s),{label:'이 단계 재료 부족해',action:send_('재료가 부족해')},...(({bake:'색이 연한데 더 구워도 돼?',fry:'더 볶아도 돼?',boil:'더 끓여도 돼?'})[s.ty]?[{label:({bake:'색이 연한데 더 구워도 돼?',fry:'더 볶아도 돼?',boil:'더 끓여도 돼?'})[s.ty],action:send_(({bake:'색이 연한데 더 구워도 돼?',fry:'더 볶아도 돼?',boil:'더 끓여도 돼?'})[s.ty])}]:[]),{label:'다시 읽어줘',action:{name:'replay'}}]}]);
+  {id:'chips',component:'ChipRow',chips:[...timerChips(s),{label:'전체 단계 보기',action:{name:'show_steps'}},{label:'이 단계 재료 부족해',action:send_('재료가 부족해')},...(({bake:'색이 연한데 더 구워도 돼?',fry:'더 볶아도 돼?',boil:'더 끓여도 돼?'})[s.ty]?[{label:({bake:'색이 연한데 더 구워도 돼?',fry:'더 볶아도 돼?',boil:'더 끓여도 돼?'})[s.ty],action:send_(({bake:'색이 연한데 더 구워도 돼?',fry:'더 볶아도 돼?',boil:'더 끓여도 돼?'})[s.ty])}]:[]),{label:'다시 읽어줘',action:{name:'replay'}}]}]);
  speak((S.step+1)+'단계. '+s.t+'. '+s.x+(s.tip?' '+s.tip:''))}
 function doneCard(){S.guiding=false;guideStepVersion++;const q=S.cur;try{logH('made',q.r.id)}catch(e){}ctx('완성');
  surf([{id:'root',component:'Column',children:['t','c']},{id:'t',component:'Text',variant:'bubble',text:'완성! 수고하셨어요. 사진을 올려 자랑하고 오늘 만든 레시피를 저장해 볼까요?'},{id:'c',component:'CompleteCard',recipeId:q.r.id,title:q.r.name,children:['share','tq','tc','save']},
@@ -1069,6 +1069,7 @@ function agent(name,c,sid){const q=S.cur;
  }
  if(name==='prev_step'&&q){if(S.step>0){guideStepVersion++;me('이전');S.step--;setTimeout(stepCard,200)}return}
  if(name==='show_detail')return detail('내 사진');
+ if(name==='show_steps')return stepsOverview();
  if(name==='replay'&&q){const s=q.steps[S.step];if(window.moacookVoice?.active())return window.moacookVoice.read((S.step+1)+'단계. '+s.t+'. '+s.x+(s.tip?' '+s.tip:''));const on=S.voice;S.voice=true;speak((S.step+1)+'단계. '+s.t+'. '+s.x+(s.tip?' '+s.tip:''));S.voice=on;return}
  if(name==='save_recipe'){me('이 레시피로 저장');return setTimeout(saveCur,200)}
  if(name==='share'){me('커뮤니티에 공유하기');return setTimeout(openShare,200)}
@@ -1702,7 +1703,10 @@ function bookPage(){ctx('레시피북');pg.replaceChildren();
  if(BOOK.length){pg.appendChild(h('div','bk-grid',BOOK.map((p,i)=>{const e=bookEl(p,i,false);e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',(p.title||'레시피')+' 페이지 보기');e.onclick=()=>bookView(p,i);e.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();e.click()}};return e})))}
 
  pg.appendChild(h('b','sec',['저장한 내 버전']));
- pg.appendChild(S.saved.length?h('div','',S.saved.map((s,i)=>{const b=h('button','btn s',['열기']);b.onclick=()=>openSaved(s);return h('div','card',[h('b','',[s.name]),h('div','meta',[s.ver+' · 바꾼 내용 '+(s.ing.filter(x=>x.added||x.orig).length)+'가지']),b])})):h('div','meta',['나만의 레시피를 "이 버전으로 저장"하면 여기에 모여요.']));
+ {const sq=h('input','fld');sq.type='search';sq.placeholder='저장한 레시피를 제목으로 찾기';sq.setAttribute('aria-label','저장한 레시피 검색');const lst=h('div','',[]);
+  const drawS=()=>{const v=sq.value.trim().replace(/\s+/g,''),L=S.saved.filter(s=>!v||String(s.name).replace(/\s+/g,'').includes(v));
+   lst.replaceChildren(...(L.length?L.map(s=>{const b=h('button','btn s',['열기']);b.onclick=()=>openSaved(s);const ch=savedChanges(s);return h('div','card',[h('b','',[s.name]),h('div','meta',[s.ver+' · 저장 당시 '+savedServ(s)]),ch.length?h('div','chips',ch.slice(0,4).map(t=>h('span','badge g',[t]))):h('div','meta',['바꾼 내용 없음 (원본 그대로)']),b])}):[h('div','meta',[S.saved.length?'"'+sq.value+'"에 맞는 저장 레시피가 없어요.':'나만의 레시피를 "이 버전으로 저장"하면 여기에 모여요.'])]))};
+  sq.oninput=drawS;if(S.saved.length>1)pg.appendChild(sq);pg.appendChild(lst);drawS()}
  if(CUSTOM.length){pg.appendChild(h('b','sec',['내가 등록한 레시피 '+CUSTOM.length+'개']));pg.appendChild(h('div','grid',CUSTOM.map(r=>{const e=h('div','rc',[h('div','img'),h('div','t',[h('b','',[r.name]),h('span','meta',[r.cat+' · '+r.time+'분'])])]);e.firstChild.innerHTML=dishSVG(r);e.onclick=()=>openFrom(r.id);return e})))}}
 const tabBk=tab;
 tab=function(t){if(t==='all'){S.tab='all';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='all'));chat.style.display='none';pg.style.display='flex';$('#comp').style.display='none';allPage();return}if(t==='mine'){S.tab='mine';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='mine'));chat.style.display='none';pg.style.display='flex';$('#comp').style.display='none';bookPage();return}tabBk(t)};
@@ -2074,12 +2078,14 @@ const _h11=handle;handle=function(t){const x=String(t).trim(),m=x.match(/(\d+)\s
  if(/^(알람|타이머)\s*(꺼|끄|멈춰|그만)|알람 꺼/.test(x)){stopRing();return}
  return _h11(t)};
 /* 저장한 레시피 열기: 원본이 없어도(AI·옛 저장본) 저장된 내용으로 열린다 */
+function savedServ(s){let r=null;try{r=savedRec(s)}catch(e){}const base=r?r.serv:2,u=r?r.servU:'인분';return num(Math.round(base*(s.factor||1)*10)/10)+u}
+function savedChanges(s){const c=(s.ing||[]).filter(i=>i.added||i.orig).map(i=>i.added?i.n+' 추가':i.orig+' → '+i.n);if(s.factor&&s.factor!==1)c.push('전체 '+num(Math.round(s.factor*100)/100)+'배');return c}
 function openSaved(s){try{
  if(!s||!Array.isArray(s.steps)||!s.steps.length){toast('이 저장본에는 단계 정보가 없어서 열 수 없어요');return}
  let r=null;try{r=savedRec(s)}catch(e){}
  if(!r){r={id:s.id||('u'+Date.now()),name:String(s.name||'내 레시피').replace(/ \(내 버전\)$/,''),cat:'한식',time:30,lv:'내 레시피',serv:2,servU:'인분',col:'#C2531B',ico:'plate',kw:String(s.name||''),ing:s.ing||[],steps:s.steps};if(!R.some(x=>x.id===r.id))R.push(r)}
  tab('chat');S.have=null;S.cur={r,ing:JSON.parse(JSON.stringify(s.ing||[])),steps:JSON.parse(JSON.stringify(s.steps)),factor:s.factor||1,ver:s.ver||'내 버전',tags:s.tags||[],log:[]};S.step=0;S.guiding=false;
- me(String(s.name)+' 열기');window.__ingT=0;setTimeout(()=>{try{ingCard()}catch(e){say('레시피를 여는 중 문제가 생겼어요. 한 번 더 눌러 주세요.')}},250)}
+ me(String(s.name)+' 열기');{const c=savedChanges(s);say('저장 당시 '+savedServ(s)+(c.length?' · '+c.join(' · '):' · 원본 그대로')+'로 열었어요.')}window.__ingT=0;setTimeout(()=>{try{ingCard()}catch(e){say('레시피를 여는 중 문제가 생겼어요. 한 번 더 눌러 주세요.')}},250)}
  catch(e){toast('레시피를 여는 중 문제가 생겼어요')}}
 /* ===== v11: 명세 반영 — 쿡이 표정 · CookingProgress · PortionSelector · 사진/일러스트 표시 ===== */
 S.mood='';
@@ -2688,6 +2694,14 @@ function postCat(p,f){if(f==='전체'||(p.tags||[]).includes(f))return true;cons
 .bar .faq-btn{margin-left:8px;width:32px;height:32px;border-radius:50%;border:0;background:var(--c-blush,#FAE8E5);color:var(--c-action,#C9677B);display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
 .bar .faq-btn.on{background:var(--c-action,#C9677B);color:#fff}
 `;document.head.appendChild(css)}
+
+/* ===== v13: PRD 1차 — 계량 약어 풀어쓰기 · 전체 단계 미리보기 ===== */
+const UNORM={T:'큰술',Tbsp:'큰술',tbsp:'큰술',Ts:'큰술',t:'작은술',tsp:'작은술',ts:'작은술',c:'컵',cup:'컵',C:'컵'};
+{const _a=amtOf;amtOf=function(r){return _a(UNORM[r.u]?{...r,u:UNORM[r.u]}:r)}}
+function stepsOverview(){const q=S.cur;if(!q)return;const sh=$('#sheet');sh.classList.add('show');
+ const cx=h('button','chip',['닫고 계속하기']);cx.onclick=()=>sh.classList.remove('show');
+ $('#sheetBody').replaceChildren(h('div','',[h('b','',['전체 조리 순서 · '+q.r.name]),' ',cx]),h('div','meta',['지금 단계와 타이머는 그대로 유지돼요.']),
+  ...q.steps.map((s,i)=>{const cur=S.guiding&&i===S.step,row=h('div','card',[h('b','',[(i+1)+'단계 · '+s.t+(cur?'  ← 지금':'')]),h('div','meta',[String(s.x).length>46?String(s.x).slice(0,46)+'…':s.x])]);if(cur)row.style.borderColor='var(--c-action,#C9677B)';return row}))}
 </script>
 <script src="./voice/dialog.js"></script>
 </body>
