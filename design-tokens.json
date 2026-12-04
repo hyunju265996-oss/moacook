@@ -12,9 +12,13 @@
     "action": "#66575C",
     "err": "#BA1A1A"
   },
-  "radius": { "rad": 28, "rad-s": 18 },
+  "radius": {
+    "rad": 28,
+    "rad-s": 18
+  },
   "font": {
     "family": "'Pretendard','Noto Sans KR',system-ui,sans-serif",
-    "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap"
+    "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap",
+    "display": "'Hakgyoansim Dunggeunmiso','Pretendard','Noto Sans KR',sans-serif"
   }
 }

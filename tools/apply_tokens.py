@@ -6,7 +6,7 @@ import json,os,re,sys
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 tok=json.load(open(os.path.join(root,'design-tokens.json'),encoding='utf-8'))
 css=':root{'+';'.join('--c-%s:%s'%(k,v) for k,v in tok['color'].items())
-css+=';'+';'.join('--%s:%spx'%(k,v) for k,v in tok['radius'].items())+';--font:'+tok['font']['family']+'}'
+css+=';'+';'.join('--%s:%spx'%(k,v) for k,v in tok['radius'].items())+';--font:'+tok['font']['family']+';--font-display:'+tok['font'].get('display',tok['font']['family'])+'}'
 block='/* TOKENS:START (design-tokens.json에서 자동 생성. 직접 고치지 말고 json을 고치세요) */\n'+css+'\n/* TOKENS:END */'
 link='<link id="tok-font" rel="stylesheet" href="%s">'%tok['font']['googleFontsUrl'] if tok['font'].get('googleFontsUrl') else ''
 bases=[root]+[os.path.abspath(a) for a in sys.argv[1:]]

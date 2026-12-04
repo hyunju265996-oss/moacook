@@ -268,8 +268,13 @@ textarea.fld,textarea.cm-in{min-height:84px;height:auto;resize:vertical;box-sizi
  --gls:0 18px 44px rgba(120,80,50,.16),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25);
  --glbl:blur(26px) saturate(1.25)}
 /* TOKENS:START (design-tokens.json에서 자동 생성. 직접 고치지 말고 json을 고치세요) */
-:root{--c-cream:#FFFBF8;--c-sand:#EEE6DB;--c-peach:#D6B8BC;--c-blush:#FAE8E5;--c-apricot:#FAE8E5;--c-ink:#352B30;--c-sub:#66575C;--c-blush-ink:#352B30;--c-action:#66575C;--c-err:#BA1A1A;--rad:28px;--rad-s:18px;--font:'Pretendard','Noto Sans KR',system-ui,sans-serif}
+:root{--c-cream:#FFFBF8;--c-sand:#EEE6DB;--c-peach:#D6B8BC;--c-blush:#FAE8E5;--c-apricot:#FAE8E5;--c-ink:#352B30;--c-sub:#66575C;--c-blush-ink:#352B30;--c-action:#66575C;--c-err:#BA1A1A;--rad:28px;--rad-s:18px;--font:'Pretendard','Noto Sans KR',system-ui,sans-serif;--font-display:'Hakgyoansim Dunggeunmiso','Pretendard','Noto Sans KR',sans-serif}
 /* TOKENS:END */
+/* DISPLAY-FONT:START 학교안심 둥근미소 (KERIS·헤움디자인, OFL) */
+@font-face{font-family:'Hakgyoansim Dunggeunmiso';src:url(fonts/HakgyoansimDunggeunmiso-B.woff2) format('woff2'),url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-5@1.0/HakgyoansimDunggeunmisoTTF-B.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Hakgyoansim Dunggeunmiso';src:url(fonts/HakgyoansimDunggeunmiso-R.woff2) format('woff2'),url(https://cdn.jsdelivr.net/gh/projectnoonnu/2408-5@1.0/HakgyoansimDunggeunmisoTTF-R.woff2) format('woff2');font-weight:400;font-display:swap}
+.splash h1,.bar b,.card>b,.rc .t b,.bk-t{font-family:var(--font-display,inherit);font-weight:700}
+/* DISPLAY-FONT:END */
 body{background:radial-gradient(1100px 700px at 10% 6%,var(--c-apricot) 0,transparent 60%),radial-gradient(900px 700px at 92% 20%,var(--c-blush) 0,transparent 58%),radial-gradient(900px 800px at 50% 105%,var(--c-peach) 0,transparent 55%),linear-gradient(160deg,var(--c-cream),var(--c-sand))!important}
 .phone{background:linear-gradient(170deg,var(--c-cream) 0%,var(--c-apricot) 48%,var(--c-sand) 100%)!important}
 .phone::before{background:radial-gradient(circle,var(--c-peach),transparent 70%)!important;opacity:.8}
