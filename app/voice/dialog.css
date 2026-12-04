@@ -5,3 +5,5 @@
 .voice-panel strong{font-size:14px}
 .voice-panel small{color:#66575c;font-size:12px}
 .mic[aria-pressed=true]{background:#f0d3d4;border-color:#c9677b}
+.voice-mic-icon{display:block;margin:auto;color:#66575c}
+.mic[aria-pressed=true] .voice-mic-icon{color:#873d54}
