@@ -11,15 +11,14 @@
   const panel = document.createElement('div');
   panel.className = 'voice-panel';
   panel.hidden = true;
-  panel.innerHTML = '<img alt=""><div><strong role="status"></strong><small>AI 생성 한국어 음성</small></div>';
+  panel.innerHTML = '<img alt=""><div><strong role="status"></strong><small>기기 기본 한국어 음성</small></div>';
   document.getElementById('comp').before(panel);
   const orb = panel.querySelector('img');
   const status = panel.querySelector('strong');
-  const disclosure = panel.querySelector('small');
   orb.src = frames[0];
 
   let enabled = false;
-  let recognition, animation, restart, playback, request, settleAudio;
+  let recognition, animation, restart, settleAudio;
   let generation = 0;
   let pending = 0;
   let queue = Promise.resolve();
@@ -57,10 +56,8 @@
 
   function interrupt() {
     currentRead++;
-    request?.abort();
-    playback?.pause();
-    window.speechSynthesis?.cancel();
     settleAudio?.();
+    window.speechSynthesis?.cancel();
     queue = Promise.resolve();
     queued = 0;
   }
@@ -152,59 +149,34 @@
     }
   }
 
-  function waitForAudio(start) {
-    return new Promise((resolve, reject) => {
-      const finish = error => {
-        settleAudio = undefined;
-        error ? reject(error) : resolve();
-      };
-      settleAudio = () => finish();
-      start(() => finish(), () => finish(new Error('audio unavailable')));
-    });
-  }
+  function synthesize(text) {
+    const speech = window.speechSynthesis;
+    if (!speech || !window.SpeechSynthesisUtterance) {
+      toast('이 브라우저는 소리로 읽기를 지원하지 않아요.');
+      return Promise.resolve();
+    }
 
-  async function synthesize(text, turn) {
-    const controller = new AbortController();
-    request = controller;
-    let url;
-    try {
-      const response = await fetch('/api/voice/speech', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({text}),
-        signal: controller.signal
-      });
-      if (!response.ok) throw new Error('speech unavailable');
-      const data = await response.blob();
-      if (turn !== currentRead) return;
-      url = URL.createObjectURL(data);
-      disclosure.textContent = 'AI 생성 한국어 음성';
-      const audio = new Audio(url);
-      playback = audio;
-      await waitForAudio((done, failed) => {
-        audio.onended = done;
-        audio.onerror = failed;
-        audio.play().catch(failed);
-      });
-    } catch {
-      if (turn !== currentRead) return;
-      if (!window.speechSynthesis) {
-        toast('음성 답변을 읽지 못했어요. 채팅에서 확인해 주세요.');
-        return;
-      }
-      disclosure.textContent = '기기 기본 한국어 음성 사용 중';
+    return new Promise(resolve => {
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'ko-KR';
-      utterance.voice = speechSynthesis.getVoices().find(v => /^ko(?:-|$)/i.test(v.lang)) || null;
-      await waitForAudio((done, failed) => {
-        utterance.onend = done;
-        utterance.onerror = failed;
-        speechSynthesis.speak(utterance);
-      }).catch(() => toast('음성 답변을 읽지 못했어요. 채팅에서 확인해 주세요.'));
-    } finally {
-      if (request === controller) request = undefined;
-      if (url) URL.revokeObjectURL(url);
-    }
+      const korean = speech.getVoices().filter(voice => /^ko(?:[-_]|$)/i.test(voice.lang));
+      utterance.voice = korean.find(voice => voice.localService) || korean[0] || null;
+      const finish = () => {
+        if (settleAudio !== finish) return;
+        settleAudio = undefined;
+        resolve();
+      };
+      settleAudio = finish;
+      utterance.onend = finish;
+      utterance.onerror = event => {
+        if (settleAudio !== finish) return;
+        if (!['canceled', 'interrupted'].includes(event.error)) {
+          toast('한국어 소리로 읽기를 사용할 수 없어요. 채팅에서 답변을 확인해 주세요.');
+        }
+        finish();
+      };
+      speech.speak(utterance);
+    });
   }
 
   function read(text) {
@@ -217,7 +189,7 @@
     queue = queue.then(async () => {
       for (const chunk of chunks) {
         if (turn !== currentRead) break;
-        if (chunk.trim()) await synthesize(chunk.trim(), turn);
+        if (chunk.trim()) await synthesize(chunk.trim());
       }
     }).finally(() => {
       if (turn !== currentRead) return;
@@ -260,7 +232,6 @@
     button.setAttribute('aria-label', '음성 대화 끄기');
     frames.slice(1).forEach(src => { const preload = new Image(); preload.src = src; });
     const turn = generation;
-    disclosure.textContent = 'AI 생성 한국어 음성';
     playEffect();
     // Let the toggle sound finish before opening the recognizer.
     setTimeout(() => { if (turn === generation) listen(); }, 1150);
