@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<link id="tok-font" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-W4G3TH9M');</script>
 <!-- End Google Tag Manager -->
@@ -262,12 +263,13 @@ body{background:radial-gradient(1200px 700px at 12% 8%,#FBE3D3 0,transparent 60%
 textarea.fld,textarea.cm-in{min-height:84px;height:auto;resize:vertical;box-sizing:border-box;line-height:1.5}
 /* ===== 디자인 시스템: 블러시 포인트 ===== */
 :root{
- --c-cream:#FFFBF8;--c-sand:#EEE6DB;--c-peach:#D6B8BC;--c-blush:#FAE8E5;--c-apricot:#FAE8E5;
- --c-ink:#352B30;--c-sub:#66575C;--c-blush-ink:#352B30;--c-action:#66575C;--c-err:#BA1A1A;
  --ink:var(--c-ink);--sub:var(--c-sub);--pri:var(--c-blush-ink);--pri2:var(--c-blush-ink);--cream:var(--c-cream);--soft:var(--c-blush);--line:var(--c-peach);
  --gl:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,248,239,.22));--gl2:rgba(255,255,255,.42);--glb:rgba(255,248,239,.7);
  --gls:0 18px 44px rgba(120,80,50,.16),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25);
- --glbl:blur(26px) saturate(1.25);--rad:28px;--rad-s:18px}
+ --glbl:blur(26px) saturate(1.25)}
+/* TOKENS:START (design-tokens.json에서 자동 생성. 직접 고치지 말고 json을 고치세요) */
+:root{--c-cream:#FFFBF8;--c-sand:#EEE6DB;--c-peach:#D6B8BC;--c-blush:#FAE8E5;--c-apricot:#FAE8E5;--c-ink:#352B30;--c-sub:#66575C;--c-blush-ink:#352B30;--c-action:#66575C;--c-err:#BA1A1A;--rad:28px;--rad-s:18px;--font:'Pretendard','Noto Sans KR',system-ui,sans-serif}
+/* TOKENS:END */
 body{background:radial-gradient(1100px 700px at 10% 6%,var(--c-apricot) 0,transparent 60%),radial-gradient(900px 700px at 92% 20%,var(--c-blush) 0,transparent 58%),radial-gradient(900px 800px at 50% 105%,var(--c-peach) 0,transparent 55%),linear-gradient(160deg,var(--c-cream),var(--c-sand))!important}
 .phone{background:linear-gradient(170deg,var(--c-cream) 0%,var(--c-apricot) 48%,var(--c-sand) 100%)!important}
 .phone::before{background:radial-gradient(circle,var(--c-peach),transparent 70%)!important;opacity:.8}
@@ -374,7 +376,7 @@ input[type=range]{accent-color:#B9784C}
 .seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(233,191,160,.35);border:1px solid rgba(255,255,255,.7);margin-bottom:10px;flex-shrink:0}
 .seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px 6px;font:inherit;font-weight:600;font-size:13px;color:var(--c-sub,#7a5b45);cursor:pointer;white-space:nowrap}
 .seg button.on{background:var(--c-blush);color:var(--c-blush-ink);box-shadow:0 2px 8px rgba(113,62,71,.14)}
-body,.phone,.phone *,button,input,textarea,select{font-family:'Pretendard','Noto Sans KR',system-ui,sans-serif}
+body,.phone,.phone *,button,input,textarea,select{font-family:var(--font,'Pretendard','Noto Sans KR',system-ui,sans-serif)}
 /* ===== 색감 v3: 더스티 로즈 · 블러시 · 플럼 잉크 · 오트 베이지 ===== */
 :root{--sage:#8E7F84;--milk:#D6B8BC;--sand:#EEE6DB;--line:#D6B8BC;
  --gls:0 14px 36px rgba(53,43,48,.12),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25)}

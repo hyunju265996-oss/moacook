@@ -1,0 +1,20 @@
+{
+  "_설명": "모아쿡 디자인 토큰. 피그마 변수와 이름이 같아요. 값을 고친 뒤 python3 tools/apply_tokens.py 를 실행하면 앱에 반영돼요.",
+  "color": {
+    "cream": "#FFFBF8",
+    "sand": "#EEE6DB",
+    "peach": "#D6B8BC",
+    "blush": "#FAE8E5",
+    "apricot": "#FAE8E5",
+    "ink": "#352B30",
+    "sub": "#66575C",
+    "blush-ink": "#352B30",
+    "action": "#66575C",
+    "err": "#BA1A1A"
+  },
+  "radius": { "rad": 28, "rad-s": 18 },
+  "font": {
+    "family": "'Pretendard','Noto Sans KR',system-ui,sans-serif",
+    "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap"
+  }
+}
