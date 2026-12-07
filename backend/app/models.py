@@ -61,6 +61,7 @@ class ChatRequest(BaseModel):
     session_id: Optional[str] = None
     recipe_id: Optional[str] = None
     current_step: Optional[int] = None
+    voice: bool = False          # 음성 대화 모드: 짧게 말하고, 이어질 질문(followup)을 함께 돌려준다
 
 
 class ProgressUpdate(BaseModel):

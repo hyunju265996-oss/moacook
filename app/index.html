@@ -1543,7 +1543,13 @@ const SEED=[
 {id:'s6',rid:'mad',by:'예시 · 레몬러버',rating:4,tags:['간식'],memo:'휴지를 충분히 했더니 배꼽이 예쁘게 올라왔어요.',changes:['레몬 제스트 늘림'],likes:9},
 {id:'s7',rid:'cok',by:'예시 · 쿠키몬스터',rating:5,tags:['간식','파티'],memo:'반죽을 냉장고에 하룻밤 두고 구웠더니 쫀득했어요.',changes:['굽기 전 소금 0.5g 뿌림'],likes:14},
 {id:'s8',rid:'dnj',by:'예시 · 자취생',rating:4,tags:['혼밥'],memo:'멸치육수 대신 쌀뜨물을 썼는데 구수했어요.',changes:['쌀뜨물로 대체'],likes:6},
-{id:'s9',rid:'jyk',by:'예시 · 밥도둑',rating:5,tags:['혼밥','도시락'],memo:'양파를 듬뿍 넣고 센 불에 빨리 볶으니 물이 안 생겼어요.',changes:['양파 1개 추가'],likes:11}];
+{id:'s9',rid:'jyk',by:'예시 · 밥도둑',rating:5,tags:['혼밥','도시락'],memo:'양파를 듬뿍 넣고 센 불에 빨리 볶으니 물이 안 생겼어요.',changes:['양파 1개 추가'],likes:11},
+{id:'s10',rid:'cbn',by:'예시 · 파스타덕후',rating:5,tags:['양식'],memo:'면수를 한 국자 넣고 불을 끄고 섞으니 달걀이 뭉치지 않고 크리미했어요.',changes:['후추 넉넉히'],likes:15},
+{id:'s11',rid:'oyk',by:'예시 · 덮밥러버',rating:5,tags:['일식','혼밥'],memo:'달걀을 두 번에 나눠 부으니 반숙이 살아 있어요. 15분이면 끝나서 점심에 딱이에요.',changes:[],likes:10},
+{id:'s12',rid:'mpd',by:'예시 · 매운맛러버',rating:4,tags:['중식'],memo:'두부를 소금물에 데쳐 두니 부서지지 않았어요. 고추기름을 마지막에 둘러요.',changes:['두부 데치기 추가'],likes:13},
+{id:'s13',rid:'tdb',by:'예시 · 가벼운한끼',rating:4,tags:['다이어트'],memo:'기름을 줄이고 토마토를 먼저 볶아 수분을 날렸어요. 밥 없이 먹어도 든든해요.',changes:['기름 절반으로 줄임'],likes:7},
+{id:'s14',rid:'gbj',by:'예시 · 손님맞이',rating:5,tags:['손님상'],memo:'전날 핏물을 빼고 양념에 재워 두니 당일엔 끓이기만 하면 돼요. 손님상에 올렸더니 인기였어요.',changes:['대추 추가'],likes:19},
+{id:'s15',rid:'jyk',by:'예시 · 퇴근후한잔',rating:5,tags:['술안주','야식'],memo:'센 불에 빠르게 볶아 불맛을 내고 깻잎을 곁들이면 안주로 좋아요.',changes:['깻잎 곁들임'],likes:9}];
 const SEEDC={s1:[{by:'예시 · 새내기',text:'치즈 넣는 아이디어 좋네요! 저도 해볼게요.'}],s3:[{by:'예시 · 마카롱초보',text:'머랭은 몇 분 정도 올리셨나요?'},{by:'예시 · 홈베이커',text:'믹서로 8분 정도 올렸어요. 뿔이 살짝 휠 때까지요.'}]};
 let POSTS=[];try{POSTS=JSON.parse(localStorage.getItem('moacook.posts')||'[]')}catch(e){}
 const COM={};try{Object.assign(COM,JSON.parse(localStorage.getItem('moacook.cmt')||'{}'))}catch(e){}
@@ -2108,11 +2114,11 @@ function _https(u){
  try{
   const url=new URL(u);
   if(!/^https?:$/.test(url.protocol))return null;
-  if(API.on&&/^(www\.)?foodsafetykorea\.go\.kr$/.test(url.hostname))return API_BASE+'/api/img?u='+encodeURIComponent(url.href);
   url.protocol='https:';
   return url.href;
  }catch(e){return null}
 }
+const _proxyImg=u=>{try{const url=new URL(u);return API.on&&/^(www\.)?foodsafetykorea\.go\.kr$/.test(url.hostname)?API_BASE+'/api/img?u='+encodeURIComponent(url.href):null}catch(e){return null}};
 function srvToR(x){
  const id='srv_'+x.id,steps=x.steps||[];
  const images=[x.cover_image,[...steps].reverse().find(s=>s.image_url)?.image_url].map(_https).filter(Boolean);
@@ -2201,11 +2207,16 @@ function dishIllustration(r){
 dishSVG=function(r){
  const photo=photoOf(r),id=esc(r.id);
  if(!photo)return '<div data-dish-placeholder="'+id+'">'+dishIllustration(r)+'</div>';
- return '<img data-dish-photo="'+id+'" src="'+esc(photo)+'" alt="'+esc(r.name)+' 사진" style="width:100%;height:100%;min-height:90px;aspect-ratio:4/3;object-fit:cover;display:block">';
+ return '<img class="mc-photo-wait" referrerpolicy="no-referrer" decoding="async" data-dish-photo="'+id+'" src="'+esc(photo)+'" alt="'+esc(r.name)+' 사진" style="width:100%;height:100%;min-height:90px;aspect-ratio:4/3;object-fit:cover;display:block">';
 };
 document.addEventListener('error',event=>{
  const img=event.target,id=img.dataset?.dishPhoto;
  if(!id)return;
+ if(!img.dataset.proxied){
+  img.dataset.proxied='1';
+  const via=_proxyImg(img.getAttribute('src')||'');
+  if(via){img.src=via;return}
+ }
  if(photoAlternate[id]&&!img.dataset.retried){
   img.dataset.retried='1';
   img.src=photoAlternate[id];
@@ -2250,7 +2261,7 @@ function menuCards(menu,serverRecipes=[]){
   const name=menuKey(recipe.name);
   if(name.includes(key))options.set(name,recipe);
  }
- return [...options.values()].sort((a,b)=>Number(menuKey(b.name)===key)-Number(menuKey(a.name)===key));
+ return [...options.values()].sort((a,b)=>(Number(menuKey(b.name)===key)-Number(menuKey(a.name)===key))||(Number(!!photoOf(b))-Number(!!photoOf(a))));
 }
 async function srvChat(t, localHandle, menu=''){
  const current=S.cur,context=menu?null:chCtx(),stepVersion=guideStepVersion;
@@ -2259,7 +2270,7 @@ async function srvChat(t, localHandle, menu=''){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),28000);
   try{
    response=await fetch(API_BASE+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
-    body:JSON.stringify({message:t,history:CHH.slice(-6),recipe:context,current_step:context?(S.step||0)+1:null})});
+    body:JSON.stringify({message:t,history:CHH.slice(-6),recipe:context,current_step:context?(S.step||0)+1:null,voice:!!window.moacookVoice?.active()})});
    if(response.ok)data=await response.json();
   }finally{clearTimeout(timeout)}
  }catch(e){}
@@ -2290,6 +2301,7 @@ async function srvChat(t, localHandle, menu=''){
  chPush('user',t);chPush('bot',data.answer);
  ans({answer:data.answer,tier:data.tier,ai:!!data.ai,srcs:[],auto:context&&current===S.cur?data.actions||[]:[],next:[]});
  if(options.length||recipes.length)recipeCards(options.length?options:recipes);
+ if(data.followup)window.moacookVoice?.expect(data.followup);
 }
 {const localHandle=handle;handle=function(t){
  t=(t||'').trim();
@@ -2653,7 +2665,7 @@ CAT.SituationCard.render=(p,c)=>{
 {const css=document.createElement('style');css.textContent='.mk{display:flex;flex-direction:column;gap:8px}.mk .stepin{border:1px solid var(--c-sand,#EEE6DB);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.6)}.mk textarea.fld{resize:vertical;font-family:inherit}.mk label.chip{font-size:13px;padding:6px 12px}.sthumb{width:100%;max-height:170px;object-fit:cover;border-radius:10px;display:block}.mic2.on{background:var(--err,#C9677B);color:#fff;border-color:var(--err,#C9677B);animation:pl 1s infinite}';document.head.appendChild(css)}
 
 /* ===== v12: 쉬운 계량 · 하단 탭(레시피북·캐릭터 챗봇·커뮤니티) · FAQ는 상단 · 커뮤니티 카테고리 ===== */
-/* 초보자도 알기 쉬운 계량: g·ml → 종이컵 / 큰술 / 작은술 / 한 꼬집 (괄호 안은 원래 g) */
+/* 초보자도 알기 쉬운 계량: g·ml → 종이컵 / 큰술 / 작은술 / 한 꼬집 (쉬운 모드에는 그램수를 붙이지 않는다. 그램수는 '그램수로 보기' 모드에서) */
 const MEAS=[[/물엿|올리고당|꿀|시럽|조청/,20,240],[/식용유|올리브|참기름|들기름|카놀라|포도씨|기름/,12,170],[/간장|식초|맛술|미림|액젓|참치액|굴소스|케첩|소스|된장|고추장|쌈장|매실|토마토페이스트/,16,200],[/설탕|슈가/,10,140],[/소금/,12,200],[/후추|후춧가루/,6,80],[/고춧가루/,6,70],[/밀가루|박력분|중력분|강력분|전분|녹말|가루|파우더|코코아/,8,100],[/다진 ?마늘|다진마늘|마늘/,10,150],[/깨|참깨|통깨/,6,90],[/버터|마가린|쇼트닝/,12,190],[/우유|생크림|크림|요거트|플레인|물|육수|국물|맥주|와인|주스/,15,180]];
 const frac=v=>{const n=Math.round(v*4)/4,w=Math.floor(n),f=n-w,F={0:'',.25:'¼',.5:'½',.75:'¾'}[f];return (w||!F?w:'')+F};
 function easyAmt(name,a,u){
@@ -2665,7 +2677,7 @@ function easyAmt(name,a,u){
  else if(t>=.9)s=frac(Math.round(t*2)/2)+'큰술';
  else if(t*3>=.75)s=frac(Math.round(t*3*2)/2)+'작은술';
  else s='한 꼬집';
- return s+(s==='한 꼬집'?'':' ('+(Math.round(g*10)/10)+u+')')}
+ return s}
 amtOf=function(r){if(r.a===0)return r.u;const v=r.a*S.cur.factor,e=easyAmt(r.n||'',v,r.u);return e||fmt(v,r.u)};
 /* --- 하단 탭: 레시피북 · 챗봇(캐릭터) · 커뮤니티 / FAQ는 상단 우측 --- */
 {const bar=document.querySelector('.tabs');
@@ -2683,7 +2695,7 @@ amtOf=function(r){if(r.a===0)return r.u;const v=r.a*S.cur.factor,e=easyAmt(r.n||
  document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.t==='faq')b.remove()});return r}}
 /* --- 커뮤니티 카테고리 --- */
 const COMCAT=['한식','양식','일식','중식','베이킹','다이어트','간식'];
-TAGPRE.unshift(...COMCAT);
+TAGPRE.unshift(...COMCAT);TAGPRE.splice(0,TAGPRE.length,...new Set(TAGPRE));
 function postCat(p,f){if(f==='전체'||(p.tags||[]).includes(f))return true;const r=R.find(y=>y.id===p.rid);if(!r)return false;if(r.cat===f)return true;if(f==='다이어트')return /샐러드|닭가슴|두부|곤약|오트/.test(r.name);if(f==='간식')return /쿠키|마들렌|마카롱|케이크|빵/.test(r.name)||r.cat==='베이킹';return false}
 {const css=document.createElement('style');css.textContent=`
 .tabs{margin:0!important;border-radius:0!important;min-height:64px!important;border-top:1px solid rgba(201,103,123,.18)!important;box-shadow:none!important}
@@ -2724,5 +2736,6 @@ S.meas=(()=>{try{return localStorage.getItem('moacook.meas')==='gram'?'gram':'ea
 `;document.head.appendChild(css)}
 </script>
 <script src="./voice/dialog.js"></script>
+<script src="./v15.js"></script>
 </body>
 </html>

@@ -45,7 +45,11 @@ def enabled() -> bool:
     return bool(config.LLM_API_KEY and config.LLM_MODEL)
 
 
-async def complete(system: str, user: str, client: httpx.AsyncClient | None = None) -> str | None:
+def _m(fast: bool) -> str:
+    return config.LLM_VOICE_MODEL if fast and config.LLM_VOICE_MODEL else model()
+
+
+async def complete(system: str, user: str, client: httpx.AsyncClient | None = None, fast: bool = False) -> str | None:
     if not enabled():
         return None
     own = client is None
@@ -54,7 +58,7 @@ async def complete(system: str, user: str, client: httpx.AsyncClient | None = No
         if config.LLM_PROVIDER == "anthropic":
             r = await c.post("https://api.anthropic.com/v1/messages",
                              headers={"x-api-key": config.LLM_API_KEY, "anthropic-version": "2023-06-01"},
-                             json={"model": config.LLM_MODEL, "max_tokens": 600, "system": system,
+                             json={"model": (config.LLM_VOICE_MODEL if fast and config.LLM_VOICE_MODEL else config.LLM_MODEL), "max_tokens": 400 if fast else 600, "system": system,
                                    "messages": [{"role": "user", "content": user}]})
             if r.status_code >= 400:
                 return _fail(f"http {r.status_code}: {r.text[:120]}")
@@ -62,14 +66,14 @@ async def complete(system: str, user: str, client: httpx.AsyncClient | None = No
             return "".join(b.get("text", "") for b in r.json().get("content", []))
         r = await c.post(config.LLM_BASE_URL.rstrip("/") + "/chat/completions",
                          headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
-                         json={"model": model(), **_extra(model()), "temperature": 0.3,
+                         json={"model": _m(fast), **_extra(_m(fast)), "temperature": 0.3,
                                "response_format": {"type": "json_object"},
                                "messages": [{"role": "system", "content": system},
                                             {"role": "user", "content": user}]})
         if r.status_code >= 400 and "response_format" in r.text:      # 모델이 JSON 모드를 못 쓰면 일반 모드로 한 번 더
             r = await c.post(config.LLM_BASE_URL.rstrip("/") + "/chat/completions",
                              headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
-                             json={"model": model(), **_extra(model()), "temperature": 0.3,
+                             json={"model": _m(fast), **_extra(_m(fast)), "temperature": 0.3,
                                    "messages": [{"role": "system", "content": system},
                                                 {"role": "user", "content": user}]})
         if r.status_code == 404 and "model" in r.text.lower() and not _model["use"]:

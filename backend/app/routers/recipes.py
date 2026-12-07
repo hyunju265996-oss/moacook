@@ -33,6 +33,16 @@ def by_ingredients(items: str = Query(min_length=1, description="쉼표로 구�
     return {"items": names, "recipes": store.by_ingredients(names, exc, limit)}
 
 
+@router.get("/photo")
+def photo(title: str = Query(min_length=2, max_length=60)):
+    """사진이 없는 기본 레시피를 위해, 같은(또는 비슷한) 이름의 서버 레시피 사진을 찾아 준다."""
+    try:
+        found = store.photo_for(title)
+    except Exception:
+        found = None
+    return {"photo": found}
+
+
 @router.get("/{rid}")
 def detail(rid: str):
     r = store.get(rid)

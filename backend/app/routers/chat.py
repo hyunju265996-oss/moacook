@@ -33,6 +33,23 @@ def _menu_query(message: str) -> str:
 
 
 _ING = re.compile(r"^(.+?)\s*(있어|남았|있는데|있고)")
+_ING_STOP = {"냉장고", "재료", "집", "집에", "지금", "오늘", "지금은", "방금", "우리", "그리고", "또", "조금", "많이"}
+_PARTICLE = re.compile(r"(이랑|하고|에는|에도|에서|에|랑|과|와|이|가|은|는|도|만|을|를)$")
+
+
+def ing_tokens(text: str) -> list[str]:
+    """'냉장고에 두부랑 계란이' → ['두부', '계란']. 조사를 떼고 불용어를 거른다."""
+    out: list[str] = []
+    for tok in re.split(r"[,，、/·]+|\s+", text.strip()):
+        t = tok.strip()
+        if not t:
+            continue
+        stripped = _PARTICLE.sub("", t)
+        if stripped and stripped != t and len(stripped) >= 2 or (stripped and len(t) - len(stripped) >= 2):
+            t = stripped            # '오이'처럼 한 글자 조사만 떼고 한 글자가 남으면 그대로 둔다
+        if t and t not in _ING_STOP and t not in out:
+            out.append(t)
+    return out
 
 # 상황·기분 → (문장 한마디, 이름에 들어갈 만한 키워드). 사용자가 요리 이름을 말하지 않아도 후보를 찾기 위한 규칙.
 SITUATIONS = [
@@ -79,6 +96,34 @@ SYSTEM = (
 )
 
 
+SYSTEM_VOICE = (
+    "\n[음성 대화 모드] 사용자는 귀로만 듣는다(손이 바쁘거나 화면을 안 본다). answer는 말하듯 1~2문장, 70자 안팎으로 아주 짧게. "
+    "목록·기호·괄호·이모지를 쓰지 않는다. 긴 설명은 핵심만 말하고 '더 알려드릴까요?'로 이어간다. "
+    "JSON에 followup을 반드시 추가한다: "
+    '{"q":"대화를 이어갈 짧은 되묻기 한 개(예/아니오로 답할 수 있게)","yes":"사용자가 응/네라고 하면 앱이 실제로 보낼 문장","no":"아니라고 하면 보낼 문장 또는 빈 문자열"}. '
+    "yes 문장은 레시피 이름이나 재료를 구체적으로 넣어 혼자서도 뜻이 통하게 쓴다. 되물을 게 없으면 followup은 null."
+)
+
+
+def clean_followup(fu, answer: str = "") -> dict | None:
+    if not isinstance(fu, dict):
+        return None
+    q = str(fu.get("q") or "").strip()[:80]
+    yes = str(fu.get("yes") or "").strip()[:120]
+    no = str(fu.get("no") or "").strip()[:120]
+    if not q or not yes or q == answer.strip():
+        return None
+    return {"q": q, "yes": yes, "no": no}
+
+
+def default_followup(recipes: list) -> dict | None:
+    """LLM이 없을 때: 후보가 하나면 바로 요리를 시작할지 되묻는다."""
+    if len(recipes) == 1:
+        t = recipes[0].title
+        return {"q": f"{t}, 재료부터 같이 볼까요?", "yes": f"{t} 재료 알려줘", "no": ""}
+    return None
+
+
 def situations(msg: str):
     return [(m, k) for rx, m, k in _SIT if rx.search(msg)]
 
@@ -90,8 +135,7 @@ def retrieve(query: str, message: str, limit: int = 5) -> list[Recipe]:
     try:
         m = _ING.match(message.strip())
         if m:
-            items = [x for x in re.split(r"[,\s]+|와|과|랑", m.group(1))
-                     if x and x not in ("냉장고", "재료", "집에", "지금", "오늘")]
+            items = ing_tokens(m.group(1))
             try:
                 ids.extend(d["id"] for d in store.by_ingredients(items, limit=limit))
             except Exception:
@@ -251,8 +295,11 @@ async def chat(body: ChatRequest, request: Request):
 
     def respond(data: dict, actions: list | None = None) -> dict:
         ids = set(data["recipe_ids"])
-        return {**data, "context": ctx, "actions": actions or [], "surfaces": [],
-                "recipes": [r for r in candidates if r.id in ids]}
+        picked = [r for r in candidates if r.id in ids]
+        out = {**data, "context": ctx, "actions": actions or [], "surfaces": [], "recipes": picked}
+        if body.voice:
+            out["followup"] = clean_followup(data.get("followup"), data.get("answer", "")) or default_followup(picked)
+        return out
 
     if browsing and candidates and (len(candidates) > 1 or short_menu):
         return respond({"answer": "레시피를 골라 주세요.",
@@ -266,7 +313,8 @@ async def chat(body: ChatRequest, request: Request):
     lines = "\n".join(_detail(r) for r in candidates) or "(일반 조리 안내 가능)"
     hist = "\n".join(f"{'사용자' if t.role == 'user' else '모아쿡'}: {t.text}" for t in body.history[-6:])
     user = f"{ctx}\n[근거]\n{lines}\n\n[이전 대화]\n{hist or '(없음)'}\n\n[질문]\n{body.message}"
-    raw = await llm.complete(SYSTEM, user)
+    raw = (await llm.complete(SYSTEM + SYSTEM_VOICE, user, fast=True) if body.voice
+           else await llm.complete(SYSTEM, user))
     d = llm.parse_json(raw)
     if not d or not isinstance(d.get("answer"), str) or not d["answer"].strip() or _DB_FAILURE.search(d["answer"]):
         why = llm.last_error["msg"] or ("JSON 파싱 실패" if raw else "응답 없음")
@@ -279,5 +327,5 @@ async def chat(body: ChatRequest, request: Request):
     ids = list(dict.fromkeys(i for i in raw_ids if isinstance(i, str) and i in known))[:4] if isinstance(raw_ids, list) else []
     grounded = bool(d.get("grounded")) and bool(ids or recipe or body.recipe)
     return respond({"answer": d["answer"][:600], "recipe_ids": ids if grounded else [],
-                    "tier": "doc" if grounded else "general", "ai": True},
+                    "tier": "doc" if grounded else "general", "ai": True, "followup": d.get("followup")},
                    clean_actions(d.get("actions"), names))
