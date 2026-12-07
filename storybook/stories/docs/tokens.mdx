@@ -1,0 +1,44 @@
+import {Meta, ColorPalette, ColorItem} from '@storybook/addon-docs/blocks';
+import tokens from '../../../design-tokens.json';
+
+<Meta title="문서/디자인 토큰" />
+
+# 디자인 토큰
+
+피그마 변수와 이름이 같아요. `design-tokens.json`의 값을 고친 뒤 `python3 tools/apply_tokens.py`를 실행하면 앱에 반영돼요. 이 페이지는 그 파일을 그대로 읽어서 보여 줘요.
+
+## 색
+
+<ColorPalette>
+  {Object.entries(tokens.color).map(([name, value]) => (
+    <ColorItem key={name} title={name} subtitle={value} colors={[value]} />
+  ))}
+</ColorPalette>
+
+## 모서리 둥글기
+
+<table>
+  <thead><tr><th>이름</th><th>값</th><th>모양</th></tr></thead>
+  <tbody>
+    {Object.entries(tokens.radius).map(([name, value]) => (
+      <tr key={name}>
+        <td><code>{name}</code></td>
+        <td>{value}px</td>
+        <td><div style={{width: 96, height: 56, background: '#FAE8E5', border: '1px solid #D6B8BC', borderRadius: value}} /></td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+## 글꼴
+
+<table>
+  <thead><tr><th>쓰임</th><th>글꼴</th></tr></thead>
+  <tbody>
+    <tr><td>본문</td><td><code>Pretendard</code>, <code>Noto Sans KR</code></td></tr>
+    <tr><td>제목(디스플레이)</td><td><code>Hakgyoansim Dunggeunmiso</code> (학교안심 둥근미소)</td></tr>
+  </tbody>
+</table>
+
+<div style={{fontFamily: tokens.font.family, fontSize: 18, marginTop: 8}}>본문 예시: 김치는 중불에서 2분 볶아 주세요.</div>
+<div style={{fontFamily: tokens.font.display, fontSize: 28, marginTop: 8}}>제목 예시: 모아쿡</div>

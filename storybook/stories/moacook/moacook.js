@@ -52,3 +52,36 @@ export function card(name, props = {}, {width = 390} = {}) {
   }).catch(e => { box.textContent = String(e.message || e); });
   return box;
 }
+
+/**
+ * A2UI 메시지(components 목록)를 앱과 같은 규칙으로 그려 주는 함수.
+ * 앱의 build()와 같은 일을 하되, 사용자가 누른 행동(action)은 앱 에이전트로 보내지 않고
+ * onAction 으로만 넘긴다. → 스토리북에서 눌러도 서버 호출이 일어나지 않는다.
+ */
+export function surface(components, data = {}, {width = 390, onAction} = {}) {
+  const box = document.createElement('div');
+  box.style.cssText = `max-width:${width}px;margin:16px auto;padding:12px;background:#FFFBF8;border-radius:16px`;
+  box.textContent = '불러오는 중…';
+  loadApp().then(win => {
+    const CAT = win.eval('CAT');
+    const val = win.eval('val');
+    const comps = {};
+    components.forEach(c => { comps[c.id] = c; });
+    const build = id => {
+      const c = comps[id];
+      if (!c) return document.createElement('span');
+      const def = CAT[c.component];
+      if (!def) {
+        const warn = document.createElement('div');
+        warn.className = 'warn';
+        warn.textContent = '지원하지 않는 컴포넌트예요: ' + c.component;
+        return warn;
+      }
+      const p = {};
+      for (const k in c) if (k !== 'id' && k !== 'component' && k !== 'children') p[k] = val(c[k], data);
+      return def.render(p, {kids: () => (c.children || []).map(build), act: a => (onAction || console.log)(a)});
+    };
+    box.replaceChildren(build('root'));
+  }).catch(e => { box.textContent = String(e.message || e); });
+  return box;
+}
