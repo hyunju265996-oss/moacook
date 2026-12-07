@@ -2,6 +2,7 @@
 
 /** @type { import('@storybook/html-vite').StorybookConfig } */
 const config = {
+  staticDirs: [{ from: '../../app', to: '/moacook-app' }],
   "stories": [
     "../stories/**/*.mdx",
     "../stories/**/*.stories.@(js|jsx|mjs|ts|tsx)"
