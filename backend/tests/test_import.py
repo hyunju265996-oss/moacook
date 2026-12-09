@@ -32,3 +32,18 @@ def test_upload_is_idempotent_shape(tmp_path):
     st = im.run(str(p), s)
     assert st["usable"] == 1 and any(m == "DELETE" for m, _ in calls)
     assert ("POST", "/rest/v1/recipe_steps") in calls
+
+
+def test_fetch_all_pages_until_total():
+    seen = []
+
+    def handler(req: httpx.Request):
+        start, end = map(int, req.url.path.rstrip("/").split("/")[-2:])
+        seen.append((start, end))
+        rows = [{**SAMPLE["COOKRCP01"]["row"][0], "RCP_SEQ": str(n)} for n in range(start, min(end, 3) + 1)]
+        return httpx.Response(200, json={"COOKRCP01": {"total_count": "3", "row": rows,
+                                                       "RESULT": {"CODE": "INFO-000"}}})
+
+    rows = im.fetch_all("KEY", httpx.Client(transport=httpx.MockTransport(handler)), page=2)
+    assert [r["RCP_SEQ"] for r in rows] == ["1", "2", "3"] and seen == [(1, 2), (3, 4)]
+    assert im.run(rows, None)["usable"] == 3

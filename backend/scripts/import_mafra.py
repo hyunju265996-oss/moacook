@@ -1,6 +1,8 @@
 """식품안전나라 레시피 JSON을 Supabase에 넣는다.
 
 사용: python3 -m scripts.import_mafra ~/all.json [--dry-run] [--limit N]
+      python3 -m scripts.import_mafra --fetch [--dry-run] [--limit N] [--save all.json]
+      (--fetch: 파일 없이 식품안전나라 API에서 전체를 1,000개씩 받아 온다. .env나 환경변수의 MAFRA_API_KEY 사용)
 - .env의 SUPABASE_URL, SUPABASE_SERVICE_KEY를 읽는다(키는 출력하지 않는다).
 - 같은 레시피를 다시 넣어도 중복되지 않는다(source_type + external_id 기준으로 갱신).
 - 이미지: data.go.kr/data/15060073 '이용허락범위 제한 없음' 확인(2026-12). 출처 표기와 함께 license에 기록한다.
@@ -79,8 +81,39 @@ class Supa:
         return self._ok(self.c.get(f"{self.base}/{table}", headers=self.h, params=params)).json()
 
 
+API = "http://openapi.foodsafetykorea.go.kr/api/{key}/COOKRCP01/json/{start}/{end}"
+
+
+def fetch_all(key, client=None, page=1000, limit=None):
+    """식품안전나라 API에서 레시피 원본 행을 전부(또는 limit개) 받아 온다. 키는 출력하지 않는다."""
+    from urllib.parse import quote
+    c = client or httpx.Client(timeout=60)
+    rows, start, total = [], 1, None
+    while True:
+        end = start + page - 1
+        if limit:
+            end = min(end, limit)
+        r = c.get(API.format(key=quote(key, safe=""), start=start, end=end))
+        if r.status_code >= 400:
+            raise SystemExit(f"식품안전나라 오류 {r.status_code}")
+        body = r.json().get("COOKRCP01") or {}
+        code = (body.get("RESULT") or {}).get("CODE")
+        if code == "INFO-200":
+            break
+        if code != "INFO-000":
+            raise SystemExit(f"식품안전나라가 요청을 거절했어요: {(body.get('RESULT') or {}).get('MSG', code)} (키를 확인하세요)")
+        got = body.get("row") or []
+        rows += got
+        total = int(body.get("total_count") or 0) or total
+        print(f"  받은 레시피 {len(rows)}/{total or '?'}")
+        if not got or (total and len(rows) >= total) or (limit and len(rows) >= limit):
+            break
+        start = end + 1
+    return rows
+
+
 def run(path, supa: Supa | None, limit=None, batch=50):
-    rows = json.load(open(path))["COOKRCP01"]["row"]
+    rows = path if isinstance(path, list) else json.load(open(path))["COOKRCP01"]["row"]
     recs = [r for r in map(to_recipe, rows) if r and r.ingredients and r.steps]
     if limit:
         recs = recs[:limit]
@@ -122,15 +155,26 @@ def run(path, supa: Supa | None, limit=None, batch=50):
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    if not args:
-        raise SystemExit("사용: python3 -m scripts.import_mafra ~/all.json [--dry-run] [--limit N]")
     limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None
     if limit is not None and str(limit) in args:
         args.remove(str(limit))
-    path = os.path.expanduser(args[0])
+    save = sys.argv[sys.argv.index("--save") + 1] if "--save" in sys.argv else None
+    if save in args:
+        args.remove(save)
+    load_env()
+    if "--fetch" in sys.argv:
+        key = os.getenv("MAFRA_API_KEY", "")
+        if not key:
+            raise SystemExit(".env 또는 환경변수에 MAFRA_API_KEY를 채워 주세요.")
+        path = fetch_all(key, limit=limit)
+        if save:
+            json.dump({"COOKRCP01": {"row": path}}, open(os.path.expanduser(save), "w"), ensure_ascii=False)
+    elif args:
+        path = os.path.expanduser(args[0])
+    else:
+        raise SystemExit("사용: python3 -m scripts.import_mafra ~/all.json | --fetch  [--dry-run] [--limit N]")
     if "--dry-run" in sys.argv:
         print(run(path, None, limit)); sys.exit()
-    load_env()
     url, key = os.getenv("SUPABASE_URL", ""), os.getenv("SUPABASE_SERVICE_KEY", "")
     if not url.startswith("https://") or not key:
         raise SystemExit(".env에 SUPABASE_URL, SUPABASE_SERVICE_KEY를 채워 주세요.")
