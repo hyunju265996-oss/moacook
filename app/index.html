@@ -1257,7 +1257,7 @@ function shortAns(t,row){const q=S.cur,need=row.a*q.factor;
  const f=have/need;
  return ans({answer:row.n+'이(가) '+fmt(have,row.u)+'뿐이면 레시피 전체를 '+rnd(f*100)/100+'배로 줄이면 돼요. 약 '+num(q.r.serv*q.factor*f)+q.r.servU+' 분량이에요.',table:q.ing.filter(i=>i.a).map(i=>[i.n,amtOf(i),fmt(i.a*q.factor*f,i.u)]),srcs:[{label:'계산 근거 · 비율 계산',quote:'부족한 재료 ÷ 필요한 양 = '+rnd(f*100)/100+' → 모든 재료에 같은 비율 적용',lv:'높음'},{label:q.r.name+' · '+q.steps.length+'단계 정보',quote:'굽는·끓이는 시간은 레시피 그대로 두고 상태를 보며 조절해요.',lv:'보통'}],warn:'양이 줄면 익는 시간이 짧아질 수 있어요. 상태를 보며 확인하세요.',manual:[{t:'scale',factor:f}],next:[row.n+' 대신 다른 재료로 채울래','다른 재료도 부족해']})}
 /* ===== AI(sample) 경로 ===== */
-async function askAI(t){const q=S.cur,rs=retrieve(t,4),th=say(/레시피|만드는|만들|추천|알려/.test(t)?'쿡이가 레시피를 찾고 있어요… 새 레시피는 5~10초 걸려요':'근거를 찾는 중이에요…');
+async function askAI(t){const q=S.cur,rs=retrieve(t,4),th=thinking(/레시피|만드는|만들|추천|알려/.test(t)?'쿡이가 레시피를 찾고 있어요… 새 레시피는 5~10초 걸려요':'근거를 찾는 중이에요…');
  const cur=q?JSON.stringify({알러지:ALG,레시피:q.r.name,배수:q.factor,인분:servTxt(),재료:q.ing.map(i=>i.n+' '+(i.a?rnd(i.a*q.factor)+i.u:i.u)),단계:q.steps.map((s,i)=>(i+1)+'. '+s.t+': '+s.x),현재단계:S.guiding?S.step+1:null}):'선택된 레시피 없음 / 알러지: '+(ALG.join(', ')||'없음');
  const prompt='[모아쿡 AI 규칙]\n'+AI_RULES_LLM+'\n\n역할: 너는 문서 기반 요리 도우미 챗봇이다.\n규칙: 사용자의 알러지 재료가 들어간 메뉴나 재료는 추천하지 않고, 해당하면 반드시 경고한다. 조리 중 상태 질문(색, 시간, 온도)은 현재 단계의 온도·시간과 비교해 구체적으로 답하고 더 해도 되는 시간 범위를 말한다. 영양 질문은 계산 근거가 없으면 대략적인 추정이라고 밝힌다. 참고자료로 답할 수 있으면 grounded=true로 하고 sources에 번호를 적는다. 참고자료에 없는 질문도 일반적인 조리 상식으로 바로 답하고 grounded=false로 한다. "문서에는 없지만" 같은 말로 시작하지 말고 곧바로 답한다. answer는 두 문장 이내로 짧게 쓴다. recipe를 만들 때는 ing를 최대 10개, steps를 최대 7개로 하고 각 단계는 40자 이내 한 문장으로 짧게 쓴다. 사용자가 레시피를 물으면 recipe 필드에 name, cat(베이킹/한식/중식/일식/양식), time(분), serv(인분 숫자), ing(재료 [{n,a,u}], a는 반드시 0보다 큰 숫자, u는 g/ml/개/큰술/작은술 중 하나. 약간·적당량·한 꼬집·취향껏 같은 말은 쓰지 말고 소금·후추도 g이나 작은술 수치로 적는다), steps(순서 문장 배열)를 모두 채우고 answer에는 한 줄 소개만 쓴다. 확실하지 않은 수치는 말하지 않는다. next는 사용자가 눌러 보낼 짧은 말(15자 이내, 예: 재료 대신 쓸 거 알려줘 / 2인분으로 줄여줘)이며 조리 설명 문장은 쓰지 않는다. 사용자가 재료를 추가/교체/수정하겠다고 하면 사용자가 말한 그대로 actions에 담는다(양을 말하지 않으면 amt는 0). 재료가 부족하면 가진 양/필요한 양을 계산해 scale action(factor)으로 만든다. 한국어로 2~3문장 이내로 답한다.\n현재 레시피: '+cur+'\n참고자료:\n'+rs.map((c,i)=>'['+(i+1)+'] '+c.label+': '+c.text).join('\n')+'\n최근 대화: '+S.hist.slice(-6).map(h=>h[0]+': '+h[1]).join(' / ')+'\n질문: '+t+'\n출력: JSON 객체 하나만. {"answer":"문장","grounded":true,"recipe":null,"sources":[참고자료 번호],"next":["다음 행동 문장 2~3개"],"actions":[{"t":"scale","factor":0.7},{"t":"sub","from":"버터","to":"식물성 오일","ratio":0.8},{"t":"set_amt","name":"버터","amt":90,"unit":"g"},{"t":"add_ing","name":"카라멜","amt":0,"unit":"적당량"},{"t":"note","step":"굽기","text":"안내문"}]} (actions는 필요한 것만, 없으면 [])';
  try{const o=await S.sample.json(prompt,{cache:false,modelTier:'quick'});A2UI([{deleteSurface:{surfaceId:th}}]);
@@ -2096,10 +2096,10 @@ S.mood='';
  const _rg=startRing;startRing=function(x){S.mood='oops';setTimeout(()=>{S.mood=S.guiding?'focus':''},6000);return _rg.apply(this,arguments)}}
 CAT.CookingProgress={doc:'요리 진행률: 현재 단계 / 전체 단계',props:['stepNo','total'],render:p=>{const w=h('div','prog');w.setAttribute('role','progressbar');w.setAttribute('aria-valuenow',p.stepNo);w.setAttribute('aria-valuemax',p.total);for(let i=1;i<=p.total;i++)w.appendChild(h('i',i<=p.stepNo?'on':''));return w}};
 CAT.PortionSelector={doc:'인분 변경: 현재 인분과 선택지',props:['current','options'],render:(p,c)=>{const w=h('div','chips',[h('span','meta',['인분']),...(p.options||[]).map(n=>{const b=chipB(n+'인분',()=>c.act({name:'send_text',context:{text:n+'인분으로 바꿔줘'}}));if(n===p.current)b.classList.add('on');return b})]);return w}};
-{const _d=CAT.DishImage.render;CAT.DishImage.render=(p,c)=>{const e=_d(p,c);try{const r=R.find(x=>x.id===p.recipeId);if(r&&!photoOf(r)){e.style.position='relative';e.appendChild(h('span','imgtype',['일러스트']))}}catch(_){}return e}}
+{const _d=CAT.DishImage.render;CAT.DishImage.render=(p,c)=>{const e=_d(p,c);try{const r=R.find(x=>x.id===p.recipeId);}catch(_){}return e}}
 /* 백엔드 연결: FastAPI가 이 화면을 직접 열어 줄 때(http://127.0.0.1:8000)만 켜진다. artifact·파일로 열면 자동으로 꺼져 내장 데이터로 동작한다. */
 const API={on:false,n:0};
-(async()=>{try{if(!/^https?:$/.test(location.protocol))return;const r=await fetch(API_BASE+'/health',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||j.ok!==true)return;API.on=true;API.llm=!!j.llm;
+(async()=>{try{if(!/^https?:$/.test(location.protocol))return;let r=null;for(let k=0;k<4&&!(r&&r.ok);k++){if(k)await new Promise(z=>setTimeout(z,k*5000));try{r=await fetch(API_BASE+'/health',{cache:'no-store'})}catch(e){r=null}}if(!r||!r.ok)return;const j=await r.json();if(!j||j.ok!==true)return;API.on=true;API.llm=!!j.llm;
  try{const c=await fetch(API_BASE+'/api/recipes/search?q='+encodeURIComponent('김치'));const d=await c.json();API.n=(d.recipes||[]).length}catch(e){}
  const b=document.createElement('div');b.id='apibar';b.style.cssText='font-size:11px;padding:3px 12px;background:#E3F1EA;color:#1F6B57;font-weight:700';b.textContent='● 서버 연결됨 · '+(API.llm?'AI 답변 켜짐':'레시피 DB에서도 찾아요')+'';const rb=document.getElementById('ragbar');if(rb&&rb.parentNode)rb.parentNode.insertBefore(b,rb.nextSibling)}catch(e){}})();
 const srvCat=c=>/베이|빵|디저트/.test(c||'')?'베이킹':/중/.test(c||'')?'중식':/일/.test(c||'')?'일식':/양/.test(c||'')?'양식':'한식';
@@ -2215,7 +2215,6 @@ document.addEventListener('error',event=>{
  if(recipe){
   const frame=img.parentElement;
   img.outerHTML=dishIllustration(recipe);
-  if(frame?.classList.contains('img')&&!frame.querySelector('.imgtype'))frame.appendChild(h('span','imgtype',['일러스트']));
  }
 },true);
 /* 서버 AI 챗(/api/chat): 서버 연결 + LLM 키가 켜져 있을 때만 동작. 실패하면 기존 로컬 엔진(_h)으로 대신한다. */
@@ -2450,7 +2449,7 @@ SUBS.push(
 );
 /* 내장 카드에는 같은 이름으로 확인된 식품안전나라 사진만 연결한다. */
 (async()=>{
- for(let i=0;!API.on&&i<100;i++)await new Promise(resolve=>setTimeout(resolve,150));
+ for(let i=0;!API.on&&i<240;i++)await new Promise(resolve=>setTimeout(resolve,500));
  if(!API.on)return;
  const cache=LS('moacook.exactPhotos',{}),normalize=name=>String(name).replace(/\s/g,'');
  async function find(recipe){
@@ -2459,10 +2458,11 @@ SUBS.push(
    const queries=[...new Set([recipe.name,normalize(recipe.name)])];
    for(const name of queries){
     try{
-     const response=await fetch(API_BASE+'/api/recipes/search?q='+encodeURIComponent(name)+'&limit=8');
+     const response=await fetch(API_BASE+'/api/recipes/search?q='+encodeURIComponent(name)+'&limit=20');
      if(!response.ok)continue;
      const rows=(await response.json()).recipes||[];
-     for(let match of rows.filter(r=>r.source_type==='mafra'&&normalize(r.title)===normalize(recipe.name))){
+     const nm=normalize(recipe.name),close=t=>{t=normalize(t);return t===nm||((t.includes(nm)||nm.includes(t))&&Math.abs(t.length-nm.length)<=3&&Math.min(t.length,nm.length)>=2)};
+     for(let match of rows.filter(r=>r.source_type==='mafra'&&close(r.title)).sort((a,b)=>(normalize(b.title)===nm)-(normalize(a.title)===nm))){
       if(!match.cover_image){
        const detail=await fetch(API_BASE+'/api/recipes/'+encodeURIComponent(match.id));
        if(detail.ok)match=await detail.json();
@@ -2721,6 +2721,41 @@ S.meas=(()=>{try{return localStorage.getItem('moacook.meas')==='gram'?'gram':'ea
 .tabs button.mascot-tab i svg,.tabs button.mascot-tab i img{width:100%!important;height:100%!important}
 .tabs button.mascot-tab{padding-bottom:0;font-weight:inherit}
 .tabs button.mascot-tab.on,.tabs button.mascot-tab[aria-current]{color:var(--c-action,#C9677B);font-weight:700}
+`;document.head.appendChild(css)}
+/* ===== v15: 답변 기다리는 동안 '입력 중' 말풍선 · 사진 없는 레시피는 일러스트 대신 빈 사진 자리 ===== */
+CAT.Typing={doc:'챗봇이 답을 쓰는 중임을 알리는 말풍선(점 3개 + 짧은 안내)',props:['text'],render:p=>{
+ const dots=h('span','tdots',[h('i'),h('i'),h('i')]);return h('div','b typing',[dots,p.text?h('span','ttxt',[p.text]):null])}};
+function thinking(t){return surf([{id:'root',component:'Typing',text:t||''}])}
+/* 기다리는 시간이 길어지면 안내 문구를 바꿔 준다. 반환값을 부르면 말풍선이 사라진다. */
+function typingOn(){let id=null,done=false;const set=t=>{if(done)return;if(id)A2UI([{deleteSurface:{surfaceId:id}}]);id=thinking(t)};
+ const t0=setTimeout(()=>set(''),150),t1=setTimeout(()=>set('답변을 쓰고 있어요'),4000),t2=setTimeout(()=>set('조금만 기다려 주세요. 서버를 깨우는 중이라 시간이 걸려요'),12000);
+ return()=>{done=true;[t0,t1,t2].forEach(clearTimeout);if(id)A2UI([{deleteSurface:{surfaceId:id}}])}}
+{const _sc=srvChat;srvChat=async function(){const stop=typingOn();try{return await _sc.apply(this,arguments)}finally{stop()}}}
+/* 사진이 없으면 그림을 그리지 않고 빈 사진 자리만 둔다. 사진을 찾으면 바로 바뀐다. */
+function noPhotoTile(r){return '<div class="nophoto" role="img" aria-label="'+esc(r.name||'요리')+' 사진 없음">'+ico('camera',26)+'<span>사진 준비 중</span></div>'}
+dishIllustration=noPhotoTile;
+dishSVG=function(r){const photo=photoOf(r),id=esc(r.id);
+ if(!photo)return '<div data-dish-placeholder="'+id+'" style="width:100%;height:100%">'+noPhotoTile(r)+'</div>';
+ return '<img data-dish-photo="'+id+'" src="'+esc(photo)+'" alt="'+esc(r.name)+' 사진" loading="lazy" decoding="async" style="width:100%;height:100%;min-height:90px;aspect-ratio:4/3;object-fit:cover;display:block">'};
+/* 단계 사진: 실제 사진만 보여 준다. 사진이 없거나 못 불러오면 그림 없이 자리를 비운다. */
+{const base=CAT.StepImage.render;CAT.StepImage.render=p=>{
+ const index=(p.stepNo||1)-1;if(S.photos[stepPhotoKey(p.recipeId,index)])return base(p);
+ const r=R.find(x=>x.id===p.recipeId)||(S.cur?.r.id===p.recipeId?S.cur.r:null),step=r?.steps?.[index];
+ if(!step?.img)return h('span');
+ const e=h('div','img wide');e.style.cssText='position:relative;aspect-ratio:4/3';e.innerHTML=noPhotoTile({name:p.title||''});
+ const img=new Image();img.alt=(p.title||'')+' 단계 사진';img.decoding='async';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit';
+ img.onload=()=>e.replaceChildren(img,h('span','imgtype',['식품안전나라']));img.onerror=()=>e.remove();img.src=step.img;return e}}
+LU.camera=LU.camera||'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>';
+{const css=document.createElement('style');css.textContent=`
+.typing{display:inline-flex;align-items:center;gap:8px;min-height:20px}
+.typing .tdots{display:inline-flex;gap:4px}
+.typing .tdots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.35;animation:tdot 1.2s infinite ease-in-out}
+.typing .tdots i:nth-child(2){animation-delay:.15s}.typing .tdots i:nth-child(3){animation-delay:.3s}
+.typing .ttxt{font-size:13px;opacity:.75}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-4px);opacity:.9}}
+@media (prefers-reduced-motion:reduce){.typing .tdots i{animation:none;opacity:.6}}
+.nophoto{width:100%;height:100%;min-height:90px;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--c-blush,#FAE8E5);color:#B48A90;font-size:12px}
+.nophoto svg{opacity:.7}
 `;document.head.appendChild(css)}
 </script>
 <script src="./voice/dialog.js"></script>

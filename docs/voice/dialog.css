@@ -1,0 +1,16 @@
+.voice-panel{display:flex;align-items:center;gap:10px;padding:4px 12px;background:#fae8e5;color:#352b30}
+.voice-panel[hidden]{display:none}
+.voice-panel img{width:54px;height:54px;flex:none}
+.voice-panel strong,.voice-panel small{display:block}
+.voice-panel strong{font-size:14px}
+.voice-panel small{color:#66575c;font-size:12px}
+.mic[aria-pressed=true]{background:#f0d3d4;border-color:#c9677b}
+.voice-mic-icon{display:block;margin:auto;color:#66575c}
+.mic[aria-pressed=true] .voice-mic-icon{color:#873d54}
+
+/* 음성 대화 중: 채팅 영역 전체를 홀로그램이 채운다 */
+.voice-panel{position:absolute;z-index:8;left:0;right:0;flex-direction:column;justify-content:center;gap:14px;text-align:center;padding:20px;background:linear-gradient(170deg,rgba(250,232,229,.96),rgba(255,251,248,.97) 60%,rgba(238,230,219,.96));backdrop-filter:blur(6px)}
+.voice-panel img{width:min(70%,260px);height:auto;aspect-ratio:1;filter:drop-shadow(0 14px 26px rgba(201,103,123,.35))}
+.voice-panel strong{font-size:22px;color:#66575c;font-family:var(--font-display,inherit)}
+.voice-panel small{font-size:12.5px}
+.voice-panel .vp-end{font-size:12px;color:#66575c;opacity:.8}

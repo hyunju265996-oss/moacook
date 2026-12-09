@@ -29,8 +29,9 @@ python3 -m uvicorn app.main:app --reload   # .env에 Supabase 키가 있어야 1
 ## 사진 · 이용허락
 - 식품안전나라 레시피 DB(data.go.kr/data/15060073)는 '이용허락범위 제한 없음'으로 확인했습니다. 이미지는 `recipe_images.license`에 기록하고 화면에 출처(식품의약품안전처 식품안전나라)를 표시합니다.
 - 이미 적재한 데이터는 `backend/supabase/image_license.sql`을 Supabase SQL Editor에서 한 번 실행하세요.
-- 대표 사진을 불러오지 못하면 같은 레시피의 단계 사진을 시도합니다. 사용할 수 있는 사진이 없으면 일러스트를 보여 줍니다.
-- GitHub Pages의 정적 버전(`docs/`)은 내장 레시피를 사용합니다. Render에서 실행하면 식품안전나라와 연결해 요리 카드에 공식 사진을 표시합니다.
+- 대표 사진을 불러오지 못하면 같은 레시피의 단계 사진을 시도합니다. 사용할 수 있는 사진이 없으면 일러스트 없이 빈 사진 자리(사진 준비 중)만 보여 주고, 사진을 찾으면 바로 바뀝니다.
+- GitHub Pages 버전(`docs/`)은 Render 서버(`moacook.onrender.com`)에 연결해 식품안전나라 사진을 가져옵니다. `app/index.html`을 고치면 `docs/index.html`과 `docs/voice/`에도 복사해야 웹에 반영됩니다.
+- Render 무료 서버는 15분 쉬면 잠들고, 깨어나는 데 30~60초 걸립니다. 그동안은 사진 자리가 비어 있고 챗봇 답변도 늦습니다.
 
 ## 웹 MVP
 `docs/index.html` — 데스크톱에서는 실제 휴대폰 프레임 안에, 모바일에서는 전체 화면으로 열립니다.
