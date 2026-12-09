@@ -32,7 +32,7 @@ def test_no_match_is_none_tier(monkeypatch):
 
 def _llm(monkeypatch, out):
     monkeypatch.setattr(config, "LLM_API_KEY", "k"); monkeypatch.setattr(config, "LLM_MODEL", "m")
-    async def fake(system, user, client=None): return out
+    async def fake(system, user, client=None, **kw): return out
     monkeypatch.setattr(llm, "complete", fake)
 
 

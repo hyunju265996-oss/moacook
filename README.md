@@ -31,6 +31,7 @@ python3 -m uvicorn app.main:app --reload   # .env에 Supabase 키가 있어야 1
 - 이미 적재한 데이터는 `backend/supabase/image_license.sql`을 Supabase SQL Editor에서 한 번 실행하세요.
 - 대표 사진을 불러오지 못하면 같은 레시피의 단계 사진을 시도합니다. 사용할 수 있는 사진이 없으면 일러스트 없이 빈 사진 자리(사진 준비 중)만 보여 주고, 사진을 찾으면 바로 바뀝니다.
 - GitHub Pages 버전(`docs/`)은 Render 서버(`moacook.onrender.com`)에 연결해 식품안전나라 사진을 가져옵니다. `app/index.html`을 고치면 `docs/index.html`과 `docs/voice/`에도 복사해야 웹에 반영됩니다.
+- 내장 레시피·식품안전나라에 없는 메뉴는 서버 AI가 레시피를 만들고(`POST /api/recipes/generate`, 채팅에서도 자동), Supabase에 저장해 다음부터는 바로 보여 줍니다. 화면에는 'AI가 만든 레시피'로 표시합니다.
 - Render 무료 서버는 15분 쉬면 잠들고, 깨어나는 데 30~60초 걸립니다. 그동안은 사진 자리가 비어 있고 챗봇 답변도 늦습니다.
 
 ## 웹 MVP
