@@ -59,7 +59,10 @@ async def _rows(client: httpx.AsyncClient, grid: str, start: int, end: int, **pa
         data = r.json()
     except ValueError:
         snippet = re.sub(r"\s+", " ", r.text)[:160]
-        raise why(f"JSON 아님 (HTTP {r.status_code}, {r.headers.get('content-type', '?')}): {snippet}")
+        hops = " → ".join(f"{h.status_code} {h.url.scheme}://{h.url.host}{':' + str(h.url.port) if h.url.port else ''}"
+                          for h in r.history) or "이동 없음"
+        raise why(f"JSON 아님 (HTTP {r.status_code}, {r.headers.get('content-type', '?')}, "
+                  f"최종 {r.url.scheme}://{r.url.host}, 경로 {hops}): {snippet}")
     if not isinstance(data, dict):
         raise why(f"예상 못한 응답 형식 ({type(data).__name__})")
     body = data.get(grid)
@@ -86,7 +89,7 @@ async def load_basic(force: bool = False) -> list[dict]:
         if _basic and not force and time.time() - _basic_at < CACHE_SEC:
             return _basic
         out, start = [], 1
-        async with httpx.AsyncClient(timeout=_timeout()) as c:
+        async with httpx.AsyncClient(timeout=_timeout(), follow_redirects=True) as c:
             while True:
                 rows, total = await _rows(c, BASIC, start, start + 999)
                 out += rows
@@ -144,7 +147,7 @@ def to_recipe(basic: dict, ingr: list[dict], steps: list[dict]) -> Recipe | None
 async def detail(basic: dict) -> Recipe | None:
     rid = str(basic["RECIPE_ID"])
     if rid not in _detail:
-        async with httpx.AsyncClient(timeout=_timeout()) as c:
+        async with httpx.AsyncClient(timeout=_timeout(), follow_redirects=True) as c:
             (ingr, _), (steps, _) = await asyncio.gather(_rows(c, INGR, 1, 100, RECIPE_ID=rid),
                                                          _rows(c, STEPS, 1, 100, RECIPE_ID=rid))
         if ingr:
