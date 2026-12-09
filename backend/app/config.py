@@ -13,6 +13,7 @@ def _load_env():
 
 _load_env()
 MAFRA_API_KEY = os.getenv("MAFRA_API_KEY", "").strip()
+AGRIFOOD_API_KEY = os.getenv("AGRIFOOD_API_KEY", "").strip()   # 농림축산식품 공공데이터포털 레시피 API
 SPOONACULAR_API_KEY = os.getenv("SPOONACULAR_API_KEY", "")
 SUPABASE_URL = os.getenv("SUPABASE_URL", "")
 SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY", "")

@@ -2117,7 +2117,7 @@ function srvToR(x){
  const id='srv_'+x.id,steps=x.steps||[];
  const images=[x.cover_image,[...steps].reverse().find(s=>s.image_url)?.image_url].map(_https).filter(Boolean);
  if(images.length){PH[id]=images[0];if(images[1]!==images[0])photoAlternate[id]=images[1]}
- return{id,name:x.title,cat:srvCat(x.category),time:x.cook_minutes||0,lv:x.ai_generated?'AI가 만든 레시피':x.source_type==='mafra'?'식품안전나라':'서버 레시피',ai:x.ai_generated?1:0,serv:x.servings||2,servU:'인분',col:'#C2531B',ico:'plate',kw:[x.title,x.category,x.method].filter(Boolean).join(' '),
+ return{id,name:x.title,cat:srvCat(x.category),time:x.cook_minutes||0,lv:x.ai_generated?'AI가 만든 레시피':x.source_type==='mafra'?'식품안전나라':x.source_type==='agrifood'?'농식품 레시피':'서버 레시피',ai:x.ai_generated?1:0,serv:x.servings||2,servU:'인분',col:'#C2531B',ico:'plate',kw:[x.title,x.category,x.method].filter(Boolean).join(' '),
   ing:(x.ingredients||[]).map(i=>({n:i.name,a:i.amount,u:i.unit,g:i.group})),steps:steps.map(s=>({t:'단계 '+s.no,x:s.body,ty:tyOf(s.body),tip:'',img:_https(s.image_url)})),srv:1,allergens:x.allergens||[]}
 }
 /* 단계 일러스트: 사진이 없는 단계는 문장 속 동작에 맞는 그림을 보여 준다 (다른 요리 사진을 붙이지 않는다) */

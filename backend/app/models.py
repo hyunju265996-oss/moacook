@@ -1,7 +1,7 @@
 from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
-SourceType = Literal["own", "mafra", "spoonacular", "user"]
+SourceType = Literal["own", "mafra", "agrifood", "spoonacular", "user"]
 
 
 class Ingredient(BaseModel):
