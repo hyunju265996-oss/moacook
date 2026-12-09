@@ -84,8 +84,11 @@ async def health_agrifood(q: str = "김치찌개"):
     from .adapters import agrifood
     from .services import limits
 
-    if not config.AGRIFOOD_API_KEY:
-        return {"configured": False, "ok": False, "status": "missing_key"}
+    if not agrifood.configured():
+        missing = [n for n, v in (("AGRIFOOD_BASIC_KEY", config.AGRIFOOD_BASIC_KEY),
+                                  ("AGRIFOOD_INGREDIENT_KEY", config.AGRIFOOD_INGREDIENT_KEY),
+                                  ("AGRIFOOD_STEP_KEY", config.AGRIFOOD_STEP_KEY)) if not v]
+        return {"configured": False, "ok": False, "status": "missing_key", "missing": missing}
     if not limits.allow_key("agrifood-check", 6):
         return {"configured": True, "ok": False, "status": "retry_later"}
     try:
@@ -103,7 +106,7 @@ async def health_agrifood(q: str = "김치찌개"):
             first = {"title": hits[0]["RECIPE_NM_KO"], "usable": bool(r),
                      "ingredients": len(r.ingredients) if r else 0, "steps": len(r.steps) if r else 0}
         except Exception as e:
-            first = {"title": hits[0]["RECIPE_NM_KO"], "error": type(e).__name__}
+            first = {"title": hits[0]["RECIPE_NM_KO"], "error": str(e) if isinstance(e, ValueError) else type(e).__name__}
     return {"configured": True, "ok": bool(rows), "total": len(rows), "query": q,
             "matches": [h["RECIPE_NM_KO"] for h in hits], "first": first, "fields": agrifood.last_fields}
 

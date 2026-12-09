@@ -6,7 +6,7 @@ NATION_NM, TY_NM, COOKING_TIME('60분'), CALORIE, QNT('4인분'), LEVEL_NM, IRDN
 과정정보(Grid_20150827000000000228_1) 필드 RECIPE_ID, COOKING_NO, COOKING_DC, STEP_TIP.
 미확인: 재료정보(Grid_20150827000000000227_1) 필드 — 포털에 명세가 없어 IRDNT_NM / IRDNT_CPCTY / IRDNT_TY_NM으로
 가정하고, 다르면 재료 없이(=레시피 제외) 넘어간다. 사진 필드는 없다.
-이용허락범위가 포털에 비어 있어 출처만 표시한다. 키는 환경변수 AGRIFOOD_API_KEY에서만 읽고 URL을 로그에 남기지 않는다.
+이용허락범위가 포털에 비어 있어 출처만 표시한다. 키는 환경변수 AGRIFOOD_BASIC_KEY / AGRIFOOD_INGREDIENT_KEY / AGRIFOOD_STEP_KEY(없으면 AGRIFOOD_API_KEY)에서만 읽고 URL을 로그에 남기지 않는다.
 """
 import asyncio
 import re
@@ -35,8 +35,17 @@ def _timeout() -> float:
     return max(config.EXTERNAL_TIMEOUT, 10)
 
 
+def _key(grid: str) -> str:
+    return {BASIC: config.AGRIFOOD_BASIC_KEY, INGR: config.AGRIFOOD_INGREDIENT_KEY,
+            STEPS: config.AGRIFOOD_STEP_KEY}[grid]
+
+
+def configured() -> bool:
+    return bool(config.AGRIFOOD_BASIC_KEY and config.AGRIFOOD_INGREDIENT_KEY and config.AGRIFOOD_STEP_KEY)
+
+
 async def _rows(client: httpx.AsyncClient, grid: str, start: int, end: int, **params) -> tuple[list[dict], int]:
-    url = BASE.format(key=quote(config.AGRIFOOD_API_KEY, safe=""), grid=grid, start=start, end=end)
+    url = BASE.format(key=quote(_key(grid), safe=""), grid=grid, start=start, end=end)
     if params:
         url += "?" + urlencode(params)
     r = await client.get(url)
@@ -46,7 +55,7 @@ async def _rows(client: httpx.AsyncClient, grid: str, start: int, end: int, **pa
     if code == "INFO-200":
         return [], 0
     if code != "INFO-000":
-        raise ValueError(f"agrifood rejected the request ({code})")   # 키는 싣지 않는다
+        raise ValueError(f"{ {BASIC: '기본정보', INGR: '재료정보', STEPS: '과정정보'}[grid]} 요청 거절 ({code})")   # 키는 싣지 않는다
     return body.get("row") or [], int(body.get("totalCnt") or 0)
 
 
@@ -138,7 +147,7 @@ def match(rows: list[dict], query: str, limit: int) -> list[dict]:
 
 
 async def search(query: str, limit: int = 10) -> list[Recipe]:
-    if not config.AGRIFOOD_API_KEY:
+    if not configured():
         return []
     hits = match(await load_basic(), query, limit)
     out = await asyncio.gather(*(detail(b) for b in hits), return_exceptions=True)

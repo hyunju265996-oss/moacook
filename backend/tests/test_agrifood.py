@@ -16,15 +16,16 @@ STEPS = [{"RECIPE_ID": 7, "COOKING_NO": 2, "COOKING_DC": "물을 붓고 15분 �
 
 
 def handler(req: httpx.Request):
-    assert "/openapi/TESTKEY/json/" in req.url.path
-    grid = req.url.path.split("/")[4]
+    key, grid = req.url.path.split("/")[2], req.url.path.split("/")[4]
+    assert key == {agrifood.BASIC: "KB", agrifood.INGR: "KI", agrifood.STEPS: "KS"}[grid]   # API마다 자기 키
     data = {agrifood.BASIC: BASIC, agrifood.INGR: INGR, agrifood.STEPS: STEPS}[grid]
     return httpx.Response(200, json={grid: {"totalCnt": len(data), "result": {"code": "INFO-000"}, "row": data}})
 
 
 @pytest.fixture
 def api(monkeypatch):
-    monkeypatch.setattr(config, "AGRIFOOD_API_KEY", "TESTKEY")
+    for k, v in (("BASIC", "KB"), ("INGREDIENT", "KI"), ("STEP", "KS")):
+        monkeypatch.setattr(config, f"AGRIFOOD_{k}_KEY", v)
     real = httpx.AsyncClient
     monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler)))
     agrifood._basic.clear(); agrifood._detail.clear()
@@ -43,7 +44,7 @@ def test_search_exact_first_and_parsed(api):
 
 
 def test_no_key_returns_nothing(monkeypatch):
-    monkeypatch.setattr(config, "AGRIFOOD_API_KEY", "")
+    monkeypatch.setattr(config, "AGRIFOOD_STEP_KEY", "")
     assert asyncio.run(agrifood.search("김치찌개")) == []
 
 
