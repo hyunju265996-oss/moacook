@@ -1,0 +1,33 @@
+# 버전별 릴리스를 만든다. Actions 탭 → "버전별 릴리스 만들기" → Run workflow.
+# 목록: .github/releases/releases.json (버전·커밋·제목), 설명: .github/releases/<버전>.md
+# 이미 있는 버전은 건너뛴다. 각 릴리스에 그 버전의 app 폴더를 zip으로 붙인다.
+name: 버전별 릴리스 만들기
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 릴리스 만들기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch origin '+refs/heads/*:refs/remotes/origin/*'
+          python3 - <<'PY'
+          import json, subprocess
+          for r in json.load(open(".github/releases/releases.json")):
+              tag = r["tag"]
+              if subprocess.run(["gh", "release", "view", tag], capture_output=True).returncode == 0:
+                  print(tag, "이미 있어요, 건너뜀"); continue
+              z = f"moacook-app-{tag}.zip"
+              subprocess.run(["git", "archive", "--format=zip", f"--prefix=moacook-{tag}/", "-o", z, f"{r['sha']}:app"], check=True)
+              cmd = ["gh", "release", "create", tag, z, "--target", r["sha"], "--title", r["name"],
+                     "--notes-file", f".github/releases/{tag}.md"]
+              cmd += ["--prerelease", "--latest=false"] if r["pre"] else ["--latest"]
+              subprocess.run(cmd, check=True); print(tag, "만들었어요")
+          PY
