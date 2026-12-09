@@ -4,7 +4,7 @@ import re
 from fastapi import APIRouter, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 from ..models import ChatRequest, Recipe
-from ..services import llm, limits
+from ..services import llm, limits, ai_recipe
 from ..services.rag import build_context, SYSTEM_RULES
 from .. import store
 from ..adapters import mafra
@@ -223,6 +223,7 @@ async def chat(body: ChatRequest, request: Request):
     browsing = bool(menu and not is_followup and (_MENU_BROWSE.search(body.message) or short_menu)
                     and not (body.recipe or recipe or situations(body.message) or _ING.match(body.message)))
     candidates = [recipe] if recipe else []
+    lookup_failed = False
     if not (recipe or body.recipe):
         candidates = await run_in_threadpool(retrieve, query, body.message)
         if (not candidates or (browsing and len(candidates) < 5)) and 2 <= len(query) <= 40 and not situations(body.message) and not _ING.match(body.message):
@@ -240,6 +241,7 @@ async def chat(body: ChatRequest, request: Request):
                 else:
                     candidates = external
             except Exception:
+                lookup_failed = True        # 공식 DB를 못 본 채로 AI 레시피를 만들어 저장하지 않는다
                 log.warning("Food Safety Korea recipe lookup failed")
     ctx = build_context(recipe, body.current_step, chunks=[])
     names = [i.name for i in body.recipe.ingredients] if body.recipe else []
@@ -257,6 +259,14 @@ async def chat(body: ChatRequest, request: Request):
     if browsing and candidates and (len(candidates) > 1 or short_menu):
         return respond({"answer": "레시피를 골라 주세요.",
                         "recipe_ids": [r.id for r in candidates], "tier": "doc", "ai": False})
+
+    if browsing and not candidates and not body.recipe and not lookup_failed:
+        made = await ai_recipe.get_or_create(query)
+        if made:
+            candidates = [made]
+            return respond({"answer": f"'{made.title}'은(는) 공식 레시피에 없어서 AI가 레시피를 만들었어요. "
+                                      "양과 시간은 확인하며 만들어 주세요.",
+                            "recipe_ids": [made.id], "tier": "general", "ai": True})
 
     if (browsing and candidates) or not (llm.enabled() and limits.llm_budget()):
         base = _rule_answer(body.message, candidates) if candidates or not body.recipe else {

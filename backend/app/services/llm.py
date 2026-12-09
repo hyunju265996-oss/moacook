@@ -36,16 +36,20 @@ async def _pick_model(c: httpx.AsyncClient) -> str:
     return next((i for i in ids if i != config.LLM_MODEL), "")
 
 
-def _extra(m: str) -> dict:
+def _extra(m: str, need: int | None = None) -> dict:
     """gpt-oss 계열은 생각에 글자를 쓰므로 생각을 낮추고 여유 있게 받는다."""
-    return {"reasoning_effort": "low", "max_tokens": 1800} if "gpt-oss" in m else {"max_tokens": 700}
+    d = {"reasoning_effort": "low", "max_tokens": 1800} if "gpt-oss" in m else {"max_tokens": 700}
+    if need:
+        d["max_tokens"] = max(d["max_tokens"], need + (1100 if "gpt-oss" in m else 0))
+    return d
 
 
 def enabled() -> bool:
     return bool(config.LLM_API_KEY and config.LLM_MODEL)
 
 
-async def complete(system: str, user: str, client: httpx.AsyncClient | None = None) -> str | None:
+async def complete(system: str, user: str, client: httpx.AsyncClient | None = None,
+                   max_tokens: int | None = None) -> str | None:
     if not enabled():
         return None
     own = client is None
@@ -54,7 +58,7 @@ async def complete(system: str, user: str, client: httpx.AsyncClient | None = No
         if config.LLM_PROVIDER == "anthropic":
             r = await c.post("https://api.anthropic.com/v1/messages",
                              headers={"x-api-key": config.LLM_API_KEY, "anthropic-version": "2023-06-01"},
-                             json={"model": config.LLM_MODEL, "max_tokens": 600, "system": system,
+                             json={"model": config.LLM_MODEL, "max_tokens": max_tokens or 600, "system": system,
                                    "messages": [{"role": "user", "content": user}]})
             if r.status_code >= 400:
                 return _fail(f"http {r.status_code}: {r.text[:120]}")
@@ -62,14 +66,14 @@ async def complete(system: str, user: str, client: httpx.AsyncClient | None = No
             return "".join(b.get("text", "") for b in r.json().get("content", []))
         r = await c.post(config.LLM_BASE_URL.rstrip("/") + "/chat/completions",
                          headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
-                         json={"model": model(), **_extra(model()), "temperature": 0.3,
+                         json={"model": model(), **_extra(model(), max_tokens), "temperature": 0.3,
                                "response_format": {"type": "json_object"},
                                "messages": [{"role": "system", "content": system},
                                             {"role": "user", "content": user}]})
         if r.status_code >= 400 and "response_format" in r.text:      # 모델이 JSON 모드를 못 쓰면 일반 모드로 한 번 더
             r = await c.post(config.LLM_BASE_URL.rstrip("/") + "/chat/completions",
                              headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
-                             json={"model": model(), **_extra(model()), "temperature": 0.3,
+                             json={"model": model(), **_extra(model(), max_tokens), "temperature": 0.3,
                                    "messages": [{"role": "system", "content": system},
                                                 {"role": "user", "content": user}]})
         if r.status_code == 404 and "model" in r.text.lower() and not _model["use"]:
@@ -78,7 +82,7 @@ async def complete(system: str, user: str, client: httpx.AsyncClient | None = No
                 _model["use"] = alt
                 r = await c.post(config.LLM_BASE_URL.rstrip("/") + "/chat/completions",
                                  headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
-                                 json={"model": alt, **_extra(alt), "temperature": 0.3,
+                                 json={"model": alt, **_extra(alt, max_tokens), "temperature": 0.3,
                                        "response_format": {"type": "json_object"},
                                        "messages": [{"role": "system", "content": system},
                                                     {"role": "user", "content": user}]})

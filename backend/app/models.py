@@ -35,6 +35,7 @@ class Recipe(BaseModel):
     method: Optional[str] = None        # 조리방법(끓이기 등)
     tip: Optional[str] = None
     cover_image: Optional[str] = None
+    ai_generated: bool = False          # 공식 DB에 없어서 AI가 만든 레시피(검증 안 됨)
 
 
 class Turn(BaseModel):
