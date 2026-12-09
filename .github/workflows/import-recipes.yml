@@ -1,0 +1,40 @@
+# 식품안전나라 레시피를 Supabase DB에 옮겨 담는다.
+# Actions 탭 → "레시피 DB 채우기" → Run workflow 로 실행한다.
+# 필요한 저장소 Secrets: MAFRA_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_KEY
+name: 레시피 DB 채우기
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "시험 실행(받아만 보고 DB에는 넣지 않음)"
+        type: boolean
+        default: true
+      limit:
+        description: "가져올 개수 (비우면 전체)"
+        required: false
+        default: ""
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: 식품안전나라에서 받아 DB에 넣기
+        env:
+          MAFRA_API_KEY: ${{ secrets.MAFRA_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          args="--fetch"
+          if [ "$DRY_RUN" = "true" ]; then args="$args --dry-run"; fi
+          if [ -n "$LIMIT" ]; then args="$args --limit $LIMIT"; fi
+          python3 -m scripts.import_mafra $args
