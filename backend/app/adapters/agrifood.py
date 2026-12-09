@@ -49,14 +49,32 @@ async def _rows(client: httpx.AsyncClient, grid: str, start: int, end: int, **pa
     if params:
         url += "?" + urlencode(params)
     r = await client.get(url)
-    r.raise_for_status()
-    body = r.json().get(grid) or {}
-    code = (body.get("result") or {}).get("code")
+    label = {BASIC: '기본정보', INGR: '재료정보', STEPS: '과정정보'}[grid]
+    key = _key(grid)
+
+    def why(msg: str) -> ValueError:                     # 키 값은 절대 싣지 않는다
+        return ValueError(f"{label} {msg}".replace(key, "***") if key else f"{label} {msg}")
+
+    try:
+        data = r.json()
+    except ValueError:
+        snippet = re.sub(r"\s+", " ", r.text)[:160]
+        raise why(f"JSON 아님 (HTTP {r.status_code}, {r.headers.get('content-type', '?')}): {snippet}")
+    if not isinstance(data, dict):
+        raise why(f"예상 못한 응답 형식 ({type(data).__name__})")
+    body = data.get(grid)
+    if not isinstance(body, dict):                       # 이름이 다르면 row를 가진 첫 묶음을 쓴다
+        body = next((v for v in data.values() if isinstance(v, dict) and ("row" in v or "result" in v)), data)
+    lower = {k.lower(): v for k, v in body.items()}
+    res = lower.get("result") or {k.lower(): v for k, v in data.items()}.get("result") or {}
+    res = {k.lower(): v for k, v in res.items()} if isinstance(res, dict) else {}
+    code = res.get("code")
     if code == "INFO-200":
         return [], 0
     if code != "INFO-000":
-        raise ValueError(f"{ {BASIC: '기본정보', INGR: '재료정보', STEPS: '과정정보'}[grid]} 요청 거절 ({code})")   # 키는 싣지 않는다
-    return body.get("row") or [], int(body.get("totalCnt") or 0)
+        raise why(f"요청 거절 ({code}: {res.get('message') or res.get('msg') or ''}) "
+                  f"응답 모양={sorted(data)[:5]}/{sorted(body)[:8]}")
+    return lower.get("row") or [], int(lower.get("totalcnt") or 0)
 
 
 async def load_basic(force: bool = False) -> list[dict]:
