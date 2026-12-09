@@ -44,13 +44,13 @@ def configured() -> bool:
     return bool(config.AGRIFOOD_BASIC_KEY and config.AGRIFOOD_INGREDIENT_KEY and config.AGRIFOOD_STEP_KEY)
 
 
-async def _rows(client: httpx.AsyncClient, grid: str, start: int, end: int, **params) -> tuple[list[dict], int]:
-    url = BASE.format(key=quote(_key(grid), safe=""), grid=grid, start=start, end=end)
+async def _rows(client: httpx.AsyncClient, grid: str, start: int, end: int, key_override: str | None = None, **params) -> tuple[list[dict], int]:
+    url = BASE.format(key=quote(key_override or _key(grid), safe=""), grid=grid, start=start, end=end)
     if params:
         url += "?" + urlencode(params)
     r = await client.get(url)
     label = {BASIC: '기본정보', INGR: '재료정보', STEPS: '과정정보'}[grid]
-    key = _key(grid)
+    key = key_override or _key(grid)
 
     def why(msg: str) -> ValueError:                     # 키 값은 절대 싣지 않는다
         return ValueError(f"{label} {msg}".replace(key, "***") if key else f"{label} {msg}")
@@ -59,7 +59,7 @@ async def _rows(client: httpx.AsyncClient, grid: str, start: int, end: int, **pa
         data = r.json()
     except ValueError:
         snippet = re.sub(r"\s+", " ", r.text)[:160]
-        hops = " → ".join(f"{h.status_code} {h.url.scheme}://{h.url.host}{':' + str(h.url.port) if h.url.port else ''}"
+        hops = " → ".join(f"{h.status_code} {h.url.host}:{h.url.port or 80}{h.url.path} ⇒ {h.headers.get('location', '?')}"
                           for h in r.history) or "이동 없음"
         raise why(f"JSON 아님 (HTTP {r.status_code}, {r.headers.get('content-type', '?')}, "
                   f"최종 {r.url.scheme}://{r.url.host}, 경로 {hops}): {snippet}")
@@ -173,3 +173,13 @@ async def search(query: str, limit: int = 10) -> list[Recipe]:
     hits = match(await load_basic(), query, limit)
     out = await asyncio.gather(*(detail(b) for b in hits), return_exceptions=True)
     return [r for r in out if isinstance(r, Recipe)]
+
+
+async def probe_sample() -> str:
+    """포털 공개 시험 키(sample)로 기본정보 1건을 요청해 주소 형식이 맞는지 본다(진단용)."""
+    try:
+        async with httpx.AsyncClient(timeout=_timeout(), follow_redirects=True) as c:
+            rows, total = await _rows(c, BASIC, 1, 1, key_override="sample")
+        return f"sample 키 성공 (전체 {total}건, 첫 메뉴 {rows[0].get('RECIPE_NM_KO') if rows else '-'})"
+    except Exception as e:
+        return f"sample 키도 실패: {e}" if isinstance(e, ValueError) else f"sample 키도 실패: {type(e).__name__}"

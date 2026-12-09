@@ -94,9 +94,11 @@ async def health_agrifood(q: str = "김치찌개"):
     try:
         rows = await agrifood.load_basic()
     except ValueError as e:
-        return {"configured": True, "ok": False, "status": "rejected", "why": str(e)}
+        return {"configured": True, "ok": False, "status": "rejected", "why": str(e),
+                "sample": await agrifood.probe_sample()}
     except httpx.HTTPError as e:
-        return {"configured": True, "ok": False, "status": "connection_failed", "why": type(e).__name__}
+        return {"configured": True, "ok": False, "status": "connection_failed", "why": type(e).__name__,
+                "sample": await agrifood.probe_sample()}
     q = q[:20]
     hits = agrifood.match(rows, q, 5)
     first = None
