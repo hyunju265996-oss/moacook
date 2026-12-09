@@ -77,6 +77,40 @@ async def health_food_safety():
     return {"configured": True, "ok": bool(rows), "status": "connected" if rows else "no_recipe_data"}
 
 
+@app.get("/health/agrifood")
+async def health_agrifood(q: str = "김치찌개"):
+    """농식품 레시피 API 진단: 키·IP 허용 여부, 전체 레시피 수, 메뉴 검색 결과(키 값은 싣지 않음)."""
+    from . import config
+    from .adapters import agrifood
+    from .services import limits
+
+    if not agrifood.configured():
+        missing = [n for n, v in (("AGRIFOOD_BASIC_KEY", config.AGRIFOOD_BASIC_KEY),
+                                  ("AGRIFOOD_INGREDIENT_KEY", config.AGRIFOOD_INGREDIENT_KEY),
+                                  ("AGRIFOOD_STEP_KEY", config.AGRIFOOD_STEP_KEY)) if not v]
+        return {"configured": False, "ok": False, "status": "missing_key", "missing": missing}
+    if not limits.allow_key("agrifood-check", 6):
+        return {"configured": True, "ok": False, "status": "retry_later"}
+    try:
+        rows = await agrifood.load_basic()
+    except ValueError as e:
+        return {"configured": True, "ok": False, "status": "rejected", "why": str(e)}
+    except httpx.HTTPError as e:
+        return {"configured": True, "ok": False, "status": "connection_failed", "why": type(e).__name__}
+    q = q[:20]
+    hits = agrifood.match(rows, q, 5)
+    first = None
+    if hits:
+        try:
+            r = await agrifood.detail(hits[0])
+            first = {"title": hits[0]["RECIPE_NM_KO"], "usable": bool(r),
+                     "ingredients": len(r.ingredients) if r else 0, "steps": len(r.steps) if r else 0}
+        except Exception as e:
+            first = {"title": hits[0]["RECIPE_NM_KO"], "error": str(e) if isinstance(e, ValueError) else type(e).__name__}
+    return {"configured": True, "ok": bool(rows), "total": len(rows), "query": q,
+            "matches": [h["RECIPE_NM_KO"] for h in hits], "first": first, "fields": agrifood.last_fields}
+
+
 @app.get("/health/llm")
 async def health_llm():
     """AI 연결 진단: 아주 짧은 질문을 한 번 보내 성공/실패 이유를 알려 준다(키 값은 절대 싣지 않음)."""

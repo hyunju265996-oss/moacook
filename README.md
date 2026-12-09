@@ -40,7 +40,7 @@ python3 -m uvicorn app.main:app --reload   # .env에 Supabase 키가 있어야 1
 
 ## 배포해서 다른 사람도 쓰게 하기 (Render)
 1. Render → New → **Blueprint** → 이 저장소 선택 (`render.yaml`을 읽어 서버를 만듭니다).
-2. 환경변수를 Render 화면에서 직접 입력: `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `LLM_API_KEY`, `MAFRA_API_KEY` (키는 채팅·GitHub에 올리지 않기).
+2. 환경변수를 Render 화면에서 직접 입력: `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `LLM_API_KEY`, `MAFRA_API_KEY`, `AGRIFOOD_BASIC_KEY`·`AGRIFOOD_INGREDIENT_KEY`·`AGRIFOOD_STEP_KEY`(농식품 공공데이터포털 레시피 기본·재료·과정 API, 선택) (키는 채팅·GitHub에 올리지 않기).
 3. 배포가 끝나면 `https://<서비스이름>.onrender.com` 주소로 접속 → 상단에 `서버 연결됨 · AI 답변 켜짐`이 보이면 정상.
 4. `LLM_API_KEY`가 없거나 오류/한도 초과면 자동으로 DB 검색 기반 답변으로 대신합니다(앱이 멈추지 않음).
 - 보호장치: IP당 분당 12회·하루 150회, 서비스 전체 하루 LLM 1,500회 상한 (`RATE_PER_MIN`, `RATE_PER_DAY`, `LLM_DAILY_CAP`로 조절).

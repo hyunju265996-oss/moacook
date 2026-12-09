@@ -13,6 +13,11 @@ def _load_env():
 
 _load_env()
 MAFRA_API_KEY = os.getenv("MAFRA_API_KEY", "").strip()
+# 농림축산식품 공공데이터포털 레시피 API: API마다 키가 다르면 3개를, 같으면 AGRIFOOD_API_KEY 하나만 넣는다
+AGRIFOOD_API_KEY = os.getenv("AGRIFOOD_API_KEY", "").strip()
+AGRIFOOD_BASIC_KEY = os.getenv("AGRIFOOD_BASIC_KEY", "").strip() or AGRIFOOD_API_KEY      # 레시피 기본정보
+AGRIFOOD_INGREDIENT_KEY = os.getenv("AGRIFOOD_INGREDIENT_KEY", "").strip() or AGRIFOOD_API_KEY  # 레시피 재료정보
+AGRIFOOD_STEP_KEY = os.getenv("AGRIFOOD_STEP_KEY", "").strip() or AGRIFOOD_API_KEY        # 레시피 과정정보
 SPOONACULAR_API_KEY = os.getenv("SPOONACULAR_API_KEY", "")
 SUPABASE_URL = os.getenv("SUPABASE_URL", "")
 SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY", "")

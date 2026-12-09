@@ -7,7 +7,7 @@ from ..models import ChatRequest, Recipe
 from ..services import llm, limits, ai_recipe
 from ..services.rag import build_context, SYSTEM_RULES
 from .. import store
-from ..adapters import mafra
+from ..adapters import mafra, korean
 
 log = logging.getLogger(__name__)
 
@@ -228,7 +228,7 @@ async def chat(body: ChatRequest, request: Request):
         candidates = await run_in_threadpool(retrieve, query, body.message)
         if (not candidates or (browsing and len(candidates) < 5)) and 2 <= len(query) <= 40 and not situations(body.message) and not _ING.match(body.message):
             try:
-                external = await mafra.search(query, 5)
+                external = await korean.search(query, 5)
                 if browsing:
                     choices = {"".join(r.title.split()): r for r in candidates}
                     for r in external:

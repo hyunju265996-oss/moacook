@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from ..services.recipes import hybrid_search
-from ..adapters import mafra, spoonacular
+from ..adapters import korean, spoonacular
 from .. import store
 from ..services import ai_recipe, limits
 
@@ -14,7 +14,7 @@ router = APIRouter(prefix="/api/recipes", tags=["recipes"])
 @router.get("/search")
 async def search(q: str = Query(min_length=1), korean: bool = True, limit: int = 10,
                  include_details: bool = False):
-    result = await hybrid_search(q, store.search_own, mafra.search, spoonacular.search,
+    result = await hybrid_search(q, store.search_own, korean.search, spoonacular.search,
                                  user_allergens=set(), limit=limit, is_korean=korean)
     if include_details:
         recipes = result["recipes"][:20]
