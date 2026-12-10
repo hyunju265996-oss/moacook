@@ -33,6 +33,29 @@ def _menu_query(message: str) -> str:
 
 
 _ING = re.compile(r"^(.+?)\s*(있어|남았|있는데|있고)")
+_NOT_ING = ("냉장고", "냉장고에", "재료", "집에", "지금", "오늘", "나", "내가", "좀")
+
+
+def _batchim(ch: str) -> bool:
+    return "가" <= ch <= "힣" and (ord(ch) - ord("가")) % 28 != 0
+
+
+def _strip_josa(word: str) -> str:
+    """'당근이랑'→'당근', '오이랑'→'오이', '사과'는 그대로. 받침에 맞는 조사만 떼어 낸다."""
+    for josa, needs in (("이랑", True), ("하고", None), ("랑", False), ("과", True), ("와", False),
+                        ("을", True), ("를", False), ("도", None), ("이", True)):
+        stem = word[: -len(josa)]
+        if not word.endswith(josa) or not stem or (needs is not None and _batchim(stem[-1]) is not needs):
+            continue
+        if josa == "이" and len(stem) < 2:
+            continue
+        return stem
+    return word
+
+
+def _ingredients(text: str) -> list[str]:
+    words = [w for w in re.split(r"[,\s]+", text) if w and w not in _NOT_ING]
+    return [x for x in (_strip_josa(w) for w in words) if x not in _NOT_ING]
 
 # 상황·기분 → (문장 한마디, 이름에 들어갈 만한 키워드). 사용자가 요리 이름을 말하지 않아도 후보를 찾기 위한 규칙.
 SITUATIONS = [
@@ -70,13 +93,32 @@ SYSTEM = (
     '{"t":"sub","from":"재료","to":"대체재료","ratio":1.0} | {"t":"rm","name":"재료"} | '
     '{"t":"add_ing","name":"재료","amt":숫자,"unit":"단위"} | {"t":"set_amt","name":"재료","amt":숫자,"unit":"단위"}\n'
     "조리 중 질문은 핵심 답을 한두 문장으로 먼저 말한다. 단계 전체나 재료 목록을 반복하지 않는다. "
-    "레시피를 묻는다면 핵심 재료와 조리 흐름을 최대 3개의 짧은 문장으로 알려준다. 시간·인분·양은 자료에 있을 때만 적는다. "
+    "레시피를 묻는다면 핵심 재료와 조리 흐름을 최대 3개의 짧은 문장으로 알려준다. 시간·인분·양은 자료 값을 먼저 쓴다. "
     "사진·카드가 없는 요리는 일반적인 조리법이라고 밝히고 핵심 재료와 순서를 안내한다. 레시피가 없다는 내부 검색 메시지를 쓰지 않는다. "
     "요리 이름이나 조건이 모호할 때는 필요한 확인 질문 한 가지만 한다. "
+    "말투는 친근한 '~해요'체로, 옆에서 같이 요리하는 사람처럼 자연스럽게 말한다.\n"
+    "조리 중에는 [현재 단계]를 기준으로 질문에 바로 답한다. 단계 설명을 그대로 되풀이하는 것은 답이 아니다. "
+    "불 세기·도구·양이 달라지는 질문(예: '센 불로 하면 몇 분?')에는 일반 조리 지식으로 '약 2~3분'처럼 어림 시간을 말하고, "
+    "다 된 상태(색·냄새·익은 정도)와 주의할 점을 한 가지 덧붙인다. 타거나 짜거나 넘치는 등 문제가 생겼다면 지금 할 일을 먼저 말한다. "
+    "고기·해산물·달걀은 속까지 익었는지 확인하라고 알려준다.\n"
+    "[근거] 후보가 사용자의 재료나 질문에 잘 맞지 않으면(낯선 재료가 많이 더 필요한 경우 포함) 후보를 억지로 권하지 말고, "
+    "일반 요리 지식으로 쉬운 메뉴 2~3가지와 더 필요한 재료를 알려준다(grounded=false). '제공된 레시피에 없다'는 말은 하지 않는다. "
+    "음식 보관·손질 같은 요리 상식 질문도 바로 답한다.\n"
+    "answer에는 id, '근거', '출처' 같은 내부 표시를 쓰지 않는다.\n"
     "반드시 JSON 한 개만 출력: "
     '{"answer":"...","recipe_ids":["근거 id만"],"grounded":true|false,"actions":[]}\n'
     "[근거]나 [현재 레시피]로 답할 수 있으면 grounded=true, 그렇지 않아 일반 상식으로 답하면 grounded=false(이때 recipe_ids는 빈 배열)."
 )
+
+
+_ID_NOTE = re.compile(
+    r"\s*[(\[]\s*(?:recipe_)?id\s*[=:][^)\]]*[)\]]|\s*(?:recipe_)?id\s*[=:]\s*[0-9A-Za-z-]+"
+    r"|\s*[(\[]?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[)\]]?", re.I)
+
+
+def clean_answer(text: str) -> str:
+    """모델이 답에 섞어 쓴 내부 레시피 id를 지운다."""
+    return _ID_NOTE.sub("", text).strip()
 
 
 def situations(msg: str):
@@ -90,8 +132,7 @@ def retrieve(query: str, message: str, limit: int = 5) -> list[Recipe]:
     try:
         m = _ING.match(message.strip())
         if m:
-            items = [x for x in re.split(r"[,\s]+|와|과|랑", m.group(1))
-                     if x and x not in ("냉장고", "재료", "집에", "지금", "오늘")]
+            items = _ingredients(m.group(1))
             try:
                 ids.extend(d["id"] for d in store.by_ingredients(items, limit=limit))
             except Exception:
@@ -288,6 +329,6 @@ async def chat(body: ChatRequest, request: Request):
     raw_ids = d.get("recipe_ids")
     ids = list(dict.fromkeys(i for i in raw_ids if isinstance(i, str) and i in known))[:4] if isinstance(raw_ids, list) else []
     grounded = bool(d.get("grounded")) and bool(ids or recipe or body.recipe)
-    return respond({"answer": d["answer"][:600], "recipe_ids": ids if grounded else [],
+    return respond({"answer": clean_answer(d["answer"])[:600], "recipe_ids": ids if grounded else [],
                     "tier": "doc" if grounded else "general", "ai": True},
                    clean_actions(d.get("actions"), names))

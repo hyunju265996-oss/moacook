@@ -211,3 +211,16 @@ def test_menu_phrasings_return_same_recipe_choices(monkeypatch):
         data = c.post("/api/chat", json={"message": message}).json()
         assert data["recipe_ids"] == ["basic", "tuna", "pork"]
         assert [r["id"] for r in data["recipes"]] == data["recipe_ids"]
+
+
+def test_ingredient_words_lose_only_josa():
+    from app.routers.chat import _ingredients
+    assert _ingredients("지금 돼지고기랑 당근이랑 감자랑") == ["돼지고기", "당근", "감자"]
+    assert _ingredients("오이랑 사과, 달걀과 두부하고") == ["오이", "사과", "달걀", "두부"]
+    assert _ingredients("냉장고에 당근이") == ["당근"]
+
+
+def test_internal_id_is_removed_from_answer(monkeypatch):
+    _llm(monkeypatch, json.dumps({"answer": "'떡볶이'(id=0165a4cb-66e5-46a9-83b8-6a3f769e3914)이 좋아요", "grounded": False}))
+    d = c.post("/api/chat", json={"message": "계란 삶는 시간"}).json()
+    assert d["answer"] == "'떡볶이'이 좋아요"
