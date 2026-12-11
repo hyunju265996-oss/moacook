@@ -211,3 +211,29 @@ def test_menu_phrasings_return_same_recipe_choices(monkeypatch):
         data = c.post("/api/chat", json={"message": message}).json()
         assert data["recipe_ids"] == ["basic", "tuna", "pork"]
         assert [r["id"] for r in data["recipes"]] == data["recipe_ids"]
+
+
+def test_rate_limited_model_falls_back_to_backup(monkeypatch):
+    import asyncio, json, httpx
+    from app import config
+    from app.services import llm
+
+    monkeypatch.setattr(config, "LLM_API_KEY", "test")
+    monkeypatch.setattr(config, "LLM_MODEL", "openai/gpt-oss-120b")
+    monkeypatch.setattr(config, "LLM_PROVIDER", "openai")
+    monkeypatch.setattr(config, "LLM_BASE_URL", "https://api.groq.com/openai/v1")
+    monkeypatch.setitem(llm._model, "use", "")
+    seen = []
+
+    def handler(request):
+        seen.append(json.loads(request.content)["model"])
+        if len(seen) == 1:
+            return httpx.Response(429, text="rate limit")
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
+            return await llm.complete("s", "u", client=c)
+
+    assert asyncio.run(run()) == "ok"
+    assert seen == ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]

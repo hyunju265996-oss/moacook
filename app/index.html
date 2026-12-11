@@ -2224,11 +2224,24 @@ document.addEventListener('error',event=>{
  const L2=rest.length?_a(rest):[];if(L.length){if(q.ver==='원본')q.ver='조정됨';q.log.push(...L)}return L.concat(L2)};
  const _d=descAct;descAct=function(a){return a&&a.t==='rm'?a.name+' 빼기':_d(a)}}
 const MOD=/대신|대체|말고|없으면|없는데|없어서|바꿔|바꾸|빼|제외|넣지|싫어|못\s?먹|안\s?먹|추가|넣을|더\s?넣|덜|줄여|늘려|적게|순하게|맵게|싱겁|짜게|달게|뭐로|뭘로|써도|가능|괜찮/;
-const LOCALCMD=/타이머|다음|이전|시작|계속|완료|저장|되돌리|인분|배로|몇\s?분|단계 보기|재료 보기/;
+/* 요리 중 앱이 직접 처리하는 명령. 여기에 없는 말은 모두 AI에게 보낸다. */
+const LOCALCMD=[
+ /^(다음|이전|넘어가|뒤로|next)(\s*단계)?(로)?(\s*(넘어가|넘어가\s*줘|가\s*줘|가자|해\s*줘|보여\s*줘|줘))?[.!~]*$/,
+ /^(시작|시작하기|시작해\s*줘|계속|계속하기|계속해\s*줘|이어서|완료|완성|완성하기|단계 보기|재료 보기|바뀐 재료 보기)[.!~]*$/,
+ /^(멈춰|그만|조용히|스톱|다시 읽어|다시 말해|다시 들려|한 번 더)/,
+ /타이머|알람|(분|초|시간)\s*(뒤|후)에?\s*알려|있다가 알려/,
+ /저장(해|해\s*줘|하기)?[.!]*$|담기|되돌리/,
+ /(\d+(\.\d+)?\s*(인분|배)|절반|반)\s*(으?로)?\s*(바꿔|해|만들어|변경해|늘려|줄여)?\s*(줘|줄래)?[.!]*$/,
+ /\d.*밖에/,
+ /내 레시피|나만의 레시피|레시피북|새 레시피|커뮤니티|재료 사러|장보기|알러지|알레르기|영양 정보|공유/
+];
 function chCtx(){const q=S.cur;if(!q)return null;
  return{title:String(q.r.name).slice(0,60),ingredients:q.ing.slice(0,40).map(i=>({name:String(i.n).slice(0,40),amount:Math.round(i.a*q.factor*10)/10||0,unit:String(i.u||'').slice(0,10)})),steps:q.steps.slice(0,25).map(s=>String(s.x||s.t||'').slice(0,150))}}
 const CHH=[];
 function chPush(r,t){CHH.push({role:r,text:String(t).slice(0,380)});while(CHH.length>8)CHH.shift()}
+{const _say=say;say=function(t){chPush('bot',t);return _say.apply(this,arguments)};
+ const _ans=ans;ans=function(o){if(o&&o.answer)chPush('bot',o.answer);return _ans.apply(this,arguments)};
+ const _step=stepCard;stepCard=function(){const q=S.cur,x=q&&q.steps[S.step];if(x)chPush('bot','['+q.r.name+' '+(S.step+1)+'단계 안내] '+(x.x||x.t||''));return _step.apply(this,arguments)}}
 const MENU_BROWSE=/레시피|만드는\s*(?:법|방법)|어떻게\s*만들어|만들고\s*싶|만들래|추천/;
 const MENU_END=/\s*(?:레시피|만드는\s*(?:법|방법)|어떻게\s*만들어(?:요)?|만들고\s*싶어(?:요)?|만들래(?:요)?|추천(?:해\s*줘(?:요)?)?|알려\s*줘(?:요)?|알려\s*주세요|보여\s*줘(?:요)?)$/;
 const menuKey=name=>name.replace(/\s+/g,'');
@@ -2251,22 +2264,31 @@ function menuCards(menu,serverRecipes=[]){
  }
  return [...options.values()].sort((a,b)=>Number(menuKey(b.name)===key)-Number(menuKey(a.name)===key));
 }
-async function srvChat(t, localHandle, menu=''){
- const current=S.cur,context=menu?null:chCtx(),stepVersion=guideStepVersion;
- let data,response;
- try{
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),28000);
+async function askServer(payload){
+ /* 연결이 끊기거나 서버 오류면 한 번 더 시도한다. */
+ for(let k=0;k<2;k++){
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
   try{
-   response=await fetch(API_BASE+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
-    body:JSON.stringify({message:t,history:CHH.slice(-6),recipe:context,current_step:context?(S.step||0)+1:null})});
-   if(response.ok)data=await response.json();
-  }finally{clearTimeout(timeout)}
- }catch(e){}
- if(context&&(current!==S.cur||stepVersion!==guideStepVersion))return;
+   const response=await fetch(API_BASE+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify(payload)});
+   if(response.ok)return{data:await response.json(),status:response.status};
+   if(response.status<500||k)return{status:response.status};
+  }catch(e){if(controller.signal.aborted||k)return{}}
+  finally{clearTimeout(timeout)}
+  await new Promise(z=>setTimeout(z,1500));
+ }
+ return{};
+}
+async function srvChat(t, localHandle, menu='', history=[]){
+ const current=S.cur,context=menu?null:chCtx(),stepVersion=guideStepVersion;
+ const{data,status}=await askServer({message:t,history,recipe:context,current_step:context?(S.step||0)+1:null});
+ const sameRecipe=current===S.cur,late=!!context&&(!sameRecipe||stepVersion!==guideStepVersion);
+ const short=t.length>20?t.slice(0,20)+'…':t;
  if(!data?.answer||data.fallback||data.tier==='none'){
   const options=menuCards(menu);
   if(options.length){recipeCards(options);return}
-  if(response?.status===429&&context){say('잠깐만요, 질문이 너무 빨라요. 조금 뒤에 다시 물어봐 주세요.');return}
+  if(context&&(late||!MOD.test(t))){
+   if(status===429){say('질문이 너무 빨라요. 조금 뒤에 다시 물어봐 주세요.');return}
+   sayChips('“'+short+'” 답을 가져오지 못했어요. 다시 물어볼까요?',[t]);return}
   localHandle(t);
   return;
  }
@@ -2281,24 +2303,24 @@ async function srvChat(t, localHandle, menu=''){
   recipes.push(recipe);
  }
  const options=menuCards(menu,recipes);
- if(options.length){
-  chPush('user',t);
-  recipeCards(options);
-  return;
- }
- chPush('user',t);chPush('bot',data.answer);
- ans({answer:data.answer,tier:data.tier,ai:!!data.ai,srcs:[],auto:context&&current===S.cur?data.actions||[]:[],next:[]});
- if(options.length||recipes.length)recipeCards(options.length?options:recipes);
+ if(options.length){recipeCards(options);return}
+ /* 답을 기다리는 사이 단계가 넘어가도 답은 버리지 않는다. 재료 변경은 눌러야 반영한다. */
+ const acts=context&&sameRecipe?data.actions||[]:[];
+ ans({answer:late?'아까 물어보신 “'+short+'”의 답이에요. '+data.answer:data.answer,tier:data.tier,ai:!!data.ai,srcs:[],auto:late?[]:acts,manual:late?acts:[],next:[]});
+ if(recipes.length)recipeCards(recipes);
 }
 {const localHandle=handle;handle=function(t){
  t=(t||'').trim();
+ const history=CHH.slice(-6);if(t)chPush('user',t);
  const localFirst=/^(안녕|고마워|감사|시작|다음|이전|넘어가|뒤로|멈춰|그만|조용히|스톱|다시 읽어|다시 말해|다시 들려|한 번 더|계속하기|이어서|재료 보기|네[.!]?$|응[.!]?$|아니[.!]?$)|타이머|저장|되돌리|내 레시피|나만의 레시피|재료 사러|장보기|알러지|알레르기|영양 정보|공유/;
- const probe=!localFirst.test(t)&&!S.askIng?browseMenu(t):'';
- const menu=probe&&(!S.guiding||MENU_BROWSE.test(t)||menuCards(probe).length)?probe:'';
- const useServer=API.on&&t.length>=2&&t.length<=300&&!localFirst.test(t)&&!S.askIng&&
-  !(typeof QUICK!=='undefined'&&QUICK.includes(t))&&
-  (menu||!S.cur||(API.llm&&!LOCALCMD.test(t)&&(MOD.test(t)||/[?？]\s*$|까요?$|나요$|어때|뭐|왜|어떻게/.test(t))));
- if(useServer)return srvChat(t,x=>localHandle.call(this,x),menu);
+ const cooking=!!S.cur;
+ const command=cooking?(/^(안녕|고마워|감사|네[.!]?$|응[.!]?$|아니[.!]?$)/.test(t)||LOCALCMD.some(x=>x.test(t))):localFirst.test(t);
+ const probe=!command&&!S.askIng?browseMenu(t):'';
+ /* 요리 중에는 "너무 짜" 같은 짧은 말을 메뉴 이름으로 보지 않는다. */
+ const menu=probe&&(!cooking||MENU_BROWSE.test(t)&&!MOD.test(t)||menuCards(probe).length)?probe:'';
+ const useServer=API.on&&t.length>=2&&t.length<=300&&!command&&!S.askIng&&
+  !(typeof QUICK!=='undefined'&&QUICK.includes(t))&&(menu||!cooking||API.llm);
+ if(useServer)return srvChat(t,x=>localHandle.call(this,x),menu,history);
  const options=menuCards(menu);
  if(options.length){recipeCards(options);return}
  return localHandle.apply(this,arguments);
