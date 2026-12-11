@@ -15,6 +15,7 @@ def _fail(msg: str):
 
 PREFER = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "openai/gpt-oss-20b", "llama-3.1-8b-instant",
           "meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3-32b"]
+BACKUP = "openai/gpt-oss-20b"
 _model = {"use": ""}              # 설정한 모델이 없을 때 계정에서 쓸 수 있는 모델로 대신 고른 값
 
 
@@ -86,6 +87,14 @@ async def complete(system: str, user: str, client: httpx.AsyncClient | None = No
                                        "response_format": {"type": "json_object"},
                                        "messages": [{"role": "system", "content": system},
                                                     {"role": "user", "content": user}]})
+        if r.status_code == 429 and model() != BACKUP and "groq.com" in config.LLM_BASE_URL:
+            # 호출 한도에 걸리면 이번 한 번만 작은 모델로 답한다(모델마다 한도가 따로 있다).
+            r = await c.post(config.LLM_BASE_URL.rstrip("/") + "/chat/completions",
+                             headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
+                             json={"model": BACKUP, **_extra(BACKUP, max_tokens), "temperature": 0.3,
+                                   "response_format": {"type": "json_object"},
+                                   "messages": [{"role": "system", "content": system},
+                                                {"role": "user", "content": user}]})
         if r.status_code >= 400:
             return _fail(f"http {r.status_code} (모델 {model()}): {r.text[:120]}")
         last_error["msg"] = ""
